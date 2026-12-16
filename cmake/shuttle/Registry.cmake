@@ -130,7 +130,7 @@ function(
   get_property(names GLOBAL PROPERTY "_SHUTTLE_${key}_OPTIONS")
   foreach(option IN LISTS names)
     get_property(value_${option} GLOBAL PROPERTY "_SHUTTLE_${key}_OPTION_${option}")
-    get_property(origin_${option} GLOBAL PROPERTY "_SHUTTLE_${key}_OPTION_${option}_ORIGIN")
+    get_property(origin_${option} GLOBAL PROPERTY "_SHUTTLE_${key}_REQUESTER_${option}")
   endforeach()
 
   set(added "")
@@ -160,7 +160,7 @@ function(
   if(mode STREQUAL "APPLY")
     foreach(option IN LISTS added)
       set_property(GLOBAL PROPERTY "_SHUTTLE_${key}_OPTION_${option}" "${value_${option}}")
-      set_property(GLOBAL PROPERTY "_SHUTTLE_${key}_OPTION_${option}_ORIGIN" "${origin_${option}}")
+      set_property(GLOBAL PROPERTY "_SHUTTLE_${key}_REQUESTER_${option}" "${origin_${option}}")
       set_property(GLOBAL APPEND PROPERTY "_SHUTTLE_${key}_OPTIONS" "${option}")
     endforeach()
   endif()
