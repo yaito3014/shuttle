@@ -97,5 +97,7 @@ shuttle_add_configure_test(parent_conflict manifest "${shuttle_provider}" -Dfixt
 
 shuttle_script(bundle)
 
+shuttle_script(graph)
+
 get_property(shuttle_tests DIRECTORY PROPERTY TESTS)
 set_tests_properties(${shuttle_tests} PROPERTIES ENVIRONMENT "CMAKE_GENERATOR=${CMAKE_GENERATOR}")
