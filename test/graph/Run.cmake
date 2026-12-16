@@ -66,6 +66,15 @@ if(NOT origin STREQUAL "WORKSPACE")
 endif()
 
 execute_process(COMMAND ${configure} -B "${root}/replay" COMMAND_ERROR_IS_FATAL ANY)
+# CMake decodes a JSON number and its quoted spelling to the same string.
+# A lock must preserve both value and type.
+string(JSON wrong_type SET "${graph}" schema [["1"]])
+file(WRITE "${lock}" "${wrong_type}")
+execute_process(COMMAND ${configure} -B "${root}/replay" RESULT_VARIABLE status ERROR_VARIABLE reason)
+file(WRITE "${lock}" "${graph}")
+if(status EQUAL 0 OR NOT reason MATCHES "graph.schema")
+  message(FATAL_ERROR "Expected a typed schema divergence, got ${reason}")
+endif()
 file(SHA256 "${lock}" before)
 execute_process(COMMAND ${configure} -B "${root}/record" -DBUILD_SHARED_LIBS=ON RESULT_VARIABLE result ERROR_VARIABLE reason)
 if(result EQUAL 0 OR NOT reason MATCHES "context.BUILD_SHARED_LIBS")
