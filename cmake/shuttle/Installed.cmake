@@ -28,12 +28,113 @@ function(_shuttle_prefer_installed out key mode)
   set(${out} "${prefer}" PARENT_SCOPE)
 endfunction()
 
+# Narrow the native search before any installed config can create targets.
+# A missing intersection leaves the original request to the source redirect.
+function(
+  _shuttle_probe_version
+  out
+  caller
+  caller_exact
+  declared
+  declared_exact
+)
+  set(${out} "" PARENT_SCOPE)
+  set(lower "")
+  set(upper "")
+  set(exclude "")
+  foreach(input IN ITEMS caller declared)
+    set(minimum "${${input}}")
+    if(minimum STREQUAL "")
+      continue()
+    endif()
+    if(minimum MATCHES "^([0-9.]+)[.][.][.](<?)([0-9.]+)$")
+      set(minimum "${CMAKE_MATCH_1}")
+      set(bound "${CMAKE_MATCH_3}")
+      set(open "${CMAKE_MATCH_2}")
+    elseif(${input}_exact)
+      set(bound "${minimum}")
+      set(open "")
+    else()
+      set(bound "")
+    endif()
+    if(lower STREQUAL "" OR minimum VERSION_GREATER lower)
+      set(lower "${minimum}")
+    endif()
+    if(NOT bound STREQUAL "" AND (upper STREQUAL "" OR bound VERSION_LESS upper OR (bound VERSION_EQUAL upper AND open)))
+      set(upper "${bound}")
+      set(exclude "${open}")
+    endif()
+  endforeach()
+  if(upper STREQUAL "")
+    set(result "${lower}")
+  elseif(lower VERSION_GREATER upper OR (lower VERSION_EQUAL upper AND exclude))
+    return()
+  elseif(caller_exact OR declared_exact)
+    set(result "${lower}" EXACT)
+  else()
+    set(result "${lower}...${exclude}${upper}")
+  endif()
+  set(${out} "${result}" PARENT_SCOPE)
+endfunction()
+
+function(_shuttle_installed_satisfies_edge out key version config)
+  _shuttle_edge(edge "${key}")
+  if(edge_VERSION STREQUAL "")
+    set(${out} TRUE PARENT_SCOPE)
+    return()
+  endif()
+  get_property(policy GLOBAL PROPERTY "_SHUTTLE_${key}_COMPATIBILITY")
+  _shuttle_version_matches(ok "${version}" "${policy}" "${edge_VERSION}" "${edge_EXACT}" "installed dependency")
+  if(ok)
+    get_property(name GLOBAL PROPERTY "_SHUTTLE_${key}_NAME")
+    _shuttle_native_accepts(ok "${name}" "${config}" "${edge_VERSION}" "${edge_EXACT}")
+  endif()
+  set(${out} "${ok}" PARENT_SCOPE)
+endfunction()
+
+# A native package may reject a lower minimum even when it accepts a
+# numerically stricter one (for example, a different major version).
+function(
+  _shuttle_native_accepts
+  out
+  name
+  config
+  request
+  exact
+)
+  set(${out} FALSE PARENT_SCOPE)
+  set(check "")
+  _shuttle_installed_version(check "${config}")
+  _shuttle_version_inputs("${request}" "${exact}" "${name}")
+  set(PACKAGE_FIND_NAME "${name}")
+  set(PACKAGE_VERSION_COMPATIBLE FALSE)
+  set(PACKAGE_VERSION_EXACT FALSE)
+  set(PACKAGE_VERSION_UNSUITABLE FALSE)
+  if(check)
+    include("${check}")
+  endif()
+  if(NOT PACKAGE_VERSION_UNSUITABLE AND (PACKAGE_VERSION_EXACT OR (NOT exact AND PACKAGE_VERSION_COMPATIBLE)))
+    set(${out} TRUE PARENT_SCOPE)
+  endif()
+endfunction()
+
 function(_shuttle_finish_probe name)
   _shuttle_lookup(key "${name}")
   get_property(target GLOBAL PROPERTY "_SHUTTLE_${key}_TARGET")
   if(${name}_FOUND)
     if(NOT TARGET "${target}" OR NOT EXISTS "${${name}_CONFIG}")
       message(FATAL_ERROR "Shuttle: installed ${name} did not provide a config and ${target}")
+    endif()
+    get_property(caller GLOBAL PROPERTY "_SHUTTLE_${key}_CALLER_VERSION")
+    if(NOT "${caller}" STREQUAL "")
+      _shuttle_native_accepts(ok "${name}" "${${name}_CONFIG}" "${caller}" FALSE)
+      if(NOT ok)
+        message(FATAL_ERROR "Shuttle: installed ${name} rejected caller version ${caller} after creating targets, source fallback is unsafe")
+      endif()
+    endif()
+    _shuttle_installed_satisfies_edge(ok "${key}" "${${name}_VERSION}" "${${name}_CONFIG}")
+    if(NOT ok)
+      message(FATAL_ERROR "Shuttle: installed ${name} ${${name}_VERSION} violates the declared version after creating targets")
     endif()
     set_property(GLOBAL PROPERTY "_SHUTTLE_${key}_INSTALLED" "${${name}_CONFIG}")
     set_property(GLOBAL PROPERTY "_SHUTTLE_${key}_STATE" MATERIALIZED)

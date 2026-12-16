@@ -51,23 +51,7 @@ function(shuttle_plan out)
   set(${out} "${plan}" PARENT_SCOPE)
 endfunction()
 
-function(
-  _shuttle_version_matches
-  out
-  version
-  policy
-  request
-  exact
-  trail
-)
-  # Each backtracking attempt revisits edges with identical inputs.
-  string(SHA256 check_id "${version}|${policy}|${request}|${exact}")
-  get_property(known GLOBAL PROPERTY "_SHUTTLE_COMPATIBLE_${check_id}" SET)
-  if(known)
-    get_property(cached GLOBAL PROPERTY "_SHUTTLE_COMPATIBLE_${check_id}")
-    set(${out} "${cached}" PARENT_SCOPE)
-    return()
-  endif()
+function(_shuttle_version_inputs request exact trail)
   set(PACKAGE_FIND_VERSION_MIN "")
   set(PACKAGE_FIND_VERSION_MAX "")
   if(NOT request MATCHES "^([0-9.]+)[.][.][.](<?)([0-9.]+)$")
@@ -94,12 +78,45 @@ function(
         message(FATAL_ERROR "Shuttle: invalid version ${v} via ${trail}")
       endif()
       string(REPLACE "." ";" parts "${v}")
-      list(APPEND parts 0 0 0)
+      list(LENGTH parts PACKAGE_FIND_VERSION${suffix}_COUNT)
+      list(APPEND parts 0 0 0 0)
       list(GET parts 0 PACKAGE_FIND_VERSION${suffix}_MAJOR)
       list(GET parts 1 PACKAGE_FIND_VERSION${suffix}_MINOR)
       list(GET parts 2 PACKAGE_FIND_VERSION${suffix}_PATCH)
+      list(GET parts 3 PACKAGE_FIND_VERSION${suffix}_TWEAK)
     endif()
+    foreach(
+      part
+      IN
+      ITEMS "" _MAJOR _MINOR _PATCH _TWEAK _COUNT
+    )
+      set(field "PACKAGE_FIND_VERSION${suffix}${part}")
+      set(${field} "${${field}}" PARENT_SCOPE)
+    endforeach()
   endforeach()
+  foreach(field IN ITEMS PACKAGE_FIND_VERSION_RANGE PACKAGE_FIND_VERSION_RANGE_MIN PACKAGE_FIND_VERSION_RANGE_MAX)
+    set(${field} "${${field}}" PARENT_SCOPE)
+  endforeach()
+endfunction()
+
+function(
+  _shuttle_version_matches
+  out
+  version
+  policy
+  request
+  exact
+  trail
+)
+  # Each backtracking attempt revisits edges with identical inputs.
+  string(SHA256 check_id "${version}|${policy}|${request}|${exact}")
+  get_property(known GLOBAL PROPERTY "_SHUTTLE_COMPATIBLE_${check_id}" SET)
+  if(known)
+    get_property(cached GLOBAL PROPERTY "_SHUTTLE_COMPATIBLE_${check_id}")
+    set(${out} "${cached}" PARENT_SCOPE)
+    return()
+  endif()
+  _shuttle_version_inputs("${request}" "${exact}" "${trail}")
   if(NOT version STREQUAL "")
     include(CMakePackageConfigHelpers)
     string(RANDOM LENGTH 20 nonce)
@@ -167,9 +184,10 @@ function(_shuttle_visit key trail mode)
     if("exact" IN_LIST fields AND NOT "version" IN_LIST fields)
       message(FATAL_ERROR "Shuttle: exact requires a version via ${_shuttle_requester}")
     endif()
+    set(version "")
+    set(exact OFF)
     if("version" IN_LIST fields)
       _shuttle_json_field(version "${req}" version STRING "${_shuttle_requester}")
-      set(exact OFF)
       if("exact" IN_LIST fields)
         _shuttle_json_field(exact "${req}" exact BOOLEAN "${_shuttle_requester}")
       endif()
@@ -188,6 +206,8 @@ function(_shuttle_visit key trail mode)
     if(mode STREQUAL "APPLY")
       # An empty component list is still a declared dependency.
       set_property(GLOBAL PROPERTY "_SHUTTLE_${key}_EDGE_${child}" "${components}")
+      set_property(GLOBAL PROPERTY "_SHUTTLE_${key}_EDGE_${child}_VERSION" "${version}")
+      set_property(GLOBAL PROPERTY "_SHUTTLE_${key}_EDGE_${child}_EXACT" "${exact}")
     endif()
     _shuttle_visit("${child}" "${trail}" "${mode}")
   endforeach()
@@ -217,12 +237,18 @@ function(_shuttle_validate_graph mode)
 endfunction()
 
 function(_shuttle_edge out key)
+  set(${out}_VERSION "" PARENT_SCOPE)
+  set(${out}_EXACT OFF PARENT_SCOPE)
   get_property(chain GLOBAL PROPERTY _SHUTTLE_CHAIN)
   if(chain)
     list(GET chain -1 parent)
     _shuttle_lookup(owner "${parent}")
     get_property(components GLOBAL PROPERTY "_SHUTTLE_${owner}_EDGE_${key}")
     if(DEFINED components)
+      get_property(version GLOBAL PROPERTY "_SHUTTLE_${owner}_EDGE_${key}_VERSION")
+      get_property(exact GLOBAL PROPERTY "_SHUTTLE_${owner}_EDGE_${key}_EXACT")
+      set(${out}_VERSION "${version}" PARENT_SCOPE)
+      set(${out}_EXACT "${exact}" PARENT_SCOPE)
       set(${out} "${components}" PARENT_SCOPE)
       return()
     endif()

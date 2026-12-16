@@ -126,6 +126,16 @@ foreach(mode IN ITEMS Source NativeFirst NativeRepeat)
   shuttle_add_configure_test(edge_${mode} edges "${shuttle_provider}" "-Dfixture_case=${mode}")
 endforeach()
 
+foreach(
+  mode
+  IN
+  ITEMS Minimum Weaker Reuse NativeReuse Exact Range RangeReuse Conflict
+)
+  shuttle_add_configure_test(version_${mode} edge_versions "${shuttle_provider}" "-Dfixture_case=${mode}")
+endforeach()
+
+shuttle_add_configure_test(version_native_policy edge_versions "${shuttle_provider}" -Dfixture_case=NativePolicy "-Dexpected_error=rejected caller version 1")
+
 foreach(mode IN ITEMS Subdir Options Entry)
   shuttle_add_configure_test(materialize_${mode} materialize "${shuttle_provider}" "-Dfixture_case=${mode}")
 endforeach()

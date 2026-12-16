@@ -70,8 +70,12 @@ available to the acquisition backend. A [candidate collection](Candidates.md) op
 identity into bounded backtracking over declared constraints. Resolve all
 members of the workspace before requesting targets. Dynamic find_package
 calls cannot revise the selection.
-Use source-based candidates for planned version constraints. A separate
-native config may advertise different compatibility rules.
+In PLANNED and STRICT modes, installed lookups must satisfy both the
+parent's declared version and the caller's request. Shuttle narrows the
+initial probe and checks each reuse against the selected version and the
+native compatibility file. If a native config creates targets before an
+incompatibility becomes apparent, configuration stops because replacing
+those targets with a source build would be unsafe.
 
 ## Record selections and replay them
 

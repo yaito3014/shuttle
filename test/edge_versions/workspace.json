@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "packages": {
+    "ShuttleNative": {
+      "path": "../workspace/source",
+      "target": "fixture::workspace",
+      "version": "3.0",
+      "prefer_installed": true
+    },
+    "Client": {"path": "client", "requires": {"ShuttleNative": {"version": "3.0"}}},
+    "ExactClient": {"path": "client", "requires": {"ShuttleNative": {"version": "3.0", "exact": true}}},
+    "LegacyClient": {"path": "client", "requires": {"ShuttleNative": {"version": "1"}}},
+    "RangeClient": {"path": "client", "requires": {"ShuttleNative": {"version": "2...<4"}}}
+  }
+}
