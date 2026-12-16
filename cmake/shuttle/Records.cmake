@@ -1,0 +1,21 @@
+include_guard(GLOBAL)
+
+function(_shuttle_record name status reason)
+  set_property(GLOBAL PROPERTY "_SHUTTLE_RESULT_${name}" "${status}")
+  set_property(GLOBAL PROPERTY "_SHUTTLE_REASON_${name}" "${reason}")
+endfunction()
+
+function(shuttle_get_result name status reason)
+  get_property(result GLOBAL PROPERTY "_SHUTTLE_RESULT_${name}")
+  get_property(detail GLOBAL PROPERTY "_SHUTTLE_REASON_${name}")
+  set(${status} "${result}" PARENT_SCOPE)
+  set(${reason} "${detail}" PARENT_SCOPE)
+endfunction()
+
+function(_shuttle_finish_request name)
+  if(${name}_FOUND)
+    _shuttle_record("${name}" RESOLVED "requirements satisfied")
+  else()
+    _shuttle_record("${name}" UNAVAILABLE "${${name}_NOT_FOUND_MESSAGE}")
+  endif()
+endfunction()

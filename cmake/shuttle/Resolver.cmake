@@ -1,4 +1,5 @@
 include_guard(GLOBAL)
+include("${CMAKE_CURRENT_LIST_DIR}/Records.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/Registry.cmake")
 
 include("${CMAKE_CURRENT_LIST_DIR}/Acquire.cmake")
@@ -48,6 +49,7 @@ function(_shuttle_resolve key)
   if(STATE STREQUAL "RESOLVING")
     list(APPEND chain "${NAME}")
     list(JOIN chain " -> " trace)
+    _shuttle_record("${NAME}" CONFLICT "${trace}")
     message(FATAL_ERROR "Shuttle: dependency cycle involving ${NAME}: ${trace}")
   endif()
   file(REAL_PATH "${CMAKE_SOURCE_DIR}" entry)
