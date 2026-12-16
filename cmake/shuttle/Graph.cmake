@@ -60,6 +60,15 @@ function(
   exact
   trail
 )
+  # Each backtracking attempt revisits edges with identical inputs.
+  string(SHA256 check_id "${version}|${policy}|${request}|${exact}")
+  get_property(cached GLOBAL PROPERTY "_SHUTTLE_COMPATIBLE_${check_id}")
+  if(DEFINED cached)
+    set(${out} "${cached}" PARENT_SCOPE)
+    return()
+  endif()
+  set(PACKAGE_FIND_VERSION_MIN "")
+  set(PACKAGE_FIND_VERSION_MAX "")
   if(NOT request MATCHES "^([0-9.]+)[.][.][.](<?)([0-9.]+)$")
     set(PACKAGE_FIND_VERSION "${request}")
     set(PACKAGE_FIND_VERSION_RANGE "")
@@ -105,10 +114,12 @@ function(
     file(REMOVE "${check}")
   endif()
   if(version STREQUAL "" OR NOT PACKAGE_VERSION_COMPATIBLE OR (exact AND NOT PACKAGE_VERSION_EXACT))
-    set(${out} FALSE PARENT_SCOPE)
+    set(compatible FALSE)
   else()
-    set(${out} TRUE PARENT_SCOPE)
+    set(compatible TRUE)
   endif()
+  set_property(GLOBAL PROPERTY "_SHUTTLE_COMPATIBLE_${check_id}" "${compatible}")
+  set(${out} "${compatible}" PARENT_SCOPE)
 endfunction()
 
 function(_shuttle_check_edge_version key request exact trail)
