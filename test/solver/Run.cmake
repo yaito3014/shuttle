@@ -10,7 +10,7 @@ set(
   -DSHUTTLE_RESOLUTION=STRICT
 )
 execute_process(COMMAND ${configure} -B "${root}/ok" --fresh COMMAND_ERROR_IS_FATAL ANY)
-function(reject reason)
+function(solver_reject reason)
   execute_process(
     COMMAND ${configure} -B "${root}/bad" --fresh ${ARGN}
     RESULT_VARIABLE result
@@ -20,5 +20,21 @@ function(reject reason)
     message(FATAL_ERROR "Expected ${reason}, got ${error}")
   endif()
 endfunction()
-reject("no compatible assignment" -DSHUTTLE_PIN_Codec=2.0)
-reject("no compatible assignment" -DSHUTTLE_STRATEGY=GREEDY)
+solver_reject("no compatible assignment" -DSHUTTLE_PIN_Codec=2.0)
+solver_reject("no compatible assignment" -DSHUTTLE_STRATEGY=GREEDY)
+
+solver_reject("search limit 1" -DSHUTTLE_MAX_ATTEMPTS=1)
+solver_reject("no release Core" -DSHUTTLE_PIN_Core=99)
+set(
+  plan
+  "${CMAKE_COMMAND}"
+  "-DSHUTTLE_WORKSPACE=${src}"
+  -DSHUTTLE_ACTION=PLAN
+  -P
+  "${repo}/cmake/ShuttleTool.cmake"
+)
+execute_process(COMMAND ${plan} ERROR_VARIABLE graph COMMAND_ERROR_IS_FATAL ANY)
+string(JSON choice GET "${graph}" packages Codec version)
+if(NOT choice STREQUAL "1.0")
+  message(FATAL_ERROR "Plan disagreed with selection")
+endif()
