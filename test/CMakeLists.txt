@@ -110,5 +110,13 @@ shuttle_script(upstream)
 shuttle_script(upgrade)
 set_tests_properties(shuttle.upgrade PROPERTIES SKIP_REGULAR_EXPRESSION "Baseline commit unavailable")
 
+foreach(mode IN ITEMS Scoped Late Locked)
+  set(expect "")
+  if(mode STREQUAL "Locked")
+    set(expect "-Dexpected_error=locked source override")
+  endif()
+  shuttle_add_configure_test(origin_${mode} origin "${shuttle_provider}" "-Dfixture_case=${mode}" ${expect})
+endforeach()
+
 get_property(shuttle_tests DIRECTORY PROPERTY TESTS)
 set_tests_properties(${shuttle_tests} PROPERTIES ENVIRONMENT "CMAKE_GENERATOR=${CMAKE_GENERATOR}")

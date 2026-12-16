@@ -35,7 +35,11 @@ function(_shuttle_materialize key)
 endfunction()
 
 function(_shuttle_resolve key)
-  foreach(field IN ITEMS NAME TARGET STATE SOURCE)
+  foreach(
+    field
+    IN
+    ITEMS NAME TARGET STATE SOURCE SOURCE_ORIGIN
+  )
     get_property(${field} GLOBAL PROPERTY "_SHUTTLE_${key}_${field}")
   endforeach()
 
@@ -55,13 +59,7 @@ function(_shuttle_resolve key)
     message(FATAL_ERROR "Shuttle: dependency cycle involving ${NAME}: ${trace}")
   endif()
   file(REAL_PATH "${CMAKE_SOURCE_DIR}" entry)
-  if(DEFINED SHUTTLE_SOURCE_DIR_${NAME})
-    _shuttle_select("${key}" OVERRIDE)
-  elseif(SOURCE)
-    _shuttle_select("${key}" WORKSPACE)
-  else()
-    _shuttle_select("${key}" PINNED)
-  endif()
+  _shuttle_select("${key}" "${SOURCE_ORIGIN}")
   if(SOURCE STREQUAL entry)
     if(NOT TARGET "${TARGET}")
       message(FATAL_ERROR "Shuttle: configure entry ${NAME} requested before defining ${TARGET}")

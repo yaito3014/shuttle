@@ -33,19 +33,23 @@ function(_shuttle_register name)
 
   if(NOT DEFINED pkg_SOURCE)
     _shuttle_validate_pin()
-    if(DEFINED SHUTTLE_SOURCE_DIR_${name})
-      file(REAL_PATH "${SHUTTLE_SOURCE_DIR_${name}}" pkg_SOURCE BASE_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
-    endif()
   elseif(DEFINED pkg_GIT_REPOSITORY OR DEFINED pkg_URL OR DEFINED pkg_GIT_REVISION OR DEFINED pkg_SHA256 OR DEFINED pkg_HEADER OR DEFINED pkg_PATCHES)
     message(FATAL_ERROR "Shuttle: local source ${name} cannot specify acquisition inputs")
   endif()
   if(DEFINED SHUTTLE_SOURCE_DIR_${name})
+    set(pkg_SOURCE "${SHUTTLE_SOURCE_DIR_${name}}")
     set(pkg_PREFER_INSTALLED FALSE)
+    set(pkg_SOURCE_ORIGIN OVERRIDE)
+  elseif(DEFINED pkg_SOURCE)
+    set(pkg_SOURCE_ORIGIN WORKSPACE)
+  else()
+    set(pkg_SOURCE_ORIGIN PINNED)
   endif()
   if(pkg_PREFER_INSTALLED AND (pkg_ALIASES OR pkg_OPTIONS))
     message(FATAL_ERROR "Shuttle: installed probes require a canonical name and no source option constraints")
   endif()
   if(DEFINED pkg_SOURCE)
+    file(REAL_PATH "${pkg_SOURCE}" pkg_SOURCE BASE_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
     if(NOT IS_DIRECTORY "${pkg_SOURCE}" OR (NOT pkg_HEADER AND NOT pkg_ADAPTER AND NOT EXISTS "${pkg_SOURCE}/${pkg_SOURCE_SUBDIR}/CMakeLists.txt"))
       message(FATAL_ERROR "Shuttle: invalid source directory: ${pkg_SOURCE}")
     endif()
@@ -83,7 +87,24 @@ function(_shuttle_register name)
   foreach(
     field
     IN
-    ITEMS ALIASES ADAPTER PREFER_INSTALLED ID SOURCE TARGET VERSION COMPATIBILITY COMPONENTS GIT_REPOSITORY GIT_REVISION URL SHA256 HEADER SOURCE_SUBDIR PATCHES
+    ITEMS
+      ALIASES
+      ADAPTER
+      PREFER_INSTALLED
+      ID
+      SOURCE
+      SOURCE_ORIGIN
+      TARGET
+      VERSION
+      COMPATIBILITY
+      COMPONENTS
+      GIT_REPOSITORY
+      GIT_REVISION
+      URL
+      SHA256
+      HEADER
+      SOURCE_SUBDIR
+      PATCHES
   )
     set_property(GLOBAL PROPERTY "_SHUTTLE_${key}_${field}" "${pkg_${field}}")
   endforeach()
@@ -128,11 +149,7 @@ function(shuttle_require_options name)
 endfunction()
 
 function(shuttle_register_source package source_dir target)
-  if(DEFINED SHUTTLE_SOURCE_DIR_${package})
-    set(source_dir "${SHUTTLE_SOURCE_DIR_${package}}")
-  endif()
-  file(REAL_PATH "${source_dir}" source BASE_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
-  _shuttle_register("${package}" SOURCE "${source}" TARGET "${target}" ${ARGN})
+  _shuttle_register("${package}" SOURCE "${source_dir}" TARGET "${target}" ${ARGN})
 endfunction()
 
 function(shuttle_register_dependency name)
