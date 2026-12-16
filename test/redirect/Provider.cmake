@@ -1,0 +1,10 @@
+macro(fixture_provide_dependency method package_name)
+  if("${package_name}" STREQUAL "RedirectFixture")
+    configure_file(RedirectFixtureConfig.cmake "${CMAKE_FIND_PACKAGE_REDIRECTS_DIR}/RedirectFixtureConfig.cmake" COPYONLY)
+    configure_file(RedirectFixtureConfigVersion.cmake "${CMAKE_FIND_PACKAGE_REDIRECTS_DIR}/RedirectFixtureConfigVersion.cmake" COPYONLY)
+    set(redirect_provider_called TRUE)
+    set(RedirectFixture_FOUND FALSE)
+  endif()
+endmacro()
+
+cmake_language(SET_DEPENDENCY_PROVIDER fixture_provide_dependency SUPPORTED_METHODS FIND_PACKAGE)
