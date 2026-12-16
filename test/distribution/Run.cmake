@@ -29,4 +29,11 @@ execute_process(
     "-DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=${work}/unpacked/share/Shuttle/cmake/ShuttleProvider.cmake"
   COMMAND_ERROR_IS_FATAL ANY
 )
+execute_process(
+  COMMAND
+    "${CMAKE_COMMAND}" "-Drepo=${CMAKE_CURRENT_LIST_DIR}/../.." "-Dmodules=${work}/unpacked/share/Shuttle/cmake" -P
+    "${CMAKE_CURRENT_LIST_DIR}/../bundle/Run.cmake"
+  WORKING_DIRECTORY "${work}"
+  COMMAND_ERROR_IS_FATAL ANY
+)
 file(REMOVE_RECURSE "${work}")

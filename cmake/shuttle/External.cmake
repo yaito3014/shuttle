@@ -77,7 +77,8 @@ function(shuttle_add_external target)
   endforeach()
   include(ExternalProject)
   string(SHA256 hash "${ctx_ROOT}")
-  set(driver "shuttle_external_${hash}")
+  string(SUBSTRING "${hash}" 0 20 short_hash)
+  set(driver "shuttle_external_${short_hash}")
   ExternalProject_Add(
     "${driver}"
     PREFIX "${ctx_ROOT}"

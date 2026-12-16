@@ -11,6 +11,21 @@ Keep the CMake 3.24 baseline and schema 1 behavior covered throughout. Where a
 new integration needs a newer CMake, isolate that requirement to the integration.
 Milestone completion does not require a release or tag.
 
+## Implementation evidence
+
+| Milestone | Main checks |
+| --- | --- |
+| M7 | Request matrix, native probes, redirect collisions and traced diamond fixtures |
+| M8 | Root, nested and embedded builds, incremental generation and isolated static and shared relocation |
+| M9 | Cache workers, patch drift, mirror and corruption checks, bundle import with no original sources |
+| M10 | Plan validation, strict and dynamic edges, reversed traversal, installed prefix and input drift |
+| M11 | Host generator, AArch64 object check, context replay and mixed discovery order |
+| M12 | Offline upstream inputs, upgrade from the baseline commit, benchmark and distribution rehearsal |
+
+See the [adoption guide](Adoption.md) for the verified Linux matrix and the
+platform jobs that still need native runner results. See the
+[benchmark](../benchmark/README.md) for the measurement procedure and budgets.
+
 ## M7 — Explain and validate every resolution decision
 
 **Outcome** A developer can tell who requested a package, why Shuttle selected

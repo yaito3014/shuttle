@@ -14,7 +14,11 @@ cmake --build build/consumer
 ctest --test-dir build/consumer --output-on-failure
 ```
 
-The first build reads `workspace.json` and builds the library from source.
-The second uses the installed package without a provider. Both use the same
+The first build reads `workspace.json` and builds viewer and codec from source.
+The second uses the installed packages without a provider. Both use the same
 component names, nested targets and generated version header. Use a separate
 build tree with `BUILD_SHARED_LIBS=OFF` for a static library.
+
+To build the application directly from the workspace, pass the same provider
+hook to `cmake -S example/use_provider/app -B build/nested`. Without the hook,
+the standalone application uses the installed packages.

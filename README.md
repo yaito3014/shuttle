@@ -3,6 +3,10 @@
 Shuttle is a CMake dependency provider. Register packages once and use ordinary
 `find_package()` and `target_link_libraries()` calls in consumers. Requires CMake 3.24 or later.
 
+See the [adoption guide](docs/Adoption.md) for source and graph locks, planning,
+offline bundles, diagnostics, external builds and platform coverage. The
+[upgrade guide](docs/Upgrade.md) covers migration and cache recovery.
+
 ## Try it
 
 From this checkout, configure and build the [codec example](example/use_provider/README.md).
@@ -20,7 +24,8 @@ find_package(codec 1 CONFIG REQUIRED COMPONENTS core headers)
 target_link_libraries(app PRIVATE example::codec)
 ```
 
-The library also exports `example::codec::core` and `example::codec::headers`.
+The application also links the viewer library, which uses the codec privately.
+The codec library exports `example::codec::core` and `example::codec::headers`.
 The same request works against a relocated installation without Shuttle.
 
 ## Install and bootstrap
@@ -88,6 +93,8 @@ before requesting it from the same build. Each manifest loads once per configure
 
 Replace the illustrative repository and revision with actual pinned inputs.
 `packages` and `dependencies` are optional maps keyed by the public package name.
+Use an optional `includes` array to import additional schema 1 files.
+A package can declare dependency edges in `requires`.
 Each local package has a `path`. Each dependency has one `source` object.
 
 | Source kind | Required fields |
@@ -192,6 +199,7 @@ ctest --test-dir build/test --output-on-failure -j 4
 Tests use local fixtures, Git and a C++ compiler. The CI matrix covers CMake
 3.24.0, 3.28.4 and current CMake with Ninja and Unix Makefiles on Linux.
 The [design document](docs/DESIGN.md) includes future work. This implementation
-uses incremental selection and handles the `FIND_PACKAGE` provider method.
-It does not implement a dependency solver, lockfile generation, binary caching,
-separate host and target graphs or direct FetchContent interception.
+defaults to incremental selection and handles the `FIND_PACKAGE` provider method.
+Optional modes validate declared graphs, verify locks, isolate host and target
+builds and handle explicitly mapped FetchContent requests. Candidate backtracking,
+binary caching and general registry integration remain future work.
