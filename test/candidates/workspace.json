@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "candidates": {
+    "Codec": {
+      "id": "demo.codec",
+      "aliases": ["Alternate"],
+      "versions": {
+        "1.9": {"path": "rejected"},
+        "1.10": {"path": "../workspace/source", "target": "fixture::workspace"}
+      }
+    }
+  }
+}

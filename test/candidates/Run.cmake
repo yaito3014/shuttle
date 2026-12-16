@@ -12,3 +12,7 @@ _shuttle_order(pin "${key}")
 if(NOT count EQUAL 2 OR NOT asc STREQUAL "1.9;1.10" OR NOT desc STREQUAL "1.10;1.9" OR NOT pin STREQUAL "1.10")
   message(FATAL_ERROR "Incorrect numeric ordering or pin")
 endif()
+
+set(src "${CMAKE_CURRENT_LIST_DIR}")
+set(configure "${CMAKE_COMMAND}" -S "${src}" "-DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=${provider}")
+execute_process(COMMAND ${configure} -B "${CMAKE_CURRENT_BINARY_DIR}/pick" --fresh COMMAND_ERROR_IS_FATAL ANY)

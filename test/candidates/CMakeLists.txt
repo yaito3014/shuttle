@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.24)
+project(Candidates LANGUAGES NONE)
+shuttle_load_workspace()
+find_package(Alternate REQUIRED)
+shuttle_get_selection(Alternate selected)
+if(NOT selected_ID STREQUAL "demo.codec" OR NOT Alternate_VERSION STREQUAL "1.10" OR NOT TARGET fixture::workspace)
+  message(FATAL_ERROR "Incorrect release selection")
+endif()
