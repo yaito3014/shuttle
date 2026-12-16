@@ -1,8 +1,4 @@
 include_guard(GLOBAL)
-include("${CMAKE_CURRENT_LIST_DIR}/Records.cmake")
-include("${CMAKE_CURRENT_LIST_DIR}/Registry.cmake")
-
-include("${CMAKE_CURRENT_LIST_DIR}/Acquire.cmake")
 
 function(_shuttle_materialize key)
   get_property(source GLOBAL PROPERTY "_SHUTTLE_${key}_SOURCE")
@@ -81,5 +77,3 @@ function(_shuttle_resolve key)
   endif()
   set_property(GLOBAL PROPERTY "_SHUTTLE_${key}_STATE" MATERIALIZED)
 endfunction()
-
-include("${CMAKE_CURRENT_LIST_DIR}/Requests.cmake")

@@ -1,7 +1,5 @@
 include_guard(GLOBAL)
 
-include("${CMAKE_CURRENT_LIST_DIR}/Installed.cmake")
-
 function(_shuttle_prepare_request name mode)
   set(_shuttle_probe_args "" PARENT_SCOPE)
   _shuttle_lookup(key "${name}")
@@ -29,12 +27,12 @@ function(_shuttle_prepare_request name mode)
     endif()
     return()
   endif()
-  _shuttle_prefer_installed(prefer "${name}" "${key}" "${mode}")
+  _shuttle_prefer_installed(prefer "${key}" "${mode}")
   get_property(state GLOBAL PROPERTY "_SHUTTLE_${key}_STATE")
   if(state STREQUAL "PROBING")
     message(FATAL_ERROR "Shuttle: recursive installed probe for ${name}")
   endif()
-  if(prefer AND NOT state AND mode STREQUAL "PROVIDER")
+  if(prefer AND NOT state)
     # REQUIRED may introduce an implicit component list. Preserve it while
     # making only the installed probe optional.
     cmake_parse_arguments(PARSE_ARGV 2 probe "CONFIG;NO_MODULE;GLOBAL;QUIET;EXACT;NO_POLICY_SCOPE" "" "REQUIRED;OPTIONAL;COMPONENTS;OPTIONAL_COMPONENTS")

@@ -35,6 +35,15 @@ string(JSON bad SET "${initial}" packages left [[{"path":"codec","requires":{"co
 string(JSON bad SET "${bad}" packages right [[{"path":"codec","requires":{"codec":{"options":["FLAG=OFF"]}}}]])
 reject("${bad}" "conflicting option")
 
+string(JSON bad SET "${initial}" packages codec aliases [=[["Valid", 123]]=])
+reject("${bad}" "codec.aliases")
+string(JSON bad SET "${initial}" packages codec requires [[{"viewer":{"exact":true}}]])
+reject("${bad}" "exact requires a version")
+string(JSON bad SET "${initial}" packages codec requires [[{"viewer":{"components":[false]}}]])
+reject("${bad}" "invalid string")
+string(JSON bad SET "${initial}" packages codec requires [[{"viewer":{"version":1}}]])
+reject("${bad}" "version must be a JSON STRING")
+
 set(configure "${CMAKE_COMMAND}" -S "${root}" "-DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=${provider}")
 execute_process(COMMAND ${configure} -B "${root}/strict" -DSHUTTLE_RESOLUTION=STRICT COMMAND_ERROR_IS_FATAL ANY)
 file(READ "${root}/viewer/dependencies.json" viewer)

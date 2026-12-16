@@ -4,15 +4,21 @@ if(CMAKE_VERSION VERSION_LESS "3.24")
   message(FATAL_ERROR "Shuttle requires CMake 3.24 or later")
 endif()
 
-include("${CMAKE_CURRENT_LIST_DIR}/shuttle/Resolver.cmake")
+# Load definitions before executing registration or policy hooks.
+include("${CMAKE_CURRENT_LIST_DIR}/shuttle/Json.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/shuttle/Records.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/shuttle/Registry.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/shuttle/Workspace.cmake")
-
-include("${CMAKE_CURRENT_LIST_DIR}/shuttle/Lock.cmake")
-
 include("${CMAKE_CURRENT_LIST_DIR}/shuttle/Graph.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/shuttle/Lock.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/shuttle/Replay.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/shuttle/Acquire.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/shuttle/Resolver.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/shuttle/Installed.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/shuttle/Requests.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/shuttle/External.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/shuttle/Content.cmake")
+
 if(SHUTTLE_GRAPH_LOCK AND NOT CMAKE_SCRIPT_MODE_FILE)
   if(NOT SHUTTLE_GRAPH_ACTION)
     set(SHUTTLE_GRAPH_ACTION VERIFY)
