@@ -71,5 +71,13 @@ shuttle_add_configure_test(unsupported requests "${shuttle_provider}" -Dfixture_
 shuttle_add_configure_test(unknown_version requests "${shuttle_provider}" -Dfixture_case=Unknown)
 shuttle_add_configure_test(conflict_reverse options "${shuttle_provider}" -Dfixture_case=ReverseConflict "-Dexpected_error=conflicting option")
 
+foreach(mode IN ITEMS Provider Explicit Native)
+  set(hook "${shuttle_provider}")
+  if(NOT mode STREQUAL "Provider")
+    set(hook "")
+  endif()
+  shuttle_add_configure_test(matrix_${mode} matrix "${hook}" "-Dfixture_case=${mode}")
+endforeach()
+
 get_property(shuttle_tests DIRECTORY PROPERTY TESTS)
 set_tests_properties(${shuttle_tests} PROPERTIES ENVIRONMENT "CMAKE_GENERATOR=${CMAKE_GENERATOR}")
