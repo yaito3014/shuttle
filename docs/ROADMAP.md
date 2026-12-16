@@ -167,3 +167,15 @@ combined diff independently before proceeding.
 An outer milestone is complete after its review findings have been assessed
 and its compatibility tests pass. Remote services and alternate native
 implementations remain optional future integrations.
+
+## Completion checks
+
+- M14 and M15 use the candidates and solver fixtures, including mixed
+  incremental workspaces, option conflicts, cycles and search limits.
+- M16 through M18 use acquisition, binary, catalog and bundle fixtures.
+  The binary test executes a compiled consumer from a relocated install.
+- M19 uses hardening fixtures and two [scale budgets](../benchmark/README.md).
+- M20 runs `cmake -P example/pure_cmake/Run.cmake` from the checkout
+  and the relocated distribution. The script exercises a fresh consumer
+  using only CMake and local inputs. Linux CI also checks offline workflows
+  inside a separate network namespace.

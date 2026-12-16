@@ -16,6 +16,9 @@ The public CMake surface is grouped by what a call can change.
 | Operation | API | Effect |
 | --- | --- | --- |
 | Register | `shuttle_load_workspace`, `shuttle_register_source`, `shuttle_register_dependency`, `shuttle_require_options` | Declare identities, source candidates and build requirements |
+| Discover | `shuttle_find_registry`, `shuttle_import_registry`, `shuttle_register_candidates`, `shuttle_list_candidates` | Locate and import candidate metadata or inspect a collection |
+| Select | `shuttle_select_candidates` | Solve pending collections, then bind each selected release |
+| Cache | `shuttle_cache_status`, `shuttle_binary_key`, `shuttle_publish_binary`, `shuttle_restore_binary` | Inspect sources, identify an installed tree, publish or restore an artifact |
 | Inspect | `shuttle_plan`, `shuttle_get_selection`, `shuttle_get_result`, `shuttle_explain` | Return a proposed graph, an existing selection or a request result |
 | Resolve | `shuttle_find_package`, `shuttle_try_resolve` | Can run package code and create targets. The latter returns false for an unmanaged name. |
 | Prepare | `shuttle_prefetch`, `shuttle_prepare_context` | May acquire and verify sources. Context preparation also records a build role and creates private copies of acquired inputs. |
@@ -62,11 +65,11 @@ Suppose `Viewer` requires `Codec` with component `extras` and option
 - The installed probe can create targets before it reports failure. Shuttle
   checks for detectable target side effects. Arbitrary third-party changes to
   cache variables and the filesystem remain outside its rollback guarantees.
-- A future candidate strategy can use the declared graph and return a proposed
-  selection before calling the materializer. The current registration model
-  has one source candidate per identity. Supporting alternative versions
-  requires an explicit candidate collection and a way to validate their
-  constraints without running their CMake code.
+- Catalog and Candidates own discovery. Solver checks tentative assignments
+  in nested scopes. A successful choice becomes a registration before graph
+  validation and materialization. Bound identities stay fixed.
+- Binary cache operations consume explicit keys and paths. The caller owns
+  publication timing, trust and the native package lookup after restore.
 - Keep request-result reporting, source verification, lock comparisons and
   target visibility checks common across strategies. Compare new behavior
   against the inspection, origin, edge, graph and materialization fixtures.

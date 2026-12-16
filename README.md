@@ -9,7 +9,18 @@ offline bundles, diagnostics, external builds and platform coverage. The
 
 ## Try it
 
-From this checkout, configure and build the [codec example](example/use_provider/README.md).
+Run the [CMake-only workflow](example/pure_cmake/Run.cmake) with a single command.
+
+```sh
+cmake -P example/pure_cmake/Run.cmake
+```
+
+It selects compatible releases from a local catalog, locks and transforms
+a pinned header, publishes an install tree, and consumes it offline in a
+second process. Both processes run with an empty tool search path.
+This path needs no Git, shell helper, compiler or separate resolver.
+
+For a compiled consumer, configure and build the [codec example](example/use_provider/README.md).
 
 ```sh
 cmake -S example/use_provider -B build/example -G Ninja \
@@ -93,6 +104,8 @@ before requesting it from the same build. Each manifest loads once per configure
 
 Replace the illustrative repository and revision with actual pinned inputs.
 `packages` and `dependencies` are optional maps keyed by the public package name.
+Add [candidate collections](docs/Candidates.md) to choose among versions
+or [registry imports](docs/Registries.md) to share collections across workspaces.
 Use an optional `includes` array to import additional schema 1 files.
 A package can declare dependency edges in `requires`.
 Each local package has a `path`. Each dependency has one `source` object.
@@ -120,6 +133,7 @@ patch paths are relative to the manifest. Other fields are optional.
 | `prefer_installed` | Boolean enabling a native package probe |
 | `source_subdir` | Relative source directory for non-header packages |
 | `patches` | Ordered array of patch paths for acquired sources |
+| `transforms` | Ordered [text replacements](docs/Acquisition.md) applied after patches |
 
 ### CMake API
 
@@ -178,7 +192,7 @@ scoped to the adapter or source subdirectory. Upstream projects must honor them.
 
 Set `SHUTTLE_CACHE_DIR` to an absolute shared directory to reuse pinned inputs
 across independent builds. The default is `_shuttle/cache` in the build tree.
-Source locations, pins, header destinations and ordered patch digests determine
+Source locations, pins, header destinations and ordered patch and transformation digests determine
 the cache entry. Shuttle locks each entry, verifies and patches a staging tree,
 then publishes it and copies the sources into a private build tree. Git is
 needed to acquire Git sources or apply patches. Submodules are not initialized.
@@ -187,6 +201,10 @@ Set `SHUTTLE_OFFLINE=ON` to require cache hits or prepared source overrides.
 The restriction covers Shuttle acquisition. Use trusted manifests, inputs,
 cache directories, installed configs and adapters. Third-party code runs with
 the permissions of the configuring process and can perform its own downloads.
+
+Use [cache inventory and repair](docs/Acquisition.md) for prepared inputs.
+For relocatable CMake package exports, the [binary cache](docs/BinaryCache.md)
+provides explicit key, publication and restore operations.
 
 ## Development
 
@@ -202,5 +220,4 @@ The [architecture guide](docs/Architecture.md) maps the public API and
 state ownership. The [design document](docs/DESIGN.md) includes future work. This implementation
 defaults to incremental selection and handles the `FIND_PACKAGE` provider method.
 Optional modes validate declared graphs, verify locks, isolate host and target
-builds and handle explicitly mapped FetchContent requests. Candidate backtracking,
-binary caching and general registry integration remain future work.
+builds and handle explicitly mapped FetchContent requests.

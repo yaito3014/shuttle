@@ -22,3 +22,18 @@
 The upgrade test extracts the original provider and example from commit
 `1258d34`, rebuilds the same consumer with the new provider and checks a
 frozen schema 1 source lock. Archive-only distributions skip the history test.
+
+## Moving to candidate collections and verified caches
+
+Existing workspaces can retain fixed registrations. Introduce a collection
+per identity with multiple available releases. Keep aliases and identity
+at the collection level and move source details into each release. Inspect
+PLAN and review UPDATE when changing releases, catalogs or transformations.
+Use the full installed module directory, including shuttle/Archive.cmake,
+for bundle import.
+
+New tree digests are versioned. Existing unprefixed entries keep legacy
+verification. Use separate cache roots when sharing with older Shuttle
+versions. Check [portable file names](Acquisition.md) before bundling.
+Use ordinary package names for aliases and IDs, avoiding registration
+keywords such as SOURCE and TARGET in those values.

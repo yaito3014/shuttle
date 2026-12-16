@@ -19,6 +19,7 @@ shuttle_tool PLAN
 shuttle_tool CREATE
 shuttle_tool VERIFY
 shuttle_tool PREFETCH
+shuttle_tool CACHE_STATUS
 shuttle_tool VERIFY_CACHE
 ```
 
@@ -65,8 +66,10 @@ its options, creating targets or changing the active resolution mode.
 
 Top-level code can request any registered package. In strict workspaces,
 list intentionally unmanaged names in `SHUTTLE_NATIVE_ALLOW`. Git remains
-available to the acquisition backend. The planner handles one registered
-candidate per identity. It cannot infer arbitrary code or backtrack.
+available to the acquisition backend. A [candidate collection](Candidates.md) opts an
+identity into bounded backtracking over declared constraints. Resolve all
+members of the workspace before requesting targets. Dynamic find_package
+calls cannot revise the selection.
 Use source-based candidates for planned version constraints. A separate
 native config may advertise different compatibility rules.
 
@@ -203,6 +206,21 @@ download, update or patch commands, alternate source subdirectories,
 package overrides and special directory flags are unsupported.
 Unmapped requests stay with CMake and may perform their own acquisition.
 An enclosing provider retains control when using the explicit API.
+
+## Extending a workspace
+
+1. Move alternative releases under a single [collection](Candidates.md).
+   Use PLAN to inspect the selection and lock it before acquisition.
+2. Share version metadata with [registries](Registries.md). Prime remote
+   indexes while online. A catalog change requires reviewing the lock.
+3. Use [transforms and cache actions](Acquisition.md) to prepare inputs
+   with CMake. Run REPAIR with a writable cache and available sources.
+4. Publish [relocatable installs](BinaryCache.md) with a key derived from
+   the selected graph and an explicit source revision and ABI variant.
+
+The [script example](../example/pure_cmake/Run.cmake) exercises all four
+steps using local files and a header-only package. The binary test also
+compiles, links and runs a client after deleting the producer's build.
 
 ## Verification matrix
 
