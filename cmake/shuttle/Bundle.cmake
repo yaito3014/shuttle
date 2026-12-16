@@ -65,6 +65,7 @@ function(shuttle_export_bundle archive lock)
       EXCLUDE
     )
   endforeach()
+  _shuttle_check_links("${stage}")
   execute_process(
     COMMAND "${CMAKE_COMMAND}" -E tar cf "${archive}" provider workspace cache
     WORKING_DIRECTORY "${stage}"
