@@ -67,10 +67,12 @@ function(shuttle_export_bundle archive lock)
   endforeach()
   _shuttle_check_links("${stage}")
   execute_process(
-    COMMAND "${CMAKE_COMMAND}" -E tar cf "${archive}" provider workspace cache
+    COMMAND "${CMAKE_COMMAND}" -E tar cf "${stage}/bundle.tar" provider workspace cache
     WORKING_DIRECTORY "${stage}"
     COMMAND_ERROR_IS_FATAL ANY
   )
+  _shuttle_check_archive("${stage}/bundle.tar")
+  file(RENAME "${stage}/bundle.tar" "${archive}")
   file(SHA256 "${archive}" sha)
   file(WRITE "${archive}.sha256" "${sha}\n")
   file(REMOVE_RECURSE "${stage}")

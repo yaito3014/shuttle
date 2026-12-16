@@ -6,7 +6,7 @@ function(_shuttle_check_archive archive)
     OUTPUT_VARIABLE listing
     RESULT_VARIABLE result
   )
-  if(NOT result EQUAL 0 OR listing STREQUAL "" OR listing MATCHES ";")
+  if(NOT result EQUAL 0 OR listing STREQUAL "" OR listing MATCHES "[][;\\\\]")
     message(FATAL_ERROR "Shuttle: invalid archive or unsupported member name")
   endif()
   string(REPLACE "\n" ";" paths "${listing}")
@@ -17,10 +17,22 @@ function(_shuttle_check_archive archive)
   endforeach()
 endfunction()
 
+function(_shuttle_tree_files out root)
+  # The root is a literal path, never a user-supplied glob.
+  string(REGEX REPLACE "[][?*]" "[\\0]" glob "${root}")
+  file(GLOB_RECURSE paths LIST_DIRECTORIES FALSE RELATIVE "${root}" "${glob}/*")
+  # An unmatched bracket or trailing backslash can hide subsequent list items.
+  if(paths MATCHES "[][\\\\\r\n]")
+    message(FATAL_ERROR "Shuttle: unsupported tree member name")
+  endif()
+  set(${out} "${paths}" PARENT_SCOPE)
+endfunction()
+
 function(_shuttle_check_links root)
-  file(GLOB_RECURSE paths LIST_DIRECTORIES FALSE "${root}/*")
+  _shuttle_tree_files(paths "${root}")
   file(REAL_PATH "${root}" base)
   foreach(path IN LISTS paths)
+    set(path "${root}/${path}")
     if(IS_SYMLINK "${path}")
       file(READ_SYMLINK "${path}" link)
       file(REAL_PATH "${path}" resolved)

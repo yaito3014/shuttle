@@ -36,7 +36,7 @@ function(_shuttle_git directory)
 endfunction()
 
 function(_shuttle_tree_hash out root)
-  file(GLOB_RECURSE paths LIST_DIRECTORIES false RELATIVE "${root}" "${root}/*")
+  _shuttle_tree_files(paths "${root}")
   set(index "")
   if(ARGV2 STREQUAL "BINARY")
     set(index "binary-v1\n")

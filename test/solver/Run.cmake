@@ -21,6 +21,11 @@ function(solver_reject reason)
   endif()
 endfunction()
 solver_reject("Core 1.5: Codec 2.0|Codec 2.0: Core 2.0" -DSHUTTLE_PIN_Codec=2.0)
+solver_reject("no compatible assignment" -Dcached=ON -DSHUTTLE_PIN_Codec=2.0)
+execute_process(
+  COMMAND ${configure} -B "${root}/cached" --fresh -Dcached=OFF
+  COMMAND_ERROR_IS_FATAL ANY
+)
 solver_reject("no compatible assignment" -DSHUTTLE_STRATEGY=GREEDY)
 
 solver_reject("search limit 1" -DSHUTTLE_MAX_ATTEMPTS=1)

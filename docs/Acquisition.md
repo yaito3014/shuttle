@@ -31,3 +31,10 @@ New source trees use a v2 integrity digest that distinguishes symlinks
 from regular files. Existing unprefixed inventories remain readable with
 their original verification rules. SHUTTLE_TRACE_FILE records locator
 attempt numbers and cache decisions without writing download URLs.
+
+Use portable member names. Archive paths must be relative and cannot contain
+parent traversal, colons, semicolons, backslashes or square brackets.
+Tree enumeration rejects square brackets, backslashes and line breaks
+in member names. Cache roots can contain spaces and square brackets.
+Links in staged sources and bundles must resolve inside the staged tree.
+Import only trusted bundles. Integrity checking cannot sandbox package code.

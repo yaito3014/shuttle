@@ -62,8 +62,9 @@ function(
 )
   # Each backtracking attempt revisits edges with identical inputs.
   string(SHA256 check_id "${version}|${policy}|${request}|${exact}")
-  get_property(cached GLOBAL PROPERTY "_SHUTTLE_COMPATIBLE_${check_id}")
-  if(DEFINED cached)
+  get_property(known GLOBAL PROPERTY "_SHUTTLE_COMPATIBLE_${check_id}" SET)
+  if(known)
+    get_property(cached GLOBAL PROPERTY "_SHUTTLE_COMPATIBLE_${check_id}")
     set(${out} "${cached}" PARENT_SCOPE)
     return()
   endif()
