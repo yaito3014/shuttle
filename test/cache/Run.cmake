@@ -69,6 +69,7 @@ function(action name)
     COMMAND_ERROR_IS_FATAL ANY
   )
 endfunction()
+action(CREATE "-DSHUTTLE_SOURCE_LOCK=${root}/custom.lock.json")
 action(CREATE)
 file(SHA256 "${root}/workspace.lock.json" initial)
 action(UPDATE)

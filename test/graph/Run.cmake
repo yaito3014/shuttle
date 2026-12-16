@@ -88,4 +88,14 @@ foreach(prefix IN ITEMS first second)
     endif()
   endif()
 endforeach()
+set(
+  diamond
+  "${CMAKE_COMMAND}"
+  -S
+  "${repo}/test/options"
+  "-DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=${provider}"
+  "-DSHUTTLE_GRAPH_LOCK=${root}/diamond.json"
+)
+execute_process(COMMAND ${diamond} -B "${root}/forward" -DSHUTTLE_GRAPH_ACTION=CREATE COMMAND_ERROR_IS_FATAL ANY)
+execute_process(COMMAND ${diamond} -B "${root}/backward" -Dfixture_case=Reverse COMMAND_ERROR_IS_FATAL ANY)
 file(REMOVE_RECURSE "${root}")

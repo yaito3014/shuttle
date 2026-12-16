@@ -24,13 +24,22 @@ function(shuttle_plan out)
     foreach(
       field
       IN
-      ITEMS NAME VERSION TARGET COMPATIBILITY ADAPTER
+      ITEMS NAME VERSION TARGET COMPATIBILITY ADAPTER COMPONENTS ALIASES SOURCE_SUBDIR
     )
       get_property(value GLOBAL PROPERTY "_SHUTTLE_${key}_${field}")
       _shuttle_quote(value "${value}")
       string(TOLOWER "${field}" label)
       string(JSON node SET "${node}" "${label}" "${value}")
     endforeach()
+    get_property(local GLOBAL PROPERTY "_SHUTTLE_${key}_SOURCE")
+    if(local)
+      if(NOT root)
+        set(root "${CMAKE_SOURCE_DIR}")
+      endif()
+      file(RELATIVE_PATH relative "${root}" "${local}")
+      _shuttle_quote(location "${relative}")
+      string(JSON node SET "${node}" path "${location}")
+    endif()
     _shuttle_quote(owner "${owner}")
     string(JSON node SET "${node}" declared_in "${owner}")
     _shuttle_edges(edges "${key}")
