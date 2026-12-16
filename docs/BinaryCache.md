@@ -30,7 +30,7 @@ find_package(Demo CONFIG REQUIRED PATHS "${fresh}" NO_DEFAULT_PATH)
 target_link_libraries(client PRIVATE Demo::demo)
 ```
 
-Use disjoint absolute paths and a fresh destination. The cache stores
+Use disjoint absolute paths without parent traversal and a fresh destination. The cache stores
 uncompressed installed trees. Publication is immutable per key. Restoring
 checks the manifest, key and file contents before and after copying.
 Omitting SHA256 trusts the cache writer. Digests cover file bytes and
