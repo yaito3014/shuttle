@@ -156,8 +156,4 @@ function(shuttle_select_candidates)
     _shuttle_event("${name}" SELECTED "release ${choice_${key}}")
   endforeach()
   set_property(GLOBAL PROPERTY _SHUTTLE_PENDING "")
-  # Apply options from the chosen releases before any of them can be built.
-  if(NOT CMAKE_SCRIPT_MODE_FILE)
-    _shuttle_validate_graph(APPLY)
-  endif()
 endfunction()

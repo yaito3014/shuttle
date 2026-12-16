@@ -20,7 +20,7 @@ function(solver_reject reason)
     message(FATAL_ERROR "Expected ${reason}, got ${error}")
   endif()
 endfunction()
-solver_reject("no compatible assignment" -DSHUTTLE_PIN_Codec=2.0)
+solver_reject("Core 1.5: Codec 2.0|Codec 2.0: Core 2.0" -DSHUTTLE_PIN_Codec=2.0)
 solver_reject("no compatible assignment" -DSHUTTLE_STRATEGY=GREEDY)
 
 solver_reject("search limit 1" -DSHUTTLE_MAX_ATTEMPTS=1)
@@ -29,6 +29,7 @@ set(
   plan
   "${CMAKE_COMMAND}"
   "-DSHUTTLE_WORKSPACE=${src}"
+  "-DSHUTTLE_SCRATCH_DIR=${root}/scratch"
   -DSHUTTLE_ACTION=PLAN
   -P
   "${repo}/cmake/ShuttleTool.cmake"
@@ -56,3 +57,24 @@ string(JSON version GET "${chosen}" packages First version)
 if(NOT version STREQUAL "1")
   message(FATAL_ERROR "Expected backtracking through a cycle and option conflict")
 endif()
+
+shuttle_register_source(Native "${src}/app" Native::Native PREFER_INSTALLED)
+shuttle_register_candidates(
+  Caller
+  [[{"versions":{
+  "1":{"path":"app"},
+  "2":{"path":"unselected","requires":{"Native":{"options":["FAST=ON"]}}}
+}}]]
+  BASE_DIR "${src}"
+)
+shuttle_select_candidates()
+shuttle_source_lock(lock)
+string(JSON version GET "${lock}" sources Caller release)
+if(NOT version STREQUAL "1")
+  message(FATAL_ERROR "Invalid installed choice in lock")
+endif()
+shuttle_plan(result)
+execute_process(
+  COMMAND ${configure} -B "${root}/inc" --fresh -DSHUTTLE_RESOLUTION=INCREMENTAL
+  COMMAND_ERROR_IS_FATAL ANY
+)

@@ -54,7 +54,10 @@ candidate attempts per selection. Set `SHUTTLE_MAX_ATTEMPTS` to adjust it.
 For example, a requirement of `{"Codec":{"version":"1...<1.10"}}` in the
 example above selects 1.9. A pin of 1.10 makes the same graph unsatisfiable.
 Use the PLAN script action or `SHUTTLE_TRACE_FILE` for diagnostics.
-Selected options are applied during configuration before building sources.
+Use PLANNED or STRICT to apply edge options before building sources.
+INCREMENTAL checks declared constraints during search and retains on-demand
+option registration. Set SHUTTLE_SCRATCH_DIR to a writable directory when
+running script-mode version checks from a read-only working directory.
 Undeclared requests, arbitrary package code, build failures and target-backed
 components do not participate in backtracking. A configure cannot replace an
 already selected identity. Use separate build trees for incompatible graphs.
