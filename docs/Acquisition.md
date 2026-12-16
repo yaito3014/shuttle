@@ -26,3 +26,8 @@ REPAIR checks the lock and refetches missing or corrupt entries, respecting
 read-only and offline settings. Offline use always verifies cached content.
 A matching inventory detects accidental damage. Use a trusted cache and
 trusted sources, since cache writers can change both files and checksums.
+
+New source trees use a v2 integrity digest that distinguishes symlinks
+from regular files. Existing unprefixed inventories remain readable with
+their original verification rules. SHUTTLE_TRACE_FILE records locator
+attempt numbers and cache decisions without writing download URLs.
