@@ -65,3 +65,12 @@ if(result EQUAL 0 OR NOT error MATCHES "lock divergence" OR error MATCHES "unexp
   message(FATAL_ERROR "Missing path preflight: ${error}")
 endif()
 file(REMOVE_RECURSE "${work}")
+
+shuttle_register_candidates(Client [[{"versions":{"1":{"path":"client","requires":{"Alias":{"version":"1.10","exact":true}}}}}]])
+get_property(client GLOBAL PROPERTY _SHUTTLE_CANDIDATE_Client)
+set(choice_${key} 1.9)
+set(choice_${client} 1)
+_shuttle_check_assignment(error "${key};${client}")
+if(NOT error MATCHES "requires Alias")
+  message(FATAL_ERROR "Failed to reject an incompatible partial assignment")
+endif()
