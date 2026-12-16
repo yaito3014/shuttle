@@ -25,7 +25,9 @@ if(CMAKE_HOST_SYSTEM_NAME STREQUAL "Linux" AND clang AND readelf)
   set(cross TRUE)
   list(APPEND configure "-DCMAKE_TOOLCHAIN_FILE=${src}/arm.cmake")
 endif()
-execute_process(COMMAND ${configure} -B "${root}/build" COMMAND_ERROR_IS_FATAL ANY)
+file(WRITE "${root}/host.cmake" "set(HOST_ABI 1)\n")
+list(APPEND configure "-DSHUTTLE_GRAPH_LOCK=${root}/contexts.json" "-DSHUTTLE_HOST_TOOLCHAIN=${root}/host.cmake")
+execute_process(COMMAND ${configure} -DSHUTTLE_GRAPH_ACTION=CREATE -B "${root}/build" COMMAND_ERROR_IS_FATAL ANY)
 execute_process(
   COMMAND "${CMAKE_COMMAND}" --build "${root}/build" --parallel 3
   COMMAND_ERROR_IS_FATAL ANY
@@ -55,5 +57,17 @@ file(GLOB entries "${root}/cache/sources/*")
 list(LENGTH entries n)
 if(NOT n EQUAL 1)
   message(FATAL_ERROR "Context sources were fetched twice")
+endif()
+file(REMOVE "${root}/source.tar")
+list(APPEND configure -DSHUTTLE_OFFLINE=ON -DSHUTTLE_CACHE_READ_ONLY=ON)
+execute_process(COMMAND ${configure} -B "${root}/replay" COMMAND_ERROR_IS_FATAL ANY)
+execute_process(
+  COMMAND "${CMAKE_COMMAND}" --build "${root}/replay" --parallel 3
+  COMMAND_ERROR_IS_FATAL ANY
+)
+file(WRITE "${root}/host.cmake" "set(HOST_ABI 2)\n")
+execute_process(COMMAND ${configure} -B "${root}/drift" RESULT_VARIABLE result ERROR_VARIABLE reason)
+if(result EQUAL 0 OR NOT reason MATCHES "Tools.HOST")
+  message(FATAL_ERROR "Expected host divergence: ${reason}")
 endif()
 file(REMOVE_RECURSE "${root}")
