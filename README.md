@@ -1,0 +1,197 @@
+# Shuttle
+
+Shuttle is a CMake dependency provider. Register packages once and use ordinary
+`find_package()` and `target_link_libraries()` calls in consumers. Requires CMake 3.24 or later.
+
+## Try it
+
+From this checkout, configure and build the [codec example](example/use_provider/README.md).
+
+```sh
+cmake -S example/use_provider -B build/example -G Ninja \
+  -DCMAKE_PROJECT_TOP_LEVEL_INCLUDES="$PWD/cmake/ShuttleProvider.cmake"
+cmake --build build/example
+```
+
+The application requests components through CMake and links the package target.
+
+```cmake
+find_package(codec 1 CONFIG REQUIRED COMPONENTS core headers)
+target_link_libraries(app PRIVATE example::codec)
+```
+
+The library also exports `example::codec::core` and `example::codec::headers`.
+The same request works against a relocated installation without Shuttle.
+
+## Install and bootstrap
+
+```sh
+cmake -S . -B build/shuttle -DBUILD_TESTING=OFF
+cmake --install build/shuttle --prefix "$PWD/build/tools"
+```
+
+Pass the absolute path to
+`build/tools/share/Shuttle/cmake/ShuttleProvider.cmake` in
+`CMAKE_PROJECT_TOP_LEVEL_INCLUDES` on the first configuration of a consumer.
+The top-level project owns provider registration. The installed tree is portable
+and can be copied or archived as a unit. Vendoring the entire `cmake/` directory
+also works. Neither method requires Git metadata.
+
+If an enclosing project already has a provider, put the installation prefix on
+`CMAKE_PREFIX_PATH` and use the explicit API after `project()`.
+
+```cmake
+find_package(Shuttle CONFIG REQUIRED)
+shuttle_register_source(codec libraries/codec example::codec VERSION 1.0)
+shuttle_find_package(codec 1 REQUIRED)
+```
+
+This prepares a redirect for the requested name and calls `find_package()`.
+The enclosing provider keeps control and can satisfy the call itself.
+The explicit helper uses source selection. Installed-first probing is available
+through Shuttle's provider hook. Including `Shuttle.cmake` directly exposes the
+same helpers without registering a provider.
+
+## Register packages
+
+Use `shuttle_load_workspace()` to find the nearest `workspace.json` above or
+in the current source directory. Alternatively pass a directory to the function
+or set `-DSHUTTLE_WORKSPACE=/absolute/workspace/root` to load it at bootstrap.
+A nested package can serve as the configure entry. Define its public target
+before requesting it from the same build. Each manifest loads once per configure.
+
+### Workspace schema 1
+
+```json
+{
+  "schema_version": 1,
+  "packages": {
+    "codec": {
+      "path": "libraries/codec",
+      "target": "example::codec",
+      "version": "1.0",
+      "aliases": ["CodecLegacy"],
+      "components": ["core=example::codec::core"]
+    }
+  },
+  "dependencies": {
+    "format": {
+      "source": {
+        "kind": "git",
+        "repository": "https://example.org/format.git",
+        "revision": "<40 hexadecimal commit characters>"
+      }
+    }
+  }
+}
+```
+
+Replace the illustrative repository and revision with actual pinned inputs.
+`packages` and `dependencies` are optional maps keyed by the public package name.
+Each local package has a `path`. Each dependency has one `source` object.
+
+| Source kind | Required fields |
+| --- | --- |
+| `git` | `repository`, `revision` |
+| `archive` | `url`, `sha256` |
+| `header` | `url`, `sha256`, `header` (relative include path) |
+
+Use a full Git commit or a 64-digit hexadecimal SHA-256 digest.
+Use absolute URLs or absolute Git repository paths. Local package paths and
+patch paths are relative to the manifest. Other fields are optional.
+
+| Field | Meaning |
+| --- | --- |
+| `id` | Stable identity, defaults to the package name |
+| `target` | Required public target, defaults to `name::name` |
+| `aliases` | Array of alternate request names |
+| `version` | Numeric package version string, independent of the source pin |
+| `compatibility` | CMake version policy, defaults to `AnyNewerVersion` |
+| `components` | Array of `component=target` mappings, default lookup uses `target::component` |
+| `options` | Array of exact `NAME=value` source requirements |
+| `adapter` | Name of a trusted CMake materialization function |
+| `prefer_installed` | Boolean enabling a native package probe |
+| `source_subdir` | Relative source directory for non-header packages |
+| `patches` | Ordered array of patch paths for acquired sources |
+
+### CMake API
+
+The imperative form is equivalent. Register each identity once, before first use.
+
+```cmake
+shuttle_register_source(codec libraries/codec example::codec
+  ID example.codec VERSION 1.0 COMPATIBILITY SameMajorVersion
+  ALIASES CodecLegacy COMPONENTS core=example::codec::core)
+
+shuttle_register_dependency(format TARGET format::format
+  GIT_REPOSITORY "${format_repository}" GIT_REVISION "${format_commit}"
+  OPTIONS FORMAT_TESTS=OFF)
+
+shuttle_register_dependency(parser TARGET parser::parser
+  URL "${parser_url}" SHA256 "${parser_digest}"
+  SOURCE_SUBDIR parser PATCHES patches/parser.patch)
+
+shuttle_register_dependency(single TARGET single::single
+  URL "${header_url}" SHA256 "${header_digest}" HEADER single/api.h)
+```
+
+Local sources and patch filenames are relative to the registering source
+directory. Optional keywords mirror the manifest fields in uppercase.
+`PREFER_INSTALLED` is a flag. An adapter supplied with `ADAPTER function_name`
+receives the canonical package name, source directory and private binary
+directory. It must create the registered target with configure-wide visibility.
+
+Use `shuttle_require_options(format FORMAT_TESTS=OFF)` before materialization.
+A repeated identical requirement succeeds. A conflicting value or a new
+constraint on an existing selection fails. Options are ordinary variables
+scoped to the adapter or source subdirectory. Upstream projects must honor them.
+
+## Selection and failure behavior
+
+- Unregistered names use native discovery. Managed requests support ordinary
+  config lookup, minimum and exact versions, ranges, `QUIET`, `REQUIRED`,
+  `COMPONENTS` and `OPTIONAL_COMPONENTS`. Avoid module-only and custom search
+  signatures for managed names.
+- Source versions use CMake's `write_basic_package_version_file()` policies.
+  A source without version metadata only satisfies unconstrained requests.
+  Missing optional components return false for the component. An incompatible
+  version or missing required component rejects that request. Later requests
+  reuse the same selection and evaluate their own requirements.
+- By default Shuttle uses the registered source. With `PREFER_INSTALLED` it first
+  probes a native config with the requested version and components. Installed
+  targets are promoted to global visibility. Subsequent lookups reuse the
+  selected config. This mode requires one canonical name and no source options.
+  A failed probe that creates targets in the calling directory stops configuration.
+  Arbitrary package side effects cannot be rolled back.
+- Use `-DSHUTTLE_SOURCE_DIR_codec=/absolute/prepared/source` for a local override
+  of the canonical name. It takes priority over installed discovery and skips
+  acquisition and patching.
+
+## Cache and offline builds
+
+Set `SHUTTLE_CACHE_DIR` to an absolute shared directory to reuse pinned inputs
+across independent builds. The default is `_shuttle/cache` in the build tree.
+Source locations, pins, header destinations and ordered patch digests determine
+the cache entry. Shuttle locks each entry, verifies and patches a staging tree,
+then publishes it and copies the sources into a private build tree. Git is
+needed to acquire Git sources or apply patches. Submodules are not initialized.
+
+Set `SHUTTLE_OFFLINE=ON` to require cache hits or prepared source overrides.
+The restriction covers Shuttle acquisition. Use trusted manifests, inputs,
+cache directories, installed configs and adapters. Third-party code runs with
+the permissions of the configuring process and can perform its own downloads.
+
+## Development
+
+```sh
+cmake -S . -B build/test -G Ninja
+cmake --build build/test
+ctest --test-dir build/test --output-on-failure -j 4
+```
+
+Tests use local fixtures, Git and a C++ compiler. The CI matrix covers CMake
+3.24.0, 3.28.4 and current CMake with Ninja and Unix Makefiles on Linux.
+The [design document](docs/DESIGN.md) includes future work. This implementation
+uses incremental selection and handles the `FIND_PACKAGE` provider method.
+It does not implement a dependency solver, lockfile generation, binary caching,
+separate host and target graphs or direct FetchContent interception.

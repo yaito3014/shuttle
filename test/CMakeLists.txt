@@ -11,7 +11,7 @@ set(shuttle_provider "${PROJECT_SOURCE_DIR}/cmake/ShuttleProvider.cmake")
 
 shuttle_add_configure_test(workspace workspace "${shuttle_provider}")
 shuttle_add_configure_test(unmanaged unmanaged "${shuttle_provider}")
-shuttle_add_configure_test(cycle cycle "${shuttle_provider}" "-Dexpected_error=Shuttle: dependency cycle involving CycleA")
+shuttle_add_configure_test(cycle cycle "${shuttle_provider}" "-Dexpected_error=CycleA -> CycleB -> CycleA")
 
 set(redirect_provider "${CMAKE_CURRENT_SOURCE_DIR}/redirect/Provider.cmake")
 
@@ -24,3 +24,52 @@ shuttle_add_configure_test(
   "-Dexpected_error=RedirectFixture: missing required component"
 )
 shuttle_add_configure_test(redirect.version_fallback redirect "${redirect_provider}" -Dfixture_case=VersionFallback)
+
+function(shuttle_expect_error name case message)
+  shuttle_add_configure_test(${name} registry "${shuttle_provider}" "-Dfixture_case=${case}" "-Dexpected_error=${message}")
+endfunction()
+shuttle_expect_error(duplicate Duplicate "duplicate registration of Two")
+shuttle_expect_error(alias_collision Alias "duplicate registration of Alternate")
+shuttle_expect_error(target_collision Collision "target already exists: fixture::workspace")
+shuttle_expect_error(missing_target Missing "Two did not provide absent")
+
+shuttle_add_configure_test(requests requests "${shuttle_provider}")
+shuttle_add_configure_test(required requests "${shuttle_provider}" -Dfixture_case=Required "-Dexpected_error=Managed missing required component absent")
+
+shuttle_add_configure_test(manifest manifest "${shuttle_provider}")
+shuttle_add_configure_test(standalone manifest/nested/entry "${shuttle_provider}")
+shuttle_add_configure_test(override manifest "${shuttle_provider}" -Dfixture_case=Override)
+shuttle_add_configure_test(embedded embedded "${CMAKE_CURRENT_SOURCE_DIR}/embedded/Parent.cmake")
+
+add_test(NAME shuttle.cache COMMAND "${CMAKE_COMMAND}" "-Dprovider=${shuttle_provider}" -P "${CMAKE_CURRENT_SOURCE_DIR}/cache/Run.cmake")
+
+shuttle_add_configure_test(installed installed "${shuttle_provider}")
+shuttle_add_configure_test(shorthand installed "${shuttle_provider}" -Dfixture_case=Shorthand)
+shuttle_add_configure_test(fallback installed "${shuttle_provider}" -Dfixture_case=Fallback)
+shuttle_add_configure_test(side_effects installed "${shuttle_provider}" -Dfixture_case=SideEffects "-Dexpected_error=left targets behind")
+shuttle_add_configure_test(diamond options "${shuttle_provider}")
+shuttle_add_configure_test(reverse options "${shuttle_provider}" -Dfixture_case=Reverse)
+shuttle_add_configure_test(conflict options "${shuttle_provider}" -Dfixture_case=Conflict "-Dexpected_error=conflicting option")
+
+foreach(shared IN ITEMS ON OFF)
+  add_test(
+    NAME shuttle.shared_${shared}
+    COMMAND
+      "${CMAKE_COMMAND}" "-Dshared=${shared}" "-Dprovider=${shuttle_provider}" "-Dexample=${PROJECT_SOURCE_DIR}/example/use_provider"
+      "-Dgenerator=${CMAKE_GENERATOR}" -P "${CMAKE_CURRENT_SOURCE_DIR}/Relocate.cmake"
+  )
+endforeach()
+
+if(PROJECT_IS_TOP_LEVEL)
+  add_test(
+    NAME shuttle.distribution
+    COMMAND "${CMAKE_COMMAND}" "-Dbuild=${PROJECT_BINARY_DIR}" "-Dgenerator=${CMAKE_GENERATOR}" -P "${CMAKE_CURRENT_SOURCE_DIR}/distribution/Run.cmake"
+  )
+endif()
+
+shuttle_add_configure_test(unsupported requests "${shuttle_provider}" -Dfixture_case=Module "-Dexpected_error=unsupported search argument MODULE")
+shuttle_add_configure_test(unknown_version requests "${shuttle_provider}" -Dfixture_case=Unknown)
+shuttle_add_configure_test(conflict_reverse options "${shuttle_provider}" -Dfixture_case=ReverseConflict "-Dexpected_error=conflicting option")
+
+get_property(shuttle_tests DIRECTORY PROPERTY TESTS)
+set_tests_properties(${shuttle_tests} PROPERTIES ENVIRONMENT "CMAKE_GENERATOR=${CMAKE_GENERATOR}")

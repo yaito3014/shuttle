@@ -1,0 +1,6 @@
+--- a/package/CMakeLists.txt
++++ b/package/CMakeLists.txt
+@@ -1 +1,2 @@
+-add_library(unpatched INTERFACE)
++add_library(patched INTERFACE)
++file(WRITE "${CMAKE_CURRENT_SOURCE_DIR}/mutation" "private")

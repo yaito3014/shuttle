@@ -1,0 +1,4 @@
+_shuttle_evaluate("@name@" "@key@")
+if(@name@_FOUND AND NOT "@installed@" STREQUAL "")
+  include("@installed@")
+endif()

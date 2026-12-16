@@ -1,69 +1,75 @@
 include_guard(GLOBAL)
+include("${CMAKE_CURRENT_LIST_DIR}/Registry.cmake")
 
-function(shuttle_register_source package source_dir target)
-  string(SHA256 key "${package}")
+include("${CMAKE_CURRENT_LIST_DIR}/Acquire.cmake")
 
-  file(REAL_PATH "${source_dir}" source BASE_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
-
-  if(NOT EXISTS "${source}/CMakeLists.txt")
-    message(FATAL_ERROR "Shuttle: invalid source directory: ${source}")
+function(_shuttle_materialize key)
+  get_property(source GLOBAL PROPERTY "_SHUTTLE_${key}_SOURCE")
+  if(NOT source)
+    _shuttle_acquire(source "${key}")
   endif()
-
-  get_property(registered GLOBAL PROPERTY "_SHUTTLE_${key}_SOURCE" SET)
-
-  if(registered)
-    message(FATAL_ERROR "Shuttle: duplicate registration of ${package}")
+  get_property(subdir GLOBAL PROPERTY "_SHUTTLE_${key}_SOURCE_SUBDIR")
+  get_property(header GLOBAL PROPERTY "_SHUTTLE_${key}_HEADER")
+  get_property(adapter GLOBAL PROPERTY "_SHUTTLE_${key}_ADAPTER")
+  get_property(options GLOBAL PROPERTY "_SHUTTLE_${key}_OPTIONS")
+  set(binary "${CMAKE_BINARY_DIR}/_shuttle/build/${key}")
+  foreach(option_name IN LISTS options)
+    get_property(${option_name} GLOBAL PROPERTY "_SHUTTLE_${key}_OPTION_${option_name}")
+  endforeach()
+  if(adapter)
+    get_property(package GLOBAL PROPERTY "_SHUTTLE_${key}_NAME")
+    cmake_language(CALL "${adapter}" "${package}" "${source}/${subdir}" "${binary}")
+  elseif(header)
+    if(NOT EXISTS "${source}/${header}")
+      message(FATAL_ERROR "Shuttle: expected header ${source}/${header}")
+    endif()
+    get_property(target GLOBAL PROPERTY "_SHUTTLE_${key}_TARGET")
+    add_library("${target}" INTERFACE IMPORTED GLOBAL)
+    target_include_directories("${target}" INTERFACE "${source}")
+  else()
+    add_subdirectory("${source}/${subdir}" "${binary}")
   endif()
-
-  set_property(GLOBAL PROPERTY "_SHUTTLE_${key}_SOURCE" "${source}")
-
-  set_property(GLOBAL PROPERTY "_SHUTTLE_${key}_TARGET" "${target}")
 endfunction()
 
-function(shuttle_try_resolve out_found package)
-  set(${out_found} FALSE PARENT_SCOPE)
+function(_shuttle_resolve key)
+  foreach(field IN ITEMS NAME TARGET STATE SOURCE)
+    get_property(${field} GLOBAL PROPERTY "_SHUTTLE_${key}_${field}")
+  endforeach()
 
-  string(SHA256 key "${package}")
-
-  get_property(source GLOBAL PROPERTY "_SHUTTLE_${key}_SOURCE")
-
-  # Unmanaged package: allow native resolution.
-  if(NOT source)
+  if(STATE STREQUAL "MATERIALIZED")
+    if(NOT TARGET "${TARGET}")
+      message(FATAL_ERROR "Shuttle: ${TARGET} is not visible in this scope")
+    endif()
     return()
   endif()
 
-  cmake_parse_arguments(PARSE_ARGV 2 ARG "CONFIG;NO_MODULE;REQUIRED;QUIET" "" "")
-
-  if(DEFINED ARG_UNPARSED_ARGUMENTS)
-    message(FATAL_ERROR "Shuttle: unsupported request for ${package}: " "${ARG_UNPARSED_ARGUMENTS}")
+  # Keep the dependency chain across nested directory and function scopes.
+  get_property(chain GLOBAL PROPERTY _SHUTTLE_CHAIN)
+  if(STATE STREQUAL "RESOLVING")
+    list(APPEND chain "${NAME}")
+    list(JOIN chain " -> " trace)
+    message(FATAL_ERROR "Shuttle: dependency cycle involving ${NAME}: ${trace}")
   endif()
-
-  get_property(target GLOBAL PROPERTY "_SHUTTLE_${key}_TARGET")
-
-  get_property(state GLOBAL PROPERTY "_SHUTTLE_${key}_STATE")
-
-  if(state STREQUAL "RESOLVING")
-    message(FATAL_ERROR "Shuttle: dependency cycle involving ${package}")
-
-  elseif(NOT state STREQUAL "MATERIALIZED")
-    if(TARGET "${target}")
-      message(FATAL_ERROR "Shuttle: target already exists: ${target}")
+  file(REAL_PATH "${CMAKE_SOURCE_DIR}" entry)
+  if(SOURCE STREQUAL entry)
+    if(NOT TARGET "${TARGET}")
+      message(FATAL_ERROR "Shuttle: configure entry ${NAME} requested before defining ${TARGET}")
     endif()
-
-    set_property(GLOBAL PROPERTY "_SHUTTLE_${key}_STATE" RESOLVING)
-
-    add_subdirectory("${source}" "${CMAKE_BINARY_DIR}/_shuttle/${key}")
-
-    if(NOT TARGET "${target}")
-      message(FATAL_ERROR "Shuttle: ${package} did not provide ${target}")
-    endif()
-
     set_property(GLOBAL PROPERTY "_SHUTTLE_${key}_STATE" MATERIALIZED)
+    return()
+  endif()
+  if(TARGET "${TARGET}")
+    message(FATAL_ERROR "Shuttle: target already exists: ${TARGET} (requested by ${NAME})")
   endif()
 
-  if(NOT TARGET "${target}")
-    message(FATAL_ERROR "Shuttle: ${target} is not visible in this scope")
+  set_property(GLOBAL APPEND PROPERTY _SHUTTLE_CHAIN "${NAME}")
+  set_property(GLOBAL PROPERTY "_SHUTTLE_${key}_STATE" RESOLVING)
+  _shuttle_materialize("${key}")
+  set_property(GLOBAL PROPERTY _SHUTTLE_CHAIN "${chain}")
+  if(NOT TARGET "${TARGET}")
+    message(FATAL_ERROR "Shuttle: ${NAME} did not provide ${TARGET}")
   endif()
-
-  set(${out_found} TRUE PARENT_SCOPE)
+  set_property(GLOBAL PROPERTY "_SHUTTLE_${key}_STATE" MATERIALIZED)
 endfunction()
+
+include("${CMAKE_CURRENT_LIST_DIR}/Requests.cmake")

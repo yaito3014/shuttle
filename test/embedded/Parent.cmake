@@ -1,0 +1,6 @@
+macro(parent_provider method name)
+  if("${name}" STREQUAL "Parent")
+    set(Parent_FOUND TRUE)
+  endif()
+endmacro()
+cmake_language(SET_DEPENDENCY_PROVIDER parent_provider SUPPORTED_METHODS FIND_PACKAGE)

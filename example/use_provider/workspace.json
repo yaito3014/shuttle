@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "packages": {
+    "codec": {
+      "path": "codec",
+      "target": "example::codec",
+      "version": "1.0",
+      "compatibility": "SameMajorVersion"
+    }
+  }
+}

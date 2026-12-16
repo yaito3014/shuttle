@@ -5,3 +5,8 @@ if(CMAKE_VERSION VERSION_LESS "3.24")
 endif()
 
 include("${CMAKE_CURRENT_LIST_DIR}/shuttle/Resolver.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/shuttle/Workspace.cmake")
+
+if(DEFINED SHUTTLE_WORKSPACE)
+  shuttle_load_workspace("${SHUTTLE_WORKSPACE}")
+endif()

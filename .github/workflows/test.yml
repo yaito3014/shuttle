@@ -1,0 +1,24 @@
+name: CMake
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        cmake: ["cmake==3.24.0", "cmake==3.28.4", "cmake"]
+        generator: ["Ninja", "Unix Makefiles"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select CMake
+        run: |
+          python3 -m venv "$RUNNER_TEMP/tools"
+          "$RUNNER_TEMP/tools/bin/pip" install "${{ matrix.cmake }}" ninja
+          echo "$RUNNER_TEMP/tools/bin" >> "$GITHUB_PATH"
+      - run: cmake -S . -B build -G "${{ matrix.generator }}"
+      - run: cmake --build build
+      - run: ctest --test-dir build --output-on-failure --no-tests=error -j 4

@@ -1,0 +1,32 @@
+cmake_minimum_required(VERSION 3.24)
+string(RANDOM nonce)
+set(work "${CMAKE_CURRENT_BINARY_DIR}/distribution-${nonce}")
+execute_process(
+  COMMAND "${CMAKE_COMMAND}" --install "${build}" --prefix "${work}/prefix"
+  COMMAND_ERROR_IS_FATAL ANY
+)
+execute_process(
+  COMMAND "${CMAKE_COMMAND}" -E tar cf "${work}/shuttle.tar" share
+  WORKING_DIRECTORY "${work}/prefix"
+  COMMAND_ERROR_IS_FATAL ANY
+)
+file(ARCHIVE_EXTRACT INPUT "${work}/shuttle.tar" DESTINATION "${work}/unpacked")
+set(
+  configure
+  "${CMAKE_COMMAND}"
+  -G
+  "${generator}"
+  -DSHUTTLE_OFFLINE=ON
+  "-DCMAKE_PREFIX_PATH=${work}/unpacked"
+)
+execute_process(
+  COMMAND ${configure} -S "${CMAKE_CURRENT_LIST_DIR}" -B "${work}/explicit"
+  COMMAND_ERROR_IS_FATAL ANY
+)
+execute_process(
+  COMMAND
+    ${configure} -S "${CMAKE_CURRENT_LIST_DIR}/../requests" -B "${work}/automatic"
+    "-DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=${work}/unpacked/share/Shuttle/cmake/ShuttleProvider.cmake"
+  COMMAND_ERROR_IS_FATAL ANY
+)
+file(REMOVE_RECURSE "${work}")
