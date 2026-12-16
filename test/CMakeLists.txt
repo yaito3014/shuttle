@@ -101,5 +101,9 @@ shuttle_script(graph)
 
 shuttle_script(contexts)
 
+foreach(order IN ITEMS FindFirst ContentFirst)
+  shuttle_add_configure_test(content_${order} content "${shuttle_provider}" "-Dfixture_case=${order}" -Dfetchcontent=ON)
+endforeach()
+
 get_property(shuttle_tests DIRECTORY PROPERTY TESTS)
 set_tests_properties(${shuttle_tests} PROPERTIES ENVIRONMENT "CMAKE_GENERATOR=${CMAKE_GENERATOR}")
