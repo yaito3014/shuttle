@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.24)
 if(NOT DEFINED modules)
   file(REAL_PATH "${CMAKE_CURRENT_LIST_DIR}/../../cmake" modules)
 endif()
-if(NOT DEFINED phase)
+if(NOT DEFINED _shuttle_demo_step)
   string(RANDOM nonce)
   set(root "${CMAKE_CURRENT_BINARY_DIR}/shuttle-pure-${nonce}")
   file(MAKE_DIRECTORY "${root}/empty")
@@ -10,7 +10,7 @@ if(NOT DEFINED phase)
     file(MAKE_DIRECTORY "${root}/${step}")
     execute_process(
       COMMAND
-        "${CMAKE_COMMAND}" -E env "PATH=${root}/empty" -- "${CMAKE_COMMAND}" "-Dmodules=${modules}" "-Dphase=${step}" "-Droot=${root}" -P
+        "${CMAKE_COMMAND}" -E env "PATH=${root}/empty" -- "${CMAKE_COMMAND}" "-Dmodules=${modules}" "-D_shuttle_demo_step=${step}" "-Droot=${root}" -P
         "${CMAKE_CURRENT_LIST_FILE}"
       WORKING_DIRECTORY "${root}/${step}"
       COMMAND_ERROR_IS_FATAL ANY
@@ -21,12 +21,15 @@ if(NOT DEFINED phase)
   return()
 endif()
 
+if(NOT root MATCHES "/shuttle-pure-[A-Za-z0-9]+$" OR NOT CMAKE_CURRENT_BINARY_DIR STREQUAL "${root}/${_shuttle_demo_step}")
+  message(FATAL_ERROR "Invoke Run.cmake without worker arguments")
+endif()
 set(SHUTTLE_WORKSPACE "${root}/workspace")
 set(SHUTTLE_CACHE_DIR "${root}/sources")
 set(SHUTTLE_SOURCE_LOCK "${root}/workspace/workspace.lock.json")
 set(artifacts "${root}/artifacts")
 set(CMAKE_DISABLE_FIND_PACKAGE_Git TRUE)
-if(phase STREQUAL "prepare")
+if(_shuttle_demo_step STREQUAL "prepare")
   set(url "file://${root}/api.h")
   if(WIN32)
     set(url "file:///${root}/api.h")
@@ -76,7 +79,7 @@ if(NOT version STREQUAL "1")
   message(FATAL_ERROR "Unexpected release ${version}")
 endif()
 shuttle_binary_key(key NAME Api SOURCE_ID example-v1 CONFIG Release VARIANT headers)
-if(phase STREQUAL "prepare")
+if(_shuttle_demo_step STREQUAL "prepare")
   shuttle_prepare_context(api Api TARGET)
   set(install "${root}/install")
   file(COPY "${api_SOURCE}/api.h" DESTINATION "${install}/include")

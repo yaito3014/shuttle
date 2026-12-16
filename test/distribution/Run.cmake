@@ -36,4 +36,9 @@ execute_process(
   WORKING_DIRECTORY "${work}"
   COMMAND_ERROR_IS_FATAL ANY
 )
+execute_process(
+  COMMAND "${CMAKE_COMMAND}" -P "${work}/unpacked/share/Shuttle/example/pure_cmake/Run.cmake"
+  WORKING_DIRECTORY "${work}"
+  COMMAND_ERROR_IS_FATAL ANY
+)
 file(REMOVE_RECURSE "${work}")
