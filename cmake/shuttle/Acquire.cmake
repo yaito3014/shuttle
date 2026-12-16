@@ -268,6 +268,15 @@ function(_shuttle_populate entry)
   file(REMOVE_RECURSE "${stage}")
 endfunction()
 
+function(_shuttle_cache_root out)
+  if(SHUTTLE_CACHE_DIR)
+    cmake_path(ABSOLUTE_PATH SHUTTLE_CACHE_DIR BASE_DIRECTORY "${CMAKE_BINARY_DIR}" NORMALIZE OUTPUT_VARIABLE cache)
+  else()
+    set(cache "${CMAKE_BINARY_DIR}/_shuttle/cache")
+  endif()
+  set(${out} "${cache}" PARENT_SCOPE)
+endfunction()
+
 function(_shuttle_source_info key)
   foreach(
     field
@@ -293,11 +302,7 @@ function(_shuttle_source_info key)
     string(APPEND inputs "|transform:${hash}")
   endforeach()
   string(SHA256 digest "${inputs}")
-  if(SHUTTLE_CACHE_DIR)
-    cmake_path(ABSOLUTE_PATH SHUTTLE_CACHE_DIR BASE_DIRECTORY "${CMAKE_BINARY_DIR}" NORMALIZE OUTPUT_VARIABLE cache)
-  else()
-    set(cache "${CMAKE_BINARY_DIR}/_shuttle/cache")
-  endif()
+  _shuttle_cache_root(cache)
   set(entry "${cache}/sources/${digest}")
   foreach(
     field

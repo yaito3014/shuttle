@@ -22,4 +22,54 @@ file(SHA256 "${index}" actual)
 if(NOT n EQUAL 1 OR NOT digest STREQUAL actual)
   message(FATAL_ERROR "Registry selection or provenance missing")
 endif()
+set(uri "file://${root}")
+if(WIN32)
+  set(uri "file:///${root}")
+endif()
+file(WRITE "${root}/sample.h" "demo")
+file(SHA256 "${root}/sample.h" pin)
+set(
+  json
+  [[{"schema_version":1,"candidates":{"Sample":{"versions":{"2.1":{
+"source":{"kind":"header","header":"sample.h","url":"@uri@/sample.h","sha256":"@pin@"}
+}}}}}]]
+)
+string(CONFIGURE "${json}" json @ONLY)
+file(WRITE "${root}/index.json" "${json}")
+file(SHA256 "${root}/index.json" hash)
+set(
+  workspace
+  [[{"schema_version":1,"registries":{
+  "local":{"path":"prefix/share/shuttle/registries/demo.json","packages":["Local"]},
+  "external":{"url":"@uri@/index.json","sha256":"@hash@"}
+}}]]
+)
+string(CONFIGURE "${workspace}" workspace @ONLY)
+file(WRITE "${root}/workspace.json" "${workspace}")
+function(catalog_tool action failure)
+  execute_process(
+    COMMAND
+      "${CMAKE_COMMAND}" "-DSHUTTLE_WORKSPACE=${root}" "-DSHUTTLE_CACHE_DIR=${root}/cache" "-DSHUTTLE_ACTION=${action}" ${ARGN} -P
+      "${repo}/cmake/ShuttleTool.cmake"
+    RESULT_VARIABLE rc
+    ERROR_VARIABLE log
+  )
+  if(failure)
+    if(rc EQUAL 0 OR NOT log MATCHES "${failure}")
+      message(FATAL_ERROR "Expected ${failure} in ${log}")
+    endif()
+  elseif(NOT rc EQUAL 0)
+    message(FATAL_ERROR "${log}")
+  endif()
+endfunction()
+catalog_tool(PLAN "missing or corrupt" -DSHUTTLE_OFFLINE=ON)
+file(APPEND "${root}/index.json" " ")
+catalog_tool(CREATE "HASH mismatch")
+file(WRITE "${root}/index.json" "${json}")
+catalog_tool(CREATE "")
+catalog_tool(PREFETCH "")
+file(REMOVE "${root}/sample.h" "${root}/index.json")
+catalog_tool(VERIFY_CACHE "")
+file(APPEND "${root}/cache/registries/${hash}.json" " ")
+catalog_tool(VERIFY_CACHE "missing or corrupt")
 file(REMOVE_RECURSE "${root}")
