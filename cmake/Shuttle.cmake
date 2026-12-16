@@ -7,6 +7,8 @@ endif()
 include("${CMAKE_CURRENT_LIST_DIR}/shuttle/Resolver.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/shuttle/Workspace.cmake")
 
+include("${CMAKE_CURRENT_LIST_DIR}/shuttle/Lock.cmake")
+
 if(DEFINED SHUTTLE_WORKSPACE)
   shuttle_load_workspace("${SHUTTLE_WORKSPACE}")
 endif()

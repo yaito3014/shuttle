@@ -111,7 +111,7 @@ function(_shuttle_populate entry)
   file(REMOVE_RECURSE "${stage}")
 endfunction()
 
-function(_shuttle_acquire out key)
+function(_shuttle_source_info key)
   foreach(
     field
     IN
@@ -121,9 +121,11 @@ function(_shuttle_acquire out key)
   endforeach()
   string(TOLOWER "${GIT_REVISION}${SHA256}" pin)
   set(inputs "v1|${GIT_REPOSITORY}|${URL}|${pin}|${HEADER}")
+  set(hashes "")
   foreach(patch IN LISTS PATCHES)
     set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${patch}")
     file(SHA256 "${patch}" hash)
+    list(APPEND hashes "${hash}")
     string(APPEND inputs "|${hash}")
   endforeach()
   string(SHA256 digest "${inputs}")
@@ -133,6 +135,17 @@ function(_shuttle_acquire out key)
     set(cache "${CMAKE_BINARY_DIR}/_shuttle/cache")
   endif()
   set(entry "${cache}/sources/${digest}")
+  foreach(
+    field
+    IN
+    ITEMS NAME ID GIT_REPOSITORY GIT_REVISION URL SHA256 HEADER PATCHES pin cache digest entry hashes
+  )
+    set(${field} "${${field}}" PARENT_SCOPE)
+  endforeach()
+endfunction()
+
+function(_shuttle_acquire out key)
+  _shuttle_source_info("${key}")
   file(MAKE_DIRECTORY "${cache}/locks" "${cache}/sources")
   _shuttle_populate("${entry}")
 

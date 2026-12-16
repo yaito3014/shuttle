@@ -78,6 +78,7 @@ function(_shuttle_register name)
     set_property(GLOBAL PROPERTY "_SHUTTLE_NAME_${alias}" "${key}")
   endforeach()
 
+  set_property(GLOBAL APPEND PROPERTY _SHUTTLE_KEYS "${key}")
   set_property(GLOBAL PROPERTY "_SHUTTLE_${key}_NAME" "${name}")
   foreach(
     field
