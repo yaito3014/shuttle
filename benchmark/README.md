@@ -22,3 +22,15 @@ CI checks the entry count and copy sizes exactly. On Linux it also uses
 allow for runner variability. Use multiple runs on the same machine for
 optimization comparisons. These numbers cover header lookup and copying.
 Compiled dependencies and network fetches have separate costs.
+
+## Candidate search
+
+Run `cmake -Dcount=32 -Dmax_ms=5000 -P benchmark/Solver.cmake` to measure
+32 independent two-release collections sharing a fixed dependency.
+The first choice must fail each time. The benchmark checks exactly 64
+attempts. The elapsed time covers selection and binding.
+
+On Linux with CMake 4.5.1 the initial run took 1092 ms. Three runs with
+compatibility result caching took 416–421 ms. The 5000 ms CI ceiling leaves
+room for slower runners. This workload measures repeated compatibility
+checks. Dense graphs and late conflicts can require more search.

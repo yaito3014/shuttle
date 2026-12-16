@@ -26,7 +26,9 @@ jobs:
       - run: ctest --test-dir build --output-on-failure --no-tests=error -j 4
       - name: Check scale budgets
         if: matrix.cmake == 'cmake' && matrix.generator == 'Ninja'
-        run: cmake -Dcount=250 -Dmax_ms=5000 -Dmax_us=2500 -P benchmark/Run.cmake
+        run: |
+          cmake -Dcount=32 -Dmax_ms=5000 -P benchmark/Solver.cmake
+          cmake -Dcount=250 -Dmax_ms=5000 -Dmax_us=2500 -P benchmark/Run.cmake
       - name: Rebuild offline bundle without network interfaces
         run: |
           sudo unshare --net -- setpriv --reuid="$(id -u)" --regid="$(id -g)" --init-groups \
