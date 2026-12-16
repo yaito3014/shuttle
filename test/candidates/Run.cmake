@@ -18,14 +18,21 @@ set(configure "${CMAKE_COMMAND}" -S "${src}" "-DCMAKE_PROJECT_TOP_LEVEL_INCLUDES
 execute_process(COMMAND ${configure} -B "${CMAKE_CURRENT_BINARY_DIR}/pick" --fresh COMMAND_ERROR_IS_FATAL ANY)
 
 execute_process(
-  COMMAND ${configure} -B "${CMAKE_CURRENT_BINARY_DIR}/custom" --fresh -DSHUTTLE_CANDIDATE_ORDER=LOWEST -DSHUTTLE_ORDER_CALLBACK=choose
+  COMMAND ${configure} -B "${CMAKE_CURRENT_BINARY_DIR}/custom" --fresh -DSHUTTLE_CANDIDATE_ORDER=LOWEST -DSHUTTLE_ORDER_CALLBACK=order_candidates
   COMMAND_ERROR_IS_FATAL ANY
 )
 execute_process(
-  COMMAND ${configure} -B "${CMAKE_CURRENT_BINARY_DIR}/invalid" --fresh -Dinvalid=ON -DSHUTTLE_ORDER_CALLBACK=choose
+  COMMAND ${configure} -B "${CMAKE_CURRENT_BINARY_DIR}/invalid" --fresh -Dinvalid=ON -DSHUTTLE_ORDER_CALLBACK=order_candidates
   RESULT_VARIABLE result
   ERROR_VARIABLE error
 )
 if(result EQUAL 0 OR NOT error MATCHES "must permute releases")
   message(FATAL_ERROR "Expected invalid permutation diagnostic, got ${error}")
 endif()
+
+set(replay "${CMAKE_CURRENT_BINARY_DIR}/candidate-lock")
+execute_process(
+  COMMAND ${configure} -B "${replay}" --fresh "-DSHUTTLE_GRAPH_LOCK=${replay}/lock.json" -DSHUTTLE_GRAPH_ACTION=UPDATE
+  COMMAND_ERROR_IS_FATAL ANY
+)
+execute_process(COMMAND ${configure} -B "${replay}" COMMAND_ERROR_IS_FATAL ANY)
