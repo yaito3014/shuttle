@@ -26,3 +26,15 @@ set(generated "${CMAKE_CURRENT_BINARY_DIR}/generated.h")
 add_custom_command(OUTPUT "${generated}" COMMAND "$<TARGET_FILE:demo::generate>" "${generated}" DEPENDS demo::generate VERBATIM)
 add_library(consumer STATIC consumer.c "${generated}")
 target_include_directories(consumer PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+
+shuttle_add_external(
+  demo::runtime
+  PACKAGE Tools
+  ROLE TARGET
+  KIND STATIC
+  ARTIFACT "lib/${CMAKE_STATIC_LIBRARY_PREFIX}runtime${CMAKE_STATIC_LIBRARY_SUFFIX}"
+  OPTIONS BUILD_TOOL=OFF
+  INCLUDE_DIR include
+  BYPRODUCTS include/runtime.h
+)
+target_link_libraries(consumer PRIVATE demo::runtime)

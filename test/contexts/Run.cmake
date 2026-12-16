@@ -30,6 +30,20 @@ execute_process(
   COMMAND "${CMAKE_COMMAND}" --build "${root}/build" --parallel 3
   COMMAND_ERROR_IS_FATAL ANY
 )
+file(GLOB headers "${root}/build/_shuttle/external/*/prefix/include/runtime.h")
+list(LENGTH headers count)
+if(NOT count EQUAL 1)
+  message(FATAL_ERROR "Expected a single installed runtime header")
+endif()
+file(TIMESTAMP "${root}/build/generated.h" before "%s.%f")
+execute_process(
+  COMMAND "${CMAKE_COMMAND}" --build "${root}/build" --parallel 3
+  COMMAND_ERROR_IS_FATAL ANY
+)
+file(TIMESTAMP "${root}/build/generated.h" after "%s.%f")
+if(NOT before STREQUAL after)
+  message(FATAL_ERROR "Unnecessary generator execution")
+endif()
 if(cross)
   file(GLOB_RECURSE objects "${root}/build/*/consumer.c.obj" "${root}/build/*/consumer.c.o")
   execute_process(COMMAND "${readelf}" -h ${objects} OUTPUT_VARIABLE elf COMMAND_ERROR_IS_FATAL ANY)
