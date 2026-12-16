@@ -24,6 +24,11 @@ execute_process(
 )
 file(REMOVE_RECURSE "${relocated}")
 file(RENAME "${prefix}" "${relocated}")
+file(GLOB_RECURSE exports "${relocated}/*/viewerTargets.cmake")
+file(READ "${exports}" contents)
+if(NOT shared AND NOT contents MATCHES "LINK_ONLY:example::codec::core")
+  message(FATAL_ERROR "Missing static link-only dependency")
+endif()
 
 execute_process(
   COMMAND "${CMAKE_COMMAND}" --fresh -G "${generator}" -S "${example}/app" -B "${work}/consumer" "-DCMAKE_PREFIX_PATH=${relocated}" "-Dexpected_type=${type}"
