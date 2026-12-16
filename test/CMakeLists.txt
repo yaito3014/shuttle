@@ -122,5 +122,9 @@ foreach(mode IN ITEMS INCREMENTAL PLANNED STRICT)
   shuttle_add_configure_test(inspection_${mode} inspection "${shuttle_provider}" "-Dfixture_case=${mode}")
 endforeach()
 
+foreach(mode IN ITEMS Source NativeFirst NativeRepeat)
+  shuttle_add_configure_test(edge_${mode} edges "${shuttle_provider}" "-Dfixture_case=${mode}")
+endforeach()
+
 get_property(shuttle_tests DIRECTORY PROPERTY TESTS)
 set_tests_properties(${shuttle_tests} PROPERTIES ENVIRONMENT "CMAKE_GENERATOR=${CMAKE_GENERATOR}")

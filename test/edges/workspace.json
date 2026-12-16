@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "packages": {
+    "Core": {"path": "../workspace/source", "target": "fixture::workspace", "aliases": ["Alias"]},
+    "OptionalClient": {"path": "optional", "requires": {"Alias": {"components": ["missing"]}}},
+    "ShuttleNative": {"path": "../workspace/source", "target": "fixture::workspace", "prefer_installed": true},
+    "NativeClient": {"path": "native", "requires": {"ShuttleNative": {"components": ["feature"]}}}
+  }
+}

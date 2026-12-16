@@ -1,0 +1,6 @@
+find_package(Core QUIET OPTIONAL_COMPONENTS missing)
+if(Core_FOUND OR NOT Core_NOT_FOUND_MESSAGE MATCHES "missing required component")
+  message(FATAL_ERROR "Expected the alias declaration to require the missing component here")
+endif()
+add_library(optional_client INTERFACE)
+add_library(OptionalClient::OptionalClient ALIAS optional_client)
