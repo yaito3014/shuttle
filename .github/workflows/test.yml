@@ -22,3 +22,7 @@ jobs:
       - run: cmake -S . -B build -G "${{ matrix.generator }}"
       - run: cmake --build build
       - run: ctest --test-dir build --output-on-failure --no-tests=error -j 4
+      - name: Rebuild offline bundle without network interfaces
+        run: |
+          sudo unshare --net -- setpriv --reuid="$(id -u)" --regid="$(id -g)" --init-groups \
+            env PATH="$PATH" "$(command -v ctest)" --test-dir build -R '^shuttle\.bundle$' --output-on-failure

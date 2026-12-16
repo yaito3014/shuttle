@@ -32,4 +32,19 @@ if(result EQUAL 0 OR EXISTS "${dest}" OR NOT error MATCHES "checksum mismatch")
   message(FATAL_ERROR "Invalid archive accepted")
 endif()
 execute_process(COMMAND ${import} "-DSHUTTLE_BUNDLE_SHA256=${sha}" -P "${repo}/cmake/ShuttleImport.cmake" COMMAND_ERROR_IS_FATAL ANY)
+set(ENV{HOME} "${base}/empty-home")
+file(MAKE_DIRECTORY "$ENV{HOME}")
+foreach(entry IN ITEMS . app)
+  set(build "${base}/consumer-${entry}")
+  execute_process(
+    COMMAND
+      "${CMAKE_COMMAND}" -S "${dest}/workspace/${entry}" -B "${build}" "-DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=${dest}/provider/ShuttleProvider.cmake"
+      "-DSHUTTLE_CACHE_DIR=${dest}/cache" "-DSHUTTLE_SOURCE_LOCK=${dest}/workspace/workspace.lock.json" -DSHUTTLE_CACHE_READ_ONLY=ON -DSHUTTLE_OFFLINE=ON
+    COMMAND_ERROR_IS_FATAL ANY
+  )
+  execute_process(
+    COMMAND "${CMAKE_COMMAND}" --build "${build}" --parallel 3
+    COMMAND_ERROR_IS_FATAL ANY
+  )
+endforeach()
 file(REMOVE_RECURSE "${base}")
