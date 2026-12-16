@@ -36,3 +36,32 @@ execute_process(
   COMMAND_ERROR_IS_FATAL ANY
 )
 execute_process(COMMAND ${configure} -B "${replay}" COMMAND_ERROR_IS_FATAL ANY)
+
+set(work "${CMAKE_CURRENT_BINARY_DIR}/candidate-project")
+file(COPY "${src}/switch/" DESTINATION "${work}")
+foreach(dir IN ITEMS a b)
+  file(COPY "${src}/../workspace/source/" DESTINATION "${work}/${dir}")
+endforeach()
+set(
+  cmd
+  "${CMAKE_COMMAND}"
+  -S
+  "${work}"
+  -B
+  "${work}/out"
+  "-DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=${provider}"
+  "-DCMAKE_PREFIX_PATH=${src}/../installed/prefix"
+)
+execute_process(COMMAND ${cmd} --fresh -DSHUTTLE_PIN_ShuttleNative=1 COMMAND_ERROR_IS_FATAL ANY)
+file(READ "${work}/out/context" first)
+execute_process(COMMAND ${cmd} -DSHUTTLE_PIN_ShuttleNative=2 "-DSHUTTLE_GRAPH_LOCK=${work}/lock" -DSHUTTLE_GRAPH_ACTION=UPDATE COMMAND_ERROR_IS_FATAL ANY)
+file(READ "${work}/out/context" second)
+if(first STREQUAL second)
+  message(FATAL_ERROR "Reused context after changing release")
+endif()
+file(WRITE "${work}/a/CMakeLists.txt" "message(FATAL_ERROR unexpected-execution)")
+execute_process(COMMAND ${cmd} -Ddrift=ON RESULT_VARIABLE result ERROR_VARIABLE error)
+if(result EQUAL 0 OR NOT error MATCHES "lock divergence" OR error MATCHES "unexpected-execution")
+  message(FATAL_ERROR "Missing path preflight: ${error}")
+endif()
+file(REMOVE_RECURSE "${work}")

@@ -34,3 +34,7 @@ An exact `SHUTTLE_PIN_<canonical-name>` bypasses reordering. Selection precedes
 materialization. Later CMake requests check the committed selection.
 Locks detect drift. Pass the same ordering and pins to script and configure
 operations. Use a bootstrap script to define callbacks before loading a workspace.
+
+Collections always use the selected source. Installed-first probing remains
+available for single registrations outside collections. Local release locks
+track the workspace-relative source path. Source contents remain under version control.

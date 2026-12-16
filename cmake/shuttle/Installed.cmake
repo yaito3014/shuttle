@@ -1,6 +1,11 @@
 include_guard(GLOBAL)
 
 function(_shuttle_prefer_installed out key mode)
+  get_property(collection GLOBAL PROPERTY "_SHUTTLE_${key}_RELEASE" SET)
+  if(collection)
+    set(${out} FALSE PARENT_SCOPE)
+    return()
+  endif()
   get_property(prefer GLOBAL PROPERTY "_SHUTTLE_${key}_PREFER_INSTALLED")
   get_property(options GLOBAL PROPERTY "_SHUTTLE_${key}_OPTIONS")
   get_property(aliases GLOBAL PROPERTY "_SHUTTLE_${key}_ALIASES")
