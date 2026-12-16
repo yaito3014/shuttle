@@ -107,5 +107,8 @@ endforeach()
 
 shuttle_script(upstream)
 
+shuttle_script(upgrade)
+set_tests_properties(shuttle.upgrade PROPERTIES SKIP_REGULAR_EXPRESSION "Baseline commit unavailable")
+
 get_property(shuttle_tests DIRECTORY PROPERTY TESTS)
 set_tests_properties(${shuttle_tests} PROPERTIES ENVIRONMENT "CMAKE_GENERATOR=${CMAKE_GENERATOR}")

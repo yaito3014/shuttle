@@ -14,6 +14,8 @@ jobs:
         generator: ["Ninja", "Unix Makefiles"]
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Select CMake
         run: |
           python3 -m venv "$RUNNER_TEMP/tools"
@@ -41,6 +43,8 @@ jobs:
       CXX: ${{ matrix.os == 'windows-latest' && 'cl' || 'clang++' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: ilammy/msvc-dev-cmd@v1
         if: runner.os == 'Windows'
       - name: Configure in a short directory with spaces
