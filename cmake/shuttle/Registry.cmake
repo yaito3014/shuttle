@@ -13,7 +13,7 @@ function(_shuttle_register name)
     pkg
     "PREFER_INSTALLED"
     "ADAPTER;ID;SOURCE;TARGET;VERSION;COMPATIBILITY;GIT_REPOSITORY;GIT_REVISION;URL;SHA256;HEADER;SOURCE_SUBDIR"
-    "ALIASES;COMPONENTS;PATCHES;OPTIONS"
+    "ALIASES;COMPONENTS;PATCHES;TRANSFORMS;OPTIONS"
   )
   if(DEFINED pkg_UNPARSED_ARGUMENTS OR DEFINED pkg_KEYWORDS_MISSING_VALUES)
     message(FATAL_ERROR "Shuttle: invalid registration for ${name}: ${pkg_UNPARSED_ARGUMENTS} ${pkg_KEYWORDS_MISSING_VALUES}")
@@ -33,7 +33,15 @@ function(_shuttle_register name)
 
   if(NOT DEFINED pkg_SOURCE)
     _shuttle_validate_pin()
-  elseif(DEFINED pkg_GIT_REPOSITORY OR DEFINED pkg_URL OR DEFINED pkg_GIT_REVISION OR DEFINED pkg_SHA256 OR DEFINED pkg_HEADER OR DEFINED pkg_PATCHES)
+  elseif(
+    DEFINED pkg_GIT_REPOSITORY
+    OR DEFINED pkg_URL
+    OR DEFINED pkg_GIT_REVISION
+    OR DEFINED pkg_SHA256
+    OR DEFINED pkg_HEADER
+    OR DEFINED pkg_PATCHES
+    OR DEFINED pkg_TRANSFORMS
+  )
     message(FATAL_ERROR "Shuttle: local source ${name} cannot specify acquisition inputs")
   endif()
   if(DEFINED SHUTTLE_SOURCE_DIR_${name})
@@ -59,12 +67,14 @@ function(_shuttle_register name)
       message(FATAL_ERROR "Shuttle: invalid component mapping ${mapping} for ${name}")
     endif()
   endforeach()
-  set(patches)
-  foreach(patch IN LISTS pkg_PATCHES)
-    file(REAL_PATH "${patch}" patch BASE_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
-    list(APPEND patches "${patch}")
+  foreach(field IN ITEMS PATCHES TRANSFORMS)
+    set(paths "")
+    foreach(input IN LISTS pkg_${field})
+      file(REAL_PATH "${input}" input BASE_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+      list(APPEND paths "${input}")
+    endforeach()
+    set(pkg_${field} "${paths}")
   endforeach()
-  set(pkg_PATCHES "${patches}")
 
   string(SHA256 key "${pkg_ID}")
   get_property(previous GLOBAL PROPERTY "_SHUTTLE_${key}_NAME")
@@ -105,6 +115,7 @@ function(_shuttle_register name)
       HEADER
       SOURCE_SUBDIR
       PATCHES
+      TRANSFORMS
   )
     set_property(GLOBAL PROPERTY "_SHUTTLE_${key}_${field}" "${pkg_${field}}")
   endforeach()
