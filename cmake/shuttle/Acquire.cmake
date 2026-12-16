@@ -144,10 +144,26 @@ function(_shuttle_source_info key)
   endforeach()
 endfunction()
 
-function(_shuttle_acquire out key)
+function(_shuttle_prepare_source key)
   _shuttle_source_info("${key}")
   file(MAKE_DIRECTORY "${cache}/locks" "${cache}/sources")
   _shuttle_populate("${entry}")
+  set(entry "${entry}" PARENT_SCOPE)
+  set(digest "${digest}" PARENT_SCOPE)
+endfunction()
+
+function(shuttle_prefetch)
+  get_property(keys GLOBAL PROPERTY _SHUTTLE_KEYS)
+  foreach(key IN LISTS keys)
+    get_property(local GLOBAL PROPERTY "_SHUTTLE_${key}_SOURCE")
+    if(NOT local)
+      _shuttle_prepare_source("${key}")
+    endif()
+  endforeach()
+endfunction()
+
+function(_shuttle_acquire out key)
+  _shuttle_prepare_source("${key}")
 
   # Isolate packages which generate files directly in their source trees.
   set(work "${CMAKE_BINARY_DIR}/_shuttle/work/${key}/${digest}")
