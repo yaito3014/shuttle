@@ -1,5 +1,9 @@
 cmake_minimum_required(VERSION 3.24)
 include("${repo}/cmake/Shuttle.cmake")
+if(DEFINED bad_url)
+  shuttle_import_registry(URL "${bad_url};${bad_url}" SHA256 "${pin}")
+  message(FATAL_ERROR "Invalid URL accepted")
+endif()
 string(RANDOM nonce)
 set(root "${CMAKE_CURRENT_BINARY_DIR}/catalog-${nonce}")
 set(CMAKE_PREFIX_PATH "${root}/prefix")
@@ -9,9 +13,12 @@ file(
   WRITE "${dir}/demo.json"
   [[{"schema_version":1,"candidates":{
 "Local":{"versions":{"1":{"path":"local"}}},
+"FILE":{"versions":{"1":{"path":"local"}}},
 "Ignored":{"versions":{"1":{"path":"absent"}}}
 }}]]
 )
+file(WRITE "${root}/shadow/demo.json" "invalid")
+list(PREPEND CMAKE_PREFIX_PATH "${root}/shadow")
 shuttle_find_registry(index demo)
 shuttle_import_registry(FILE "${index}" PACKAGES Local)
 shuttle_select_candidates()
@@ -40,7 +47,7 @@ file(SHA256 "${root}/index.json" hash)
 set(
   workspace
   [[{"schema_version":1,"registries":{
-  "local":{"path":"prefix/share/shuttle/registries/demo.json","packages":["Local"]},
+  "local":{"path":"prefix/share/shuttle/registries/demo.json","packages":["Local","FILE"]},
   "external":{"url":"@uri@/index.json","sha256":"@hash@"}
 }}]]
 )
@@ -62,11 +69,31 @@ function(catalog_tool action failure)
     message(FATAL_ERROR "${log}")
   endif()
 endfunction()
+execute_process(
+  COMMAND "${CMAKE_COMMAND}" "-Drepo=${repo}" "-Dbad_url=${uri}/index.json" "-Dpin=${hash}" "-DSHUTTLE_CACHE_DIR=${root}/cache" -P "${CMAKE_CURRENT_LIST_FILE}"
+  RESULT_VARIABLE rc
+  ERROR_VARIABLE log
+)
+if(rc EQUAL 0 OR NOT log MATCHES "credential-free")
+  message(FATAL_ERROR "Expected invalid registry URL in ${log}")
+endif()
 catalog_tool(PLAN "missing or corrupt" -DSHUTTLE_OFFLINE=ON)
+catalog_tool(PLAN "missing or corrupt" -DSHUTTLE_CACHE_READ_ONLY=ON)
 file(APPEND "${root}/index.json" " ")
 catalog_tool(CREATE "HASH mismatch")
 file(WRITE "${root}/index.json" "${json}")
 catalog_tool(CREATE "")
+file(READ "${index}" before)
+file(APPEND "${index}" " ")
+catalog_tool(VERIFY "source lock schema")
+file(WRITE "${index}" "${before}")
+if(UNIX)
+  file(RENAME "${index}" "${dir}/real.json")
+  file(CREATE_LINK "real.json" "${index}" SYMBOLIC)
+  catalog_tool(BUNDLE "symlinked registry" "-DSHUTTLE_BUNDLE=${root}/invalid.tar" -DSHUTTLE_BUNDLE_INPUTS=workspace.json)
+  file(REMOVE "${index}")
+  file(RENAME "${dir}/real.json" "${index}")
+endif()
 catalog_tool(PREFETCH "")
 file(REMOVE "${root}/sample.h" "${root}/index.json")
 catalog_tool(VERIFY_CACHE "")
