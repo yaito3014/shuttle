@@ -48,6 +48,14 @@ Use a single version for an exact requirement. Source options use
 `["OPTION=value"]`. Keep actual `find_package()` calls in the consuming
 CMakeLists. Planning checks declared constraints before package creation.
 Target-backed components are checked when targets become available.
+A declared component applies to requests from the declaring package only.
+Aliases refer to the same dependency. Declare each dependency once per parent.
+Use strings for versions, a JSON boolean for `exact` and arrays of nonempty
+strings for option and component lists. Semicolons separate CMake list items
+and are unsupported within a single manifest string value.
+
+Call `shuttle_plan(plan)` to inspect the proposed graph without applying
+its options, creating targets or changing the active resolution mode.
 
 | SHUTTLE_RESOLUTION | Behavior |
 | --- | --- |

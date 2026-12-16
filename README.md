@@ -170,7 +170,7 @@ scoped to the adapter or source subdirectory. Upstream projects must honor them.
   selected config. This mode requires one canonical name and no source options.
   A failed probe that creates targets in the calling directory stops configuration.
   Arbitrary package side effects cannot be rolled back.
-- Use `-DSHUTTLE_SOURCE_DIR_codec=/absolute/prepared/source` for a local override
+- Set `-DSHUTTLE_SOURCE_DIR_codec=/absolute/prepared/source` before registration for a local override
   of the canonical name. It takes priority over installed discovery and skips
   acquisition and patching.
 
@@ -198,7 +198,8 @@ ctest --test-dir build/test --output-on-failure -j 4
 
 Tests use local fixtures, Git and a C++ compiler. The CI matrix covers CMake
 3.24.0, 3.28.4 and current CMake with Ninja and Unix Makefiles on Linux.
-The [design document](docs/DESIGN.md) includes future work. This implementation
+The [architecture guide](docs/Architecture.md) maps the public API and
+state ownership. The [design document](docs/DESIGN.md) includes future work. This implementation
 defaults to incremental selection and handles the `FIND_PACKAGE` provider method.
 Optional modes validate declared graphs, verify locks, isolate host and target
 builds and handle explicitly mapped FetchContent requests. Candidate backtracking,

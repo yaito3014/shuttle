@@ -131,6 +131,21 @@ cross-compilation lane. Platform testing can start as soon as M8 is usable.
 move its installed packages and upgrade the provider with reproducible results
 on the documented platforms.
 
+## M13 — Architectural review and correctness
+
+The [architecture guide](Architecture.md) records the public entry points,
+state ownership and remaining limits.
+
+| Step | Change | Regression coverage |
+| --- | --- | --- |
+| 13.1 | Preserve override provenance across function and directory scopes | Scoped overrides, late variables, source locks |
+| 13.2 | Separate plan inspection from applying option requirements | Repeated inspection in incremental, planned and strict builds |
+| 13.3 | Scope component requirements to their declaring dependency edge | Alias requests, native probes, repeated native lookup |
+| 13.4 | Consolidate module loading and JSON validation | Malformed names, arrays, versions and exact requests |
+| 13.5 | Isolate option values and use the effective source subdirectory | Conflicting variable names, root and nested entry points |
+| 13.6 | Preserve field types during lock comparison | Quoted and numeric schema values |
+| 13.7 | Review public API boundaries and compatibility | Linux compiler and generator matrix, offline distribution, scale benchmark |
+
 ## Decisions to revisit with evidence
 
 - **Candidate solver** — Revisit after M10 if real graphs need backtracking
