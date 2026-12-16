@@ -11,6 +11,7 @@ include("${CMAKE_CURRENT_LIST_DIR}/shuttle/Lock.cmake")
 
 include("${CMAKE_CURRENT_LIST_DIR}/shuttle/Graph.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/shuttle/Replay.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/shuttle/External.cmake")
 if(SHUTTLE_GRAPH_LOCK AND NOT CMAKE_SCRIPT_MODE_FILE)
   if(NOT SHUTTLE_GRAPH_ACTION)
     set(SHUTTLE_GRAPH_ACTION VERIFY)
