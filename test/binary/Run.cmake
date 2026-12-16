@@ -30,7 +30,7 @@ file(WRITE "${prefix}/hello" "world")
 set(args CACHE "${cache}" KEY "${key}")
 shuttle_publish_binary(hash ${args} PREFIX "${prefix}")
 shuttle_publish_binary(repeat ${args} PREFIX "${prefix}")
-function(reject message requested expected)
+function(binary_reject message requested expected)
   execute_process(
     COMMAND
       "${CMAKE_COMMAND}" "-Drepo=${repo}" "-Dcache=${cache}" "-Drequested=${requested}" "-Dexpected=${expected}" "-Ddest=${dest}" -Dfailure=ON -P
@@ -42,10 +42,10 @@ function(reject message requested expected)
     message(FATAL_ERROR "Expected ${message} in ${log}")
   endif()
 endfunction()
-reject("missing binary entry" "${other}" "${hash}")
-reject("trusted binary checksum mismatch" "${key}" "wrong")
+binary_reject("missing binary entry" "${other}" "${hash}")
+binary_reject("trusted binary checksum mismatch" "${key}" "wrong")
 file(WRITE "${cache}/${key}/prefix/hello" "damage")
-reject("binary checksum mismatch" "${key}" "${hash}")
+binary_reject("binary checksum mismatch" "${key}" "${hash}")
 file(WRITE "${cache}/${key}/prefix/hello" "world")
 set(SHUTTLE_CACHE_READ_ONLY ON)
 shuttle_restore_binary(${args} PREFIX "${dest}" SHA256 "${hash}")
@@ -53,4 +53,35 @@ file(READ "${dest}/hello" restored)
 if(NOT restored STREQUAL "world" OR NOT hash STREQUAL repeat)
   message(FATAL_ERROR "Incorrect restored tree")
 endif()
+unset(SHUTTLE_CACHE_READ_ONLY)
+set(build "${root}/build")
+set(src "${CMAKE_CURRENT_LIST_DIR}")
+set(
+  configure
+  "${CMAKE_COMMAND}"
+  -S
+  "${src}"
+  "-Drepo=${repo}"
+  -DCMAKE_BUILD_TYPE=Debug
+)
+execute_process(COMMAND ${configure} -B "${build}" "-DCMAKE_INSTALL_PREFIX=${root}/producer" COMMAND_ERROR_IS_FATAL ANY)
+execute_process(
+  COMMAND "${CMAKE_COMMAND}" --build "${build}" --config Debug --target install
+  COMMAND_ERROR_IS_FATAL ANY
+)
+file(READ "${build}/key" producer_key)
+shuttle_publish_binary(digest CACHE "${cache}" PREFIX "${root}/producer" KEY "${producer_key}")
+file(REMOVE_RECURSE "${root}/producer" "${build}")
+execute_process(
+  COMMAND ${configure} -B "${build}" "-Dcache=${cache}" "-Ddigest=${digest}"
+  COMMAND_ERROR_IS_FATAL ANY
+)
+execute_process(
+  COMMAND "${CMAKE_COMMAND}" --build "${build}" --config Debug
+  COMMAND_ERROR_IS_FATAL ANY
+)
+execute_process(
+  COMMAND "${CMAKE_CTEST_COMMAND}" --test-dir "${build}" -C Debug --no-tests=error --output-on-failure
+  COMMAND_ERROR_IS_FATAL ANY
+)
 file(REMOVE_RECURSE "${root}")
