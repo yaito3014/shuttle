@@ -20,3 +20,10 @@ if(DEFINED expected_error)
 elseif(NOT result STREQUAL "0")
   message(FATAL_ERROR "Configure failed with exit status ${result}:\n${output}")
 endif()
+
+if(repeat_configure)
+  execute_process(
+    COMMAND "${CMAKE_COMMAND}" -S "${source_dir}" -B "${binary_dir}" "-DShuttleNative_DIR=${binary_dir}/stale"
+    COMMAND_ERROR_IS_FATAL ANY
+  )
+endif()
