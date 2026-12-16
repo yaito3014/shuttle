@@ -73,6 +73,7 @@ function(_shuttle_resolve key)
 
   set_property(GLOBAL APPEND PROPERTY _SHUTTLE_CHAIN "${NAME}")
   set_property(GLOBAL PROPERTY "_SHUTTLE_${key}_STATE" RESOLVING)
+  _shuttle_event("${NAME}" MATERIALIZE "first compatible request")
   _shuttle_materialize("${key}")
   set_property(GLOBAL PROPERTY _SHUTTLE_CHAIN "${chain}")
   if(NOT TARGET "${TARGET}")

@@ -14,6 +14,7 @@ function(_shuttle_finish_probe name)
     return()
   endif()
 
+  _shuttle_event("${name}" REJECTED "installed candidate unavailable")
   get_property(before GLOBAL PROPERTY "_SHUTTLE_${key}_BEFORE")
   get_property(after DIRECTORY PROPERTY IMPORTED_TARGETS)
   get_property(built DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
