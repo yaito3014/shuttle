@@ -92,5 +92,8 @@ function(shuttle_script name)
 endfunction()
 shuttle_script(entries)
 
+shuttle_add_configure_test(parent_override manifest "${shuttle_provider}" -Dfixture_case=ParentOverride)
+shuttle_add_configure_test(parent_conflict manifest "${shuttle_provider}" -Dfixture_case=ParentConflict "-Dexpected_error=duplicate manifest declaration")
+
 get_property(shuttle_tests DIRECTORY PROPERTY TESTS)
 set_tests_properties(${shuttle_tests} PROPERTIES ENVIRONMENT "CMAKE_GENERATOR=${CMAKE_GENERATOR}")
