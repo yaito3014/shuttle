@@ -19,10 +19,12 @@ endif()
 set(dep [=[{"target":"example::single","source":{"kind":"header","url":"file://@uri_root@/original.h","header":"single.h","sha256":"@hash@"}}]=])
 string(CONFIGURE "${dep}" dep @ONLY)
 string(JSON json SET "${json}" dependencies "{}")
+file(WRITE "${root}/change.json" "{\"path\":\"single.h\",\"sha256\":\"${hash}\",\"content\":\"#pragma once\\n#define PREPARED 1\\n\"}")
+string(JSON dep SET "${dep}" transforms [=[["change.json"]]=])
 string(JSON json SET "${json}" dependencies Single "${dep}")
 file(WRITE "${root}/workspace.json" "${json}")
 file(APPEND "${root}/app/CMakeLists.txt" "\nfind_package(Single REQUIRED)\ntarget_link_libraries(app PRIVATE example::single)\n")
-file(APPEND "${root}/app/main.cpp" "\n#include <single.h>\n")
+file(APPEND "${root}/app/main.cpp" "\n#include <single.h>\nstatic_assert(PREPARED == 1);\n")
 foreach(action IN ITEMS CREATE BUNDLE)
   execute_process(
     COMMAND
