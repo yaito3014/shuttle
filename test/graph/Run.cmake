@@ -55,3 +55,37 @@ string(JSON origin GET "${graph}" packages codec origin)
 if(NOT origin STREQUAL "WORKSPACE")
   message(FATAL_ERROR "Missing selection")
 endif()
+
+execute_process(COMMAND ${configure} -B "${root}/replay" COMMAND_ERROR_IS_FATAL ANY)
+file(SHA256 "${lock}" before)
+execute_process(COMMAND ${configure} -B "${root}/record" -DBUILD_SHARED_LIBS=ON RESULT_VARIABLE result ERROR_VARIABLE reason)
+if(result EQUAL 0 OR NOT reason MATCHES "context.BUILD_SHARED_LIBS")
+  message(FATAL_ERROR "Graph update was not one-shot: ${reason}")
+endif()
+execute_process(COMMAND ${configure} -B "${root}/record" -DSHUTTLE_GRAPH_ACTION=DIFF OUTPUT_VARIABLE diff COMMAND_ERROR_IS_FATAL ANY)
+file(SHA256 "${lock}" after)
+if(NOT diff MATCHES "context.BUILD_SHARED_LIBS" OR NOT before STREQUAL after)
+  message(FATAL_ERROR "Expected a read-only graph diff")
+endif()
+foreach(prefix IN ITEMS first second)
+  file(COPY "${repo}/test/installed/prefix/" DESTINATION "${root}/${prefix}")
+  set(
+    native
+    "${CMAKE_COMMAND}"
+    -S
+    "${repo}/test/installed"
+    "-DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=${provider}"
+    "-DShuttleNative_DIR=${root}/${prefix}"
+    "-DSHUTTLE_GRAPH_LOCK=${root}/native.json"
+    -DSHUTTLE_LOCK_INSTALLED=VERIFY
+  )
+  if(prefix STREQUAL "first")
+    execute_process(COMMAND ${native} -B "${root}/native-a" -DSHUTTLE_GRAPH_ACTION=CREATE COMMAND_ERROR_IS_FATAL ANY)
+  else()
+    execute_process(COMMAND ${native} -B "${root}/native-b" RESULT_VARIABLE result ERROR_VARIABLE reason)
+    if(result EQUAL 0 OR NOT reason MATCHES "lock divergence")
+      message(FATAL_ERROR "Accepted changed installed prefix: ${reason}")
+    endif()
+  endif()
+endforeach()
+file(REMOVE_RECURSE "${root}")
