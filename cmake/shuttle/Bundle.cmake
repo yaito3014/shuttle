@@ -1,0 +1,64 @@
+include_guard(GLOBAL)
+
+function(shuttle_export_bundle archive lock)
+  if(NOT IS_ABSOLUTE "${archive}" OR NOT SHUTTLE_BUNDLE_INPUTS)
+    message(FATAL_ERROR "Shuttle: specify an absolute SHUTTLE_BUNDLE and relative SHUTTLE_BUNDLE_INPUTS")
+  endif()
+  shuttle_verify_sources("${lock}")
+  set(SHUTTLE_VERIFY_CACHE ON)
+  shuttle_prefetch()
+  string(RANDOM nonce)
+  set(stage "${archive}.${nonce}")
+  file(MAKE_DIRECTORY "${stage}/workspace" "${stage}/cache/sources")
+  file(COPY "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../" DESTINATION "${stage}/provider" FILES_MATCHING PATTERN "*.cmake" PATTERN "*.cmake.in")
+  file(COPY_FILE "${lock}" "${stage}/workspace/workspace.lock.json")
+  get_property(manifests GLOBAL PROPERTY _SHUTTLE_WORKSPACES)
+  foreach(manifest IN LISTS manifests)
+    file(RELATIVE_PATH rel "${SHUTTLE_WORKSPACE}" "${manifest}")
+    list(APPEND SHUTTLE_BUNDLE_INPUTS "${rel}")
+  endforeach()
+  get_property(keys GLOBAL PROPERTY _SHUTTLE_KEYS)
+  foreach(key IN LISTS keys)
+    _shuttle_source_info("${key}")
+    if(DEFINED SHUTTLE_SOURCE_DIR_${NAME})
+      message(FATAL_ERROR "Shuttle: bundle requires canonical inputs for ${NAME}")
+    endif()
+    if(URL OR GIT_REPOSITORY)
+      file(COPY "${entry}" DESTINATION "${stage}/cache/sources")
+    endif()
+    foreach(patch IN LISTS PATCHES)
+      file(RELATIVE_PATH rel "${SHUTTLE_WORKSPACE}" "${patch}")
+      list(APPEND SHUTTLE_BUNDLE_INPUTS "${rel}")
+    endforeach()
+  endforeach()
+  foreach(input IN LISTS SHUTTLE_BUNDLE_INPUTS)
+    if(IS_ABSOLUTE "${input}" OR input MATCHES "(^|/)[.][.]?(/|$)" OR input STREQUAL "")
+      message(FATAL_ERROR "Shuttle: bundle input outside workspace or invalid: ${input}")
+    endif()
+    get_filename_component(parent "${input}" DIRECTORY)
+    file(
+      COPY "${SHUTTLE_WORKSPACE}/${input}"
+      DESTINATION "${stage}/workspace/${parent}"
+      PATTERN ".git"
+      EXCLUDE
+      PATTERN ".env*"
+      EXCLUDE
+      PATTERN "CMakeFiles"
+      EXCLUDE
+      PATTERN "CMakeCache.txt"
+      EXCLUDE
+      PATTERN "build"
+      EXCLUDE
+      PATTERN "_shuttle"
+      EXCLUDE
+    )
+  endforeach()
+  execute_process(
+    COMMAND "${CMAKE_COMMAND}" -E tar cf "${archive}" provider workspace cache
+    WORKING_DIRECTORY "${stage}"
+    COMMAND_ERROR_IS_FATAL ANY
+  )
+  file(SHA256 "${archive}" sha)
+  file(WRITE "${archive}.sha256" "${sha}\n")
+  file(REMOVE_RECURSE "${stage}")
+endfunction()
