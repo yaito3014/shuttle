@@ -38,3 +38,21 @@ string(JSON choice GET "${graph}" packages Codec version)
 if(NOT choice STREQUAL "1.0")
   message(FATAL_ERROR "Plan disagreed with selection")
 endif()
+
+include("${repo}/cmake/Shuttle.cmake")
+shuttle_register_candidates(
+  First
+  [[{"versions":{
+  "1":{"path":"core","requires":{"Second":{"options":["FAST=OFF"]}}},
+  "2":{"path":"unselected","requires":{"Second":{"options":["FAST=ON"]}}},
+  "3":{"path":"unselected","requires":{"First":{}}}
+}}]]
+  BASE_DIR "${src}"
+)
+shuttle_register_candidates(Second [[{"versions":{"1":{"path":"codec","options":["FAST=OFF"]}}}]] BASE_DIR "${src}")
+shuttle_select_candidates()
+shuttle_plan(chosen)
+string(JSON version GET "${chosen}" packages First version)
+if(NOT version STREQUAL "1")
+  message(FATAL_ERROR "Expected backtracking through a cycle and option conflict")
+endif()

@@ -38,3 +38,23 @@ operations. Use a bootstrap script to define callbacks before loading a workspac
 Collections always use the selected source. Installed-first probing remains
 available for single registrations outside collections. Local release locks
 track the workspace-relative source path. Source contents remain under version control.
+
+## Constraint search
+
+Collections enable deterministic selection over every declared package.
+Declare requirements in each release's `requires` object or on existing
+workspace members. All listed names are workspace members, including
+releases that no application currently requests. The solver visits identities
+in stable hash order. Default `SHUTTLE_STRATEGY=SOLVE` checks assigned
+edges against CMake compatibility policies, exact options and cycles,
+then tries the next release when a partial assignment fails. Set GREEDY to
+stop at the first incompatible assignment. The default limit is 10,000
+candidate attempts per selection. Set `SHUTTLE_MAX_ATTEMPTS` to adjust it.
+
+For example, a requirement of `{"Codec":{"version":"1...<1.10"}}` in the
+example above selects 1.9. A pin of 1.10 makes the same graph unsatisfiable.
+Use the PLAN script action or `SHUTTLE_TRACE_FILE` for diagnostics.
+Selected options are applied during configuration before building sources.
+Undeclared requests, arbitrary package code, build failures and target-backed
+components do not participate in backtracking. A configure cannot replace an
+already selected identity. Use separate build trees for incompatible graphs.
