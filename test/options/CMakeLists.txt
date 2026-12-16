@@ -6,10 +6,21 @@ function(custom_adapter name source binary)
   if(NOT DEFINED ENABLE_FEATURE OR NOT name STREQUAL "Common")
     message(FATAL_ERROR "Missing adapter options")
   endif()
+  set(UPSTREAM_EXTRAS "${ENABLE_FEATURE}")
   add_subdirectory("${source}" "${binary}")
-  add_library(fixture::common ALIAS workspace_fixture)
+  add_library(fixture::common ALIAS internal_impl)
 endfunction()
-shuttle_register_source(Common ../workspace/source fixture::common ADAPTER custom_adapter ALIASES Shared)
+shuttle_register_source(
+  Common
+  upstream
+  fixture::common
+  ADAPTER
+  custom_adapter
+  ALIASES
+  Shared
+  COMPONENTS
+  tools=extras
+)
 shuttle_register_source(Left left fixture::left)
 shuttle_register_source(Right right fixture::right)
 if(fixture_case MATCHES "Reverse")
@@ -35,4 +46,9 @@ foreach(event IN LISTS events)
 endforeach()
 if(NOT count EQUAL 1 OR NOT explanation MATCHES "Common.*RESOLVED")
   message(FATAL_ERROR "Unexpected decision history ${explanation}")
+endif()
+
+find_package(Shared REQUIRED COMPONENTS tools OPTIONAL_COMPONENTS missing)
+if(NOT Shared_tools_FOUND OR Shared_missing_FOUND OR DEFINED UPSTREAM_EXTRAS)
+  message(FATAL_ERROR "Incorrect adapter result")
 endif()
