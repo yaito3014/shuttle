@@ -51,9 +51,15 @@ function(shuttle_plan out)
   set(${out} "${plan}" PARENT_SCOPE)
 endfunction()
 
-function(_shuttle_check_edge_version key request exact trail)
-  get_property(version GLOBAL PROPERTY "_SHUTTLE_${key}_VERSION")
-  get_property(policy GLOBAL PROPERTY "_SHUTTLE_${key}_COMPATIBILITY")
+function(
+  _shuttle_version_matches
+  out
+  version
+  policy
+  request
+  exact
+  trail
+)
   if(NOT request MATCHES "^([0-9.]+)[.][.][.](<?)([0-9.]+)$")
     set(PACKAGE_FIND_VERSION "${request}")
     set(PACKAGE_FIND_VERSION_RANGE "")
@@ -94,6 +100,17 @@ function(_shuttle_check_edge_version key request exact trail)
     file(REMOVE "${check}")
   endif()
   if(version STREQUAL "" OR NOT PACKAGE_VERSION_COMPATIBLE OR (exact AND NOT PACKAGE_VERSION_EXACT))
+    set(${out} FALSE PARENT_SCOPE)
+  else()
+    set(${out} TRUE PARENT_SCOPE)
+  endif()
+endfunction()
+
+function(_shuttle_check_edge_version key request exact trail)
+  get_property(version GLOBAL PROPERTY "_SHUTTLE_${key}_VERSION")
+  get_property(policy GLOBAL PROPERTY "_SHUTTLE_${key}_COMPATIBILITY")
+  _shuttle_version_matches(ok "${version}" "${policy}" "${request}" "${exact}" "${trail}")
+  if(NOT ok)
     get_property(owner GLOBAL PROPERTY "_SHUTTLE_${key}_MANIFEST")
     message(FATAL_ERROR "Shuttle: incompatible declared version ${request} via ${trail}, selected ${version} in ${owner}")
   endif()
