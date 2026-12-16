@@ -146,13 +146,24 @@ state ownership and remaining limits.
 | 13.6 | Preserve field types during lock comparison | Quoted and numeric schema values |
 | 13.7 | Review public API boundaries and compatibility | Linux compiler and generator matrix, offline distribution, scale benchmark |
 
-## Decisions to revisit with evidence
+## Pure CMake completion milestones
 
-- **Candidate solver** — Revisit after M10 if real graphs need backtracking
-  across multiple viable versions. Keep arbitrary CMake execution outside
-  speculative resolution.
-- **Binary cache** — Revisit after M11 establishes context identity and M12
-  measures rebuild costs. Require an artifact identity and integrity model
-  before sharing compiled output.
-- **Remote registry and package-manager bridges** — Add an integration when a
-  consumer supplies a concrete discovery workflow and compatibility tests.
+The acceptance boundary is a full workflow using CMake 3.24 or newer, native
+build tools and an optional Git backend. The core workflow must run without
+Python, a shell helper, Git, or a separately compiled resolver. Each step
+below has its own change and regression coverage. Review each milestone's
+combined diff independently before proceeding.
+
+| Milestone | Steps | Exit test |
+| --- | --- | --- |
+| M14 — Candidate selection | Model collections, order versions, bind selected registrations, support policy callbacks, verify graph and lock integration | Inspect and configure alternate releases without executing rejected sources |
+| M15 — Solver | Share compatibility rules, propagate constraints, backtrack, diagnose conflicts, bound search | Resolve an incompatible first choice and reject unsatisfiable graphs before materialization |
+| M16 — Acquisition | Support alternate locators, declarative transformations, content verification, offline cache inventory and recovery | Apply a pinned transformation and rebuild without the origin or Git |
+| M17 — Binary cache | Derive artifact identity, publish installed trees, verify and restore, expose native configs, test relocation | A clean consumer runs from a verified cache with mismatched variants rejected |
+| M18 — Registries | Load local and pinned remote indexes, select imports, integrate prefix discovery, support offline use | Consume catalog metadata through native and provider entry points |
+| M19 — Hardening | Validate inputs, harden cache and archive handling, explain failures, benchmark and set regression limits | Corrupt or incompatible inputs fail predictably, measured workloads stay within budgets |
+| M20 — Completion | Stabilize APIs, document migration, run a tool-isolated workflow, rehearse distribution, verify compatibility | Resolve, prepare, publish and reuse dependencies with the pure CMake path |
+
+An outer milestone is complete after its review findings have been assessed
+and its compatibility tests pass. Remote services and alternate native
+implementations remain optional future integrations.
