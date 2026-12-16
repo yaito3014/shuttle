@@ -79,5 +79,7 @@ foreach(mode IN ITEMS Provider Explicit Native)
   shuttle_add_configure_test(matrix_${mode} matrix "${hook}" "-Dfixture_case=${mode}")
 endforeach()
 
+shuttle_add_configure_test(policy matrix "${shuttle_provider}" -Dfixture_case=Policy)
+
 get_property(shuttle_tests DIRECTORY PROPERTY TESTS)
 set_tests_properties(${shuttle_tests} PROPERTIES ENVIRONMENT "CMAKE_GENERATOR=${CMAKE_GENERATOR}")
