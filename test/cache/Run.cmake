@@ -29,6 +29,10 @@ execute_process(
 file(SHA256 "${root}/source.tar" archive)
 file(WRITE "${root}/single.h" "/* single */\n")
 file(SHA256 "${root}/single.h" header)
+set(uri_root "${root}")
+if(WIN32)
+  set(uri_root "/${root}")
+endif()
 configure_file("${src}/workspace.json.in" "${root}/workspace.json" @ONLY)
 configure_file("${src}/name.patch" "${root}/name.patch" COPYONLY)
 
@@ -55,7 +59,7 @@ function(expect_failure reason)
 endfunction()
 expect_failure("offline cache miss" -DSHUTTLE_OFFLINE=ON)
 expect_failure("full Git commit hash" -Dbad_pin=ON)
-expect_failure("HASH mismatch" "-Dbad_url=file://${root}/single.h")
+expect_failure("HASH mismatch" "-Dbad_url=file://${uri_root}/single.h")
 
 get_filename_component(modules "${provider}" DIRECTORY)
 set(tool "${CMAKE_COMMAND}" "-DSHUTTLE_WORKSPACE=${root}" "-DSHUTTLE_CACHE_DIR=${root}/shared")
@@ -111,7 +115,7 @@ file(COPY "${root}/repo/" DESTINATION "${root}/mirror/${revision}.git")
 file(RENAME "${root}/repo" "${root}/moved")
 file(RENAME "${root}/source.tar" "${root}/moved.tar")
 file(RENAME "${root}/single.h" "${root}/moved.h")
-action(PREFETCH "-DSHUTTLE_MIRROR=file://${root}/mirror" "-DSHUTTLE_CACHE_DIR=${root}/other-cache")
+action(PREFETCH "-DSHUTTLE_MIRROR=file://${uri_root}/mirror" "-DSHUTTLE_CACHE_DIR=${root}/other-cache")
 execute_process(
   COMMAND ${configure} -B "${root}/offline" -DSHUTTLE_OFFLINE=ON -DSHUTTLE_CACHE_READ_ONLY=ON
   COMMAND_ERROR_IS_FATAL ANY

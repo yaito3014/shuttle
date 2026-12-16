@@ -5,14 +5,14 @@
       "target": "patched",
       "patches": ["name.patch"],
       "source_subdir": "package",
-      "source": {"kind":"archive", "url":"file://@root@/source.tar", "sha256":"@archive@"}
+      "source": {"kind":"archive", "url":"file://@uri_root@/source.tar", "sha256":"@archive@"}
     },
     "FromGit": {
       "target": "git_fixture",
       "source": {"kind":"git", "repository":"@root@/repo", "revision":"@revision@"}
     },
     "Single": {
-      "source": {"kind":"header", "url":"file://@root@/single.h", "sha256":"@header@", "header":"nested/single.h"}
+      "source": {"kind":"header", "url":"file://@uri_root@/single.h", "sha256":"@header@", "header":"nested/single.h"}
     }
   }
 }

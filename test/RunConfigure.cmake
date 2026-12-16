@@ -1,6 +1,9 @@
 cmake_minimum_required(VERSION 3.24)
 
 set(fixture_arguments "-DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=${provider}")
+if(fetchcontent)
+  list(APPEND fixture_arguments -DSHUTTLE_FETCHCONTENT=ON)
+endif()
 if(DEFINED fixture_case)
   list(APPEND fixture_arguments "-Dfixture_case=${fixture_case}")
 endif()

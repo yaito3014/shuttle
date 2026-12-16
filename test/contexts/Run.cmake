@@ -9,13 +9,17 @@ execute_process(
   COMMAND_ERROR_IS_FATAL ANY
 )
 file(SHA256 "${root}/source.tar" pin)
+set(uri_root "${root}")
+if(WIN32)
+  set(uri_root "/${root}")
+endif()
 set(
   configure
   "${CMAKE_COMMAND}"
   -S
   "${src}"
   "-DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=${provider}"
-  "-Darchive=${root}/source.tar"
+  "-Darchive=${uri_root}/source.tar"
   "-Dpin=${pin}"
   "-DSHUTTLE_CACHE_DIR=${root}/cache"
 )

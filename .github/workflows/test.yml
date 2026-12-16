@@ -26,3 +26,28 @@ jobs:
         run: |
           sudo unshare --net -- setpriv --reuid="$(id -u)" --regid="$(id -g)" --init-groups \
             env PATH="$PATH" "$(command -v ctest)" --test-dir build -R '^shuttle\.bundle$' --output-on-failure
+
+  platforms:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      CC: ${{ matrix.os == 'windows-latest' && 'cl' || 'clang' }}
+      CXX: ${{ matrix.os == 'windows-latest' && 'cl' || 'clang++' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+        if: runner.os == 'Windows'
+      - name: Configure in a short directory with spaces
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then
+            echo 'BUILD_DIR=D:/s test' >> "$GITHUB_ENV"
+          else
+            echo "BUILD_DIR=$RUNNER_TEMP/s test" >> "$GITHUB_ENV"
+          fi
+      - run: cmake -S . -B "${{ env.BUILD_DIR }}" -G "Ninja Multi-Config"
+      - run: cmake --build "${{ env.BUILD_DIR }}" --config Debug
+      - run: ctest --test-dir "${{ env.BUILD_DIR }}" -C Debug --output-on-failure -j 4
