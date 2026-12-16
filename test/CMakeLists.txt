@@ -134,5 +134,7 @@ shuttle_script(candidates)
 
 shuttle_script(solver)
 
+shuttle_script(acquisition)
+
 get_property(shuttle_tests DIRECTORY PROPERTY TESTS)
 set_tests_properties(${shuttle_tests} PROPERTIES ENVIRONMENT "CMAKE_GENERATOR=${CMAKE_GENERATOR}")
