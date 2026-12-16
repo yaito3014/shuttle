@@ -1,6 +1,7 @@
 {
   "schema_version": 1,
   "packages": {
+    "viewer": {"path": "viewer", "target": "example::viewer"},
     "codec": {
       "path": "codec",
       "target": "example::codec",

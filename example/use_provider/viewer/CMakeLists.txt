@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.24)
+project(viewer LANGUAGES CXX)
+find_package(codec 1 CONFIG REQUIRED COMPONENTS core)
+add_library(viewer viewer.cpp)
+add_library(example::viewer ALIAS viewer)
+target_link_libraries(viewer PRIVATE example::codec::core)
+set_target_properties(viewer PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)

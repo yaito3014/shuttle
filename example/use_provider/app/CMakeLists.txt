@@ -1,6 +1,11 @@
 cmake_minimum_required(VERSION 3.24)
 project(Consumer LANGUAGES CXX)
 
+if(COMMAND shuttle_load_workspace)
+  shuttle_load_workspace()
+  find_package(viewer CONFIG REQUIRED)
+endif()
+
 find_package(codec 1 CONFIG REQUIRED COMPONENTS core headers OPTIONAL_COMPONENTS extra)
 if(NOT codec_core_FOUND OR NOT codec_headers_FOUND OR codec_extra_FOUND)
   message(FATAL_ERROR "Incorrect codec component result")
@@ -14,6 +19,9 @@ endif()
 
 add_executable(app main.cpp)
 target_link_libraries(app PRIVATE example::codec)
+if(TARGET example::viewer)
+  target_link_libraries(app PRIVATE example::viewer)
+endif()
 if(PROJECT_IS_TOP_LEVEL)
   enable_testing()
   add_test(NAME codec.run COMMAND app)

@@ -84,5 +84,13 @@ shuttle_add_configure_test(policy matrix "${shuttle_provider}" -Dfixture_case=Po
 shuttle_add_configure_test(competing matrix "${shuttle_provider}" -Dfixture_case=Collision "-Dexpected_error=competing redirect")
 shuttle_add_configure_test(reconfigure matrix "${shuttle_provider}" -Dfixture_case=Provider -Drepeat_configure=ON)
 
+function(shuttle_script name)
+  add_test(
+    NAME shuttle.${name}
+    COMMAND "${CMAKE_COMMAND}" "-Drepo=${PROJECT_SOURCE_DIR}" "-Dprovider=${shuttle_provider}" -P "${CMAKE_CURRENT_SOURCE_DIR}/${name}/Run.cmake"
+  )
+endfunction()
+shuttle_script(entries)
+
 get_property(shuttle_tests DIRECTORY PROPERTY TESTS)
 set_tests_properties(${shuttle_tests} PROPERTIES ENVIRONMENT "CMAKE_GENERATOR=${CMAKE_GENERATOR}")
