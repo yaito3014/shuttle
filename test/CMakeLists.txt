@@ -146,3 +146,6 @@ add_test(NAME shuttle.pure COMMAND "${CMAKE_COMMAND}" -P "${PROJECT_SOURCE_DIR}/
 
 get_property(shuttle_tests DIRECTORY PROPERTY TESTS)
 set_tests_properties(${shuttle_tests} PROPERTIES ENVIRONMENT "CMAKE_GENERATOR=${CMAKE_GENERATOR}")
+
+cmake_path(GET CMAKE_COMMAND PARENT_PATH program_dir)
+set_property(TEST shuttle.pure APPEND PROPERTY ENVIRONMENT "CMAKE_PROGRAM_PATH=${program_dir}" "CMAKE_PREFIX_PATH=${program_dir}")

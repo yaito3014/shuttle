@@ -2,16 +2,23 @@ cmake_minimum_required(VERSION 3.24)
 if(NOT DEFINED modules)
   file(REAL_PATH "${CMAKE_CURRENT_LIST_DIR}/../../cmake" modules)
 endif()
+set(
+  isolation
+  -DCMAKE_DISABLE_FIND_PACKAGE_Git=ON
+  -DCMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH=OFF
+  -DCMAKE_FIND_USE_CMAKE_SYSTEM_PATH=OFF
+  -DCMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH=OFF
+)
 if(NOT DEFINED _shuttle_demo_step)
   string(RANDOM nonce)
-  set(root "${CMAKE_CURRENT_BINARY_DIR}/shuttle-pure-${nonce}")
+  set(root "${CMAKE_CURRENT_BINARY_DIR}/shuttle-pure-#%20-${nonce}")
   file(MAKE_DIRECTORY "${root}/empty")
   foreach(step IN ITEMS prepare consume)
     file(MAKE_DIRECTORY "${root}/${step}")
     execute_process(
       COMMAND
-        "${CMAKE_COMMAND}" -E env "PATH=${root}/empty" -- "${CMAKE_COMMAND}" "-Dmodules=${modules}" "-D_shuttle_demo_step=${step}" "-Droot=${root}" -P
-        "${CMAKE_CURRENT_LIST_FILE}"
+        "${CMAKE_COMMAND}" -E env "--unset=CMAKE_PROGRAM_PATH" "--unset=CMAKE_PREFIX_PATH" "PATH=${root}/empty" -- "${CMAKE_COMMAND}" ${isolation}
+        "-Dmodules=${modules}" "-D_shuttle_demo_step=${step}" "-Droot=${root}" -P "${CMAKE_CURRENT_LIST_FILE}"
       WORKING_DIRECTORY "${root}/${step}"
       COMMAND_ERROR_IS_FATAL ANY
     )
@@ -21,19 +28,30 @@ if(NOT DEFINED _shuttle_demo_step)
   return()
 endif()
 
-if(NOT root MATCHES "/shuttle-pure-[A-Za-z0-9]+$" OR NOT CMAKE_CURRENT_BINARY_DIR STREQUAL "${root}/${_shuttle_demo_step}")
+if(NOT root MATCHES "/shuttle-pure-#%20-[A-Za-z0-9]+$" OR NOT CMAKE_CURRENT_BINARY_DIR STREQUAL "${root}/${_shuttle_demo_step}")
   message(FATAL_ERROR "Invoke Run.cmake without worker arguments")
 endif()
 set(SHUTTLE_WORKSPACE "${root}/workspace")
 set(SHUTTLE_CACHE_DIR "${root}/sources")
 set(SHUTTLE_SOURCE_LOCK "${root}/workspace/workspace.lock.json")
 set(artifacts "${root}/artifacts")
-set(CMAKE_DISABLE_FIND_PACKAGE_Git TRUE)
+find_program(
+  unexpected
+  NAMES git python python3 sh cmake NO_CACHE
+)
+if(unexpected OR NOT CMAKE_DISABLE_FIND_PACKAGE_Git OR DEFINED ENV{CMAKE_PROGRAM_PATH} OR DEFINED ENV{CMAKE_PREFIX_PATH})
+  message(FATAL_ERROR "External tool discovery is still enabled")
+endif()
 if(_shuttle_demo_step STREQUAL "prepare")
   set(url "file://${root}/api.h")
   if(WIN32)
     set(url "file:///${root}/api.h")
   endif()
+  string(REPLACE "%" "%25" url "${url}")
+  string(REPLACE "#" "%23" url "${url}")
+  string(REPLACE "?" "%3F" url "${url}")
+  string(REPLACE "\"" "%22" url "${url}")
+  string(REPLACE " " "%20" url "${url}")
   file(WRITE "${root}/api.h" "#define VALUE 1\n")
   file(SHA256 "${root}/api.h" pin)
   file(WRITE "${SHUTTLE_WORKSPACE}/consumer/CMakeLists.txt" "")
@@ -62,7 +80,7 @@ if(_shuttle_demo_step STREQUAL "prepare")
   foreach(action IN ITEMS CREATE PREFETCH)
     execute_process(
       COMMAND
-        "${CMAKE_COMMAND}" "-DSHUTTLE_WORKSPACE=${SHUTTLE_WORKSPACE}" "-DSHUTTLE_ACTION=${action}" "-DSHUTTLE_CACHE_DIR=${SHUTTLE_CACHE_DIR}" -P
+        "${CMAKE_COMMAND}" ${isolation} "-DSHUTTLE_WORKSPACE=${SHUTTLE_WORKSPACE}" "-DSHUTTLE_ACTION=${action}" "-DSHUTTLE_CACHE_DIR=${SHUTTLE_CACHE_DIR}" -P
         "${modules}/ShuttleTool.cmake"
       COMMAND_ERROR_IS_FATAL ANY
     )
