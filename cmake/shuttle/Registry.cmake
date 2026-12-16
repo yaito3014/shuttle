@@ -7,6 +7,12 @@ function(_shuttle_lookup out name)
   set(${out} "${key}" PARENT_SCOPE)
 endfunction()
 
+function(_shuttle_check_policy policy)
+  if(NOT policy MATCHES "^(AnyNewerVersion|SameMajorVersion|SameMinorVersion|ExactVersion)$")
+    message(FATAL_ERROR "Shuttle: invalid compatibility policy ${policy}")
+  endif()
+endfunction()
+
 function(_shuttle_register name)
   cmake_parse_arguments(
     PARSE_ARGV 1
@@ -24,6 +30,7 @@ function(_shuttle_register name)
   if(NOT DEFINED pkg_COMPATIBILITY)
     set(pkg_COMPATIBILITY AnyNewerVersion)
   endif()
+  _shuttle_check_policy("${pkg_COMPATIBILITY}")
   if(NOT DEFINED pkg_ID)
     set(pkg_ID "${name}")
   endif()

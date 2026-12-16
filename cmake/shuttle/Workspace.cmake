@@ -1,5 +1,15 @@
 include_guard(GLOBAL)
 
+function(_shuttle_manifest_argument owner value)
+  if(
+    value
+      MATCHES
+      "^(PREFER_INSTALLED|ADAPTER|ID|SOURCE|TARGET|VERSION|COMPATIBILITY|GIT_REPOSITORY|GIT_REVISION|URL|SHA256|HEADER|SOURCE_SUBDIR|ALIASES|COMPONENTS|PATCHES|TRANSFORMS|OPTIONS)$"
+  )
+    message(FATAL_ERROR "Shuttle: reserved registration keyword in ${owner}")
+  endif()
+endfunction()
+
 function(_shuttle_manifest_package root section name data)
   _shuttle_manifest_keys(fields "${data}")
   set(target "${name}::${name}")
@@ -16,6 +26,7 @@ function(_shuttle_manifest_package root section name data)
       _shuttle_json_field(source "${data}" source OBJECT "${name}")
     elseif(field MATCHES "^(version|id|compatibility|source_subdir|adapter)$")
       _shuttle_json_field(value "${data}" "${field}" STRING "${name}")
+      _shuttle_manifest_argument("${name}.${field}" "${value}")
       list(APPEND args "${keyword}" "${value}")
     elseif(field STREQUAL "prefer_installed")
       _shuttle_json_field(value "${data}" "${field}" BOOLEAN "${name}")
@@ -28,12 +39,14 @@ function(_shuttle_manifest_package root section name data)
         if(field MATCHES "^(patches|transforms)$")
           cmake_path(ABSOLUTE_PATH item BASE_DIRECTORY "${root}")
         endif()
+        _shuttle_manifest_argument("${name}.${field}" "${item}")
         list(APPEND args "${keyword}" "${item}")
       endforeach()
     else()
       message(FATAL_ERROR "Shuttle: unknown field ${name}.${field}")
     endif()
   endforeach()
+  _shuttle_manifest_argument("${name}.target" "${target}")
   if(section STREQUAL "packages" AND path AND NOT source)
     cmake_path(ABSOLUTE_PATH path BASE_DIRECTORY "${root}")
     shuttle_register_source("${name}" "${path}" "${target}" ${args})

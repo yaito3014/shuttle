@@ -140,5 +140,7 @@ shuttle_script(binary)
 
 shuttle_script(catalog)
 
+shuttle_script(hardening)
+
 get_property(shuttle_tests DIRECTORY PROPERTY TESTS)
 set_tests_properties(${shuttle_tests} PROPERTIES ENVIRONMENT "CMAKE_GENERATOR=${CMAKE_GENERATOR}")

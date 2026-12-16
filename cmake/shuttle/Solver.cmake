@@ -31,6 +31,7 @@ function(_shuttle_solver_node key)
     endif()
     if("compatibility" IN_LIST fields)
       _shuttle_json_field(policy "${data}" compatibility STRING "${name}")
+      _shuttle_check_policy("${policy}")
     endif()
   endif()
   foreach(
