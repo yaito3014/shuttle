@@ -19,7 +19,24 @@ set(
   "-Dpin=${pin}"
   "-DSHUTTLE_CACHE_DIR=${root}/cache"
 )
+find_program(clang clang)
+find_program(readelf readelf)
+if(CMAKE_HOST_SYSTEM_NAME STREQUAL "Linux" AND clang AND readelf)
+  set(cross TRUE)
+  list(APPEND configure "-DCMAKE_TOOLCHAIN_FILE=${src}/arm.cmake")
+endif()
 execute_process(COMMAND ${configure} -B "${root}/build" COMMAND_ERROR_IS_FATAL ANY)
+execute_process(
+  COMMAND "${CMAKE_COMMAND}" --build "${root}/build" --parallel 3
+  COMMAND_ERROR_IS_FATAL ANY
+)
+if(cross)
+  file(GLOB_RECURSE objects "${root}/build/*/consumer.c.obj" "${root}/build/*/consumer.c.o")
+  execute_process(COMMAND "${readelf}" -h ${objects} OUTPUT_VARIABLE elf COMMAND_ERROR_IS_FATAL ANY)
+  if(NOT elf MATCHES "AArch64")
+    message(FATAL_ERROR "Expected a cross-compiled object")
+  endif()
+endif()
 file(GLOB entries "${root}/cache/sources/*")
 list(LENGTH entries n)
 if(NOT n EQUAL 1)

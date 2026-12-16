@@ -46,3 +46,44 @@ function(shuttle_prepare_context out package role)
   set(${out}_TOOLCHAIN "${ctx_TOOLCHAIN}" PARENT_SCOPE)
   set(${out}_OPTIONS "${ctx_OPTIONS}" PARENT_SCOPE)
 endfunction()
+
+function(shuttle_add_external target)
+  cmake_parse_arguments(PARSE_ARGV 1 ext "" "PACKAGE;ROLE;KIND;ARTIFACT;TOOLCHAIN" "OPTIONS")
+  if(ext_UNPARSED_ARGUMENTS OR NOT ext_ARTIFACT OR IS_ABSOLUTE "${ext_ARTIFACT}" OR ext_ARTIFACT MATCHES "(^|/)[.][.](/|$)")
+    message(FATAL_ERROR "Shuttle: expected relative installed artifact for ${target}")
+  endif()
+  shuttle_prepare_context(ctx "${ext_PACKAGE}" "${ext_ROLE}" TOOLCHAIN "${ext_TOOLCHAIN}" OPTIONS ${ext_OPTIONS})
+  set(prefix "${ctx_ROOT}/prefix")
+  set(path "${prefix}/${ext_ARTIFACT}")
+  set(args "-DCMAKE_INSTALL_PREFIX:PATH=${prefix}" "-DCMAKE_BUILD_TYPE:STRING=Release")
+  if(ctx_TOOLCHAIN)
+    list(APPEND args "-DCMAKE_TOOLCHAIN_FILE:FILEPATH=${ctx_TOOLCHAIN}")
+  endif()
+  foreach(option IN LISTS ctx_OPTIONS)
+    list(APPEND args "-D${option}")
+  endforeach()
+  include(ExternalProject)
+  string(SHA256 hash "${ctx_ROOT}")
+  set(driver "shuttle_external_${hash}")
+  ExternalProject_Add(
+    "${driver}"
+    PREFIX "${ctx_ROOT}"
+    SOURCE_DIR "${ctx_SOURCE}"
+    BINARY_DIR "${ctx_ROOT}/build"
+    DOWNLOAD_COMMAND ""
+    UPDATE_COMMAND ""
+    CMAKE_ARGS ${args}
+    BUILD_ALWAYS YES
+    BUILD_COMMAND "${CMAKE_COMMAND}" --build <BINARY_DIR> --config Release
+    COMMAND "${CMAKE_COMMAND}" --install <BINARY_DIR> --config Release
+    BUILD_BYPRODUCTS "${path}"
+    INSTALL_COMMAND ""
+  )
+  if(ext_KIND STREQUAL "EXECUTABLE")
+    add_executable("${target}" IMPORTED GLOBAL)
+  else()
+    message(FATAL_ERROR "Shuttle: unsupported external kind ${ext_KIND}")
+  endif()
+  set_target_properties("${target}" PROPERTIES IMPORTED_LOCATION "${path}")
+  add_dependencies("${target}" "${driver}")
+endfunction()

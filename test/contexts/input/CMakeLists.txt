@@ -1,2 +1,10 @@
 cmake_minimum_required(VERSION 3.24)
 project(Tools LANGUAGES C)
+
+if(BUILD_TOOL)
+  if(CMAKE_CROSSCOMPILING)
+    message(FATAL_ERROR "Host generator inherited target toolchain")
+  endif()
+  add_executable(generate generate.c)
+  install(TARGETS generate RUNTIME DESTINATION bin)
+endif()
