@@ -26,3 +26,27 @@ execute_process(
   COMMAND "${CMAKE_CTEST_COMMAND}" --test-dir "${root}/nested" -C Debug --output-on-failure
   COMMAND_ERROR_IS_FATAL ANY
 )
+
+file(GLOB_RECURSE headers "${root}/root/_shuttle/build/*/include/codec/version.hpp")
+list(LENGTH headers count)
+if(NOT count EQUAL 1)
+  message(FATAL_ERROR "Expected one generated version header")
+endif()
+file(TIMESTAMP "${headers}" before "%s.%f")
+execute_process(
+  COMMAND "${CMAKE_COMMAND}" --build "${root}/root" --parallel 4
+  COMMAND_ERROR_IS_FATAL ANY
+)
+file(TIMESTAMP "${headers}" after "%s.%f")
+if(NOT before STREQUAL after)
+  message(FATAL_ERROR "No-op build regenerated the header")
+endif()
+file(APPEND "${example}/codec/Generate.cmake" "\nfile(APPEND \"\${output}\" \"// regenerated\")\n")
+execute_process(
+  COMMAND "${CMAKE_COMMAND}" --build "${root}/root" --parallel 4
+  COMMAND_ERROR_IS_FATAL ANY
+)
+file(READ "${headers}" contents)
+if(NOT contents MATCHES "regenerated")
+  message(FATAL_ERROR "Changed generator did not regenerate header")
+endif()
