@@ -57,6 +57,27 @@ expect_failure("offline cache miss" -DSHUTTLE_OFFLINE=ON)
 expect_failure("full Git commit hash" -Dbad_pin=ON)
 expect_failure("HASH mismatch" "-Dbad_url=file://${root}/single.h")
 
+get_filename_component(modules "${provider}" DIRECTORY)
+set(tool "${CMAKE_COMMAND}" "-DSHUTTLE_WORKSPACE=${root}" "-DSHUTTLE_CACHE_DIR=${root}/shared")
+function(action name)
+  execute_process(
+    COMMAND ${tool} "-DSHUTTLE_ACTION=${name}" ${ARGN} -P "${modules}/ShuttleTool.cmake"
+    COMMAND_ERROR_IS_FATAL ANY
+  )
+endfunction()
+action(CREATE)
+file(SHA256 "${root}/workspace.lock.json" initial)
+action(UPDATE)
+action(VERIFY)
+file(SHA256 "${root}/workspace.lock.json" updated)
+if(NOT updated STREQUAL initial)
+  message(FATAL_ERROR "No-op update changed source lock")
+endif()
+file(APPEND "${root}/name.patch" "\n")
+expect_failure("stale source Archive changed patches" "-DSHUTTLE_SOURCE_LOCK=${root}/workspace.lock.json")
+configure_file("${src}/name.patch" "${root}/name.patch" COPYONLY)
+list(APPEND configure "-DSHUTTLE_SOURCE_LOCK=${root}/workspace.lock.json")
+
 # execute_process starts pipeline members concurrently.
 execute_process(
   COMMAND "${CMAKE_COMMAND}" "-Dconfigure=${configure}" "-Dbuild=${root}/one" -P "${src}/Worker.cmake"

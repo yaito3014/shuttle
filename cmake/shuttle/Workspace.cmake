@@ -110,6 +110,9 @@ function(shuttle_load_workspace)
   endif()
 
   _shuttle_load_manifest("${root}/workspace.json")
+  if(SHUTTLE_SOURCE_LOCK)
+    shuttle_verify_sources("${SHUTTLE_SOURCE_LOCK}")
+  endif()
 endfunction()
 
 function(_shuttle_load_manifest path_to_manifest)
