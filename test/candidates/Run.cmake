@@ -16,3 +16,16 @@ endif()
 set(src "${CMAKE_CURRENT_LIST_DIR}")
 set(configure "${CMAKE_COMMAND}" -S "${src}" "-DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=${provider}")
 execute_process(COMMAND ${configure} -B "${CMAKE_CURRENT_BINARY_DIR}/pick" --fresh COMMAND_ERROR_IS_FATAL ANY)
+
+execute_process(
+  COMMAND ${configure} -B "${CMAKE_CURRENT_BINARY_DIR}/custom" --fresh -DSHUTTLE_CANDIDATE_ORDER=LOWEST -DSHUTTLE_ORDER_CALLBACK=choose
+  COMMAND_ERROR_IS_FATAL ANY
+)
+execute_process(
+  COMMAND ${configure} -B "${CMAKE_CURRENT_BINARY_DIR}/invalid" --fresh -Dinvalid=ON -DSHUTTLE_ORDER_CALLBACK=choose
+  RESULT_VARIABLE result
+  ERROR_VARIABLE error
+)
+if(result EQUAL 0 OR NOT error MATCHES "must permute releases")
+  message(FATAL_ERROR "Expected invalid permutation diagnostic, got ${error}")
+endif()
