@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.24)
+project(Solver LANGUAGES NONE)
+shuttle_load_workspace()
+if(TARGET core OR TARGET codec)
+  message(FATAL_ERROR "Speculative execution")
+endif()
+find_package(Codec 1.0 EXACT REQUIRED)
+find_package(Abi 1.5 EXACT REQUIRED)
