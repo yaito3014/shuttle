@@ -4,7 +4,7 @@ string(RANDOM nonce)
 set(root "${CMAKE_CURRENT_BINARY_DIR}/catalog-${nonce}")
 set(CMAKE_PREFIX_PATH "${root}/prefix")
 set(dir "${CMAKE_PREFIX_PATH}/share/shuttle/registries")
-file(WRITE "${dir}/local/CMakeLists.txt" "add_library(Local::Local INTERFACE IMPORTED)\n")
+file(WRITE "${dir}/local/CMakeLists.txt" "add_library(local INTERFACE)\nadd_library(Local::Local ALIAS local)\n")
 file(
   WRITE "${dir}/demo.json"
   [[{"schema_version":1,"candidates":{
@@ -70,6 +70,33 @@ catalog_tool(CREATE "")
 catalog_tool(PREFETCH "")
 file(REMOVE "${root}/sample.h" "${root}/index.json")
 catalog_tool(VERIFY_CACHE "")
+file(
+  WRITE "${dir}/local/app/CMakeLists.txt"
+  [[cmake_minimum_required(VERSION 3.24)
+project(UsingCatalog LANGUAGES NONE)
+find_package(Sample 2.1 EXACT REQUIRED)
+find_package(Local REQUIRED)
+if(NOT TARGET Sample::Sample OR NOT TARGET Local::Local)
+  message(FATAL_ERROR "Missing catalog targets")
+endif()
+]]
+)
+catalog_tool(BUNDLE "" -DSHUTTLE_OFFLINE=ON "-DSHUTTLE_BUNDLE=${root}/export.tar" "-DSHUTTLE_BUNDLE_INPUTS=prefix/share/shuttle/registries/local")
+file(STRINGS "${root}/export.tar.sha256" bundle_hash)
+set(dest "${root}/restored")
+execute_process(
+  COMMAND
+    "${CMAKE_COMMAND}" "-DSHUTTLE_BUNDLE=${root}/export.tar" "-DSHUTTLE_DESTINATION=${dest}" "-DSHUTTLE_BUNDLE_SHA256=${bundle_hash}" -P
+    "${repo}/cmake/ShuttleImport.cmake"
+  COMMAND_ERROR_IS_FATAL ANY
+)
+execute_process(
+  COMMAND
+    "${CMAKE_COMMAND}" -S "${dest}/workspace/prefix/share/shuttle/registries/local/app" -B "${root}/consumer"
+    "-DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=${dest}/provider/ShuttleProvider.cmake" "-DSHUTTLE_WORKSPACE=${dest}/workspace" "-DSHUTTLE_CACHE_DIR=${dest}/cache"
+    -DSHUTTLE_OFFLINE=ON
+  COMMAND_ERROR_IS_FATAL ANY
+)
 file(APPEND "${root}/cache/registries/${hash}.json" " ")
 catalog_tool(VERIFY_CACHE "missing or corrupt")
 file(REMOVE_RECURSE "${root}")
