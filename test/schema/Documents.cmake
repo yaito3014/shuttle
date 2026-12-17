@@ -42,6 +42,41 @@ invalid_v2([[{"schema_version":2,"dependencies":{"A":{"candidates":[]}}}]] "sour
 invalid_v2([[{"schema_version":2,"dependencies":{"A":{"candidates":[{"kind":"installed"}]}}}]] "source candidate")
 invalid_v2([[{"schema_version":2,"dependencies":{"A":{"candidates":[{"kind":"local","path":".","target":"invalid"}]}}}]] "candidate field")
 invalid_v2([[{"schema_version":2,"dependencies":{"A":{"candidates":[{"kind":"git","repository":"r","revision":"main"}]}}}]] "full Git commit")
+foreach(
+  selector
+  IN
+  ITEMS
+    [["tag":"v1","branch":"main"]]
+    [["revision":"1234567890123456789012345678901234567890","tag":"v2"]]
+    [["branch":"feature/../bad"]]
+    [["tag":"v*"]]
+    [["tag":"v1^{}"]]
+    [["branch":"refs/heads/main"]]
+    [["branch":"broken.lock"]]
+    [["tag":true]]
+)
+  set(document [[{"schema_version":2,"dependencies":{"A":{"candidates":[{"kind":"git","repository":"r",@selector@}]}}}]])
+  string(CONFIGURE "${document}" document @ONLY)
+  invalid_v2("${document}" "exactly one|invalid Git|JSON STRING")
+endforeach()
+invalid_v2([[{"schema_version":2,"dependencies":{"A":{"candidates":[{"kind":"git","repository":"r"}]}}}]] "exactly one")
+file(WRITE "${root}/workspace.json" [[{"schema_version":1,"dependencies":{"Demo":{"source":{"kind":"git","repository":"r","tag":"v1.0"}}}}]])
+validate_document(workspace-v1 "${root}/workspace.json" TRUE)
+execute_process(
+  COMMAND "${CMAKE_COMMAND}" "-DSHUTTLE_WORKSPACE=${root}" -DSHUTTLE_ACTION=PLAN -DSHUTTLE_OFFLINE=ON -P "${repo}/cmake/ShuttleTool.cmake"
+  ERROR_VARIABLE git_plan
+  COMMAND_ERROR_IS_FATAL ANY
+)
+string(JSON git_ref GET "${git_plan}" packages Demo ref)
+if(NOT git_ref STREQUAL "refs/tags/v1.0")
+  message(FATAL_ERROR "Missing v1 Git ref")
+endif()
+if(validator)
+  execute_process(
+    COMMAND "${CMAKE_COMMAND}" "-Drepo=${repo}" "-Dprovider=${provider}" "-Dvalidator=${validator}" -P "${repo}/test/git_refs/Run.cmake"
+    COMMAND_ERROR_IS_FATAL ANY
+  )
+endif()
 invalid_v2([[{"schema_version":2,"dependencies":{"A":{"candidates":[{"kind":"local","path":"."},{"kind":"local","path":"."}]}}}]] "duplicate candidate")
 invalid_v2([[{"schema_version":2,"dependencies":{"A":{"components":[],"candidates":[{"kind":"local","path":"."}]}}}]] "JSON OBJECT")
 foreach(

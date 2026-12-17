@@ -3,11 +3,9 @@ include("${CMAKE_CURRENT_LIST_DIR}/Archive.cmake")
 
 function(_shuttle_validate_pin)
   if(DEFINED pkg_GIT_REPOSITORY AND NOT DEFINED pkg_URL AND NOT DEFINED pkg_SHA256 AND NOT DEFINED pkg_HEADER)
-    string(LENGTH "${pkg_GIT_REVISION}" length)
-    if(NOT length EQUAL 40 OR NOT pkg_GIT_REVISION MATCHES "^[0-9a-fA-F]+$")
-      message(FATAL_ERROR "Shuttle: ${name} requires a full Git commit hash")
-    endif()
-  elseif(DEFINED pkg_URL AND NOT DEFINED pkg_GIT_REPOSITORY AND NOT DEFINED pkg_GIT_REVISION)
+    _shuttle_validate_git(ref)
+    set(pkg_GIT_REF "${ref}" PARENT_SCOPE)
+  elseif(DEFINED pkg_URL AND NOT DEFINED pkg_GIT_REPOSITORY AND NOT DEFINED pkg_GIT_REVISION AND NOT DEFINED pkg_GIT_TAG AND NOT DEFINED pkg_GIT_BRANCH)
     string(LENGTH "${pkg_SHA256}" length)
     if(NOT length EQUAL 64 OR NOT pkg_SHA256 MATCHES "^[0-9a-fA-F]+$")
       message(FATAL_ERROR "Shuttle: ${name} requires a SHA256 checksum")
@@ -28,11 +26,8 @@ endfunction()
 function(_shuttle_git directory)
   # Never let git apply discover an enclosing checkout.
   cmake_path(GET directory PARENT_PATH ceiling)
-  execute_process(
-    COMMAND "${CMAKE_COMMAND}" -E env "GIT_CEILING_DIRECTORIES=${ceiling}" -- "${GIT_EXECUTABLE}" ${ARGN}
-    WORKING_DIRECTORY "${directory}"
-    COMMAND_ERROR_IS_FATAL ANY
-  )
+  _shuttle_git_command(git "GIT_CEILING_DIRECTORIES=${ceiling}")
+  execute_process(COMMAND ${git} ${ARGN} WORKING_DIRECTORY "${directory}" COMMAND_ERROR_IS_FATAL ANY)
 endfunction()
 
 function(_shuttle_tree_hash out root)
@@ -245,8 +240,9 @@ function(_shuttle_populate entry)
       checkout
     )
     _shuttle_git("${stage}/checkout" checkout --quiet --detach "${pin}")
+    _shuttle_git_command(git)
     execute_process(
-      COMMAND "${GIT_EXECUTABLE}" rev-parse HEAD
+      COMMAND ${git} rev-parse HEAD
       WORKING_DIRECTORY "${stage}/checkout"
       OUTPUT_VARIABLE head
       OUTPUT_STRIP_TRAILING_WHITESPACE
@@ -301,6 +297,10 @@ function(_shuttle_cache_root out)
 endfunction()
 
 function(_shuttle_source_info key)
+  get_property(ref GLOBAL PROPERTY "_SHUTTLE_${key}_GIT_REF")
+  if(NOT ref STREQUAL "")
+    _shuttle_git_pin("${key}")
+  endif()
   foreach(
     field
     IN

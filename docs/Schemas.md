@@ -70,7 +70,10 @@ to `<target>::<component>`. Put `requires` on the package when all sources
 share it, or on individual candidates when the dependency graph varies.
 Defining it at both levels is an error. Each source may supply its own
 `options` and `adapter`. Acquired sources also support `patches` and
-`transforms`. Git revisions and URL checksums remain mandatory.
+`transforms`. Both schema versions accept exactly one of `revision` (full
+commit hash), `tag` or `branch` for Git. Source locks retain the requested
+[Git ref](Acquisition.md#git-tags-and-branches) in `ref` and the resolved
+commit in `pin`. URL checksums remain mandatory.
 
 The loader can combine v1 and v2 files through `includes` and `registries`.
 Each file has its own version and resolves local paths from its directory.

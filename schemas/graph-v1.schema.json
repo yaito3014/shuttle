@@ -13,6 +13,7 @@
         "properties": {
           "name": {"type": "string"},
           "version": {"type": "string"},
+          "ref": {"$ref": "lock-v1.schema.json#/$defs/gitRef"},
           "target": {"type": "string"},
           "compatibility": {"type": "string"},
           "adapter": {"type": "string"},

@@ -28,6 +28,8 @@ the current working directory. Pass `-DSHUTTLE_WORKSPACE=/absolute/path` to
 override discovery. Each command runs independently, so pass options such
 as `SHUTTLE_CACHE_DIR` consistently. To enforce a source lock at configure
 time, pass `-DSHUTTLE_SOURCE_LOCK=/absolute/path/to/workspace.lock.json`.
+When the workspace lock contains [Git tags or branches](Acquisition.md#git-tags-and-branches),
+Shuttle verifies it automatically unless you specify a different source lock.
 
 The checkout also supports `cmake -P /path/to/shuttle.cmake -- plan` and
 the other subcommands without a launcher. For a single configure process,

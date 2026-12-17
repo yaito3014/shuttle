@@ -1,0 +1,17 @@
+{
+  "schema_version": 2,
+  "dependencies": {
+    "Branch": {
+      "candidates": [
+        {"kind": "git", "repository": "@upstream@", "branch": "release/stable", "version": "1"},
+        {"kind": "git", "repository": "@upstream@", "branch": "never-resolve", "version": "0"}
+      ]
+    },
+    "Annotated": {
+      "candidates": [{"kind": "git", "repository": "@upstream@", "tag": "release/stable"}]
+    },
+    "Light": {
+      "candidates": [{"kind": "git", "repository": "@upstream@", "tag": "v1-NOTFOUND"}]
+    }
+  }
+}
