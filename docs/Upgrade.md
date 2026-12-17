@@ -1,5 +1,10 @@
 # Upgrading Shuttle
 
+The default install now contains the SDK and CLI. Documentation, examples,
+benchmarks and test fixtures stay in the checkout. Use a fresh prefix if
+you want a clean install. Reinstalling over an older version leaves files
+from the previous installation in place.
+
 1. Keep a copy of the previous provider directory. Replace the full module tree,
    including the templates. Set `CMAKE_PROJECT_TOP_LEVEL_INCLUDES` to the new
    absolute path and reconfigure the existing build.

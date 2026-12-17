@@ -40,6 +40,9 @@ The same request works against a relocated installation without Shuttle.
 
 ## Install and bootstrap
 
+Run these commands from a Shuttle checkout. The default install includes
+both the SDK and the CLI. The example stays in the checkout.
+
 ```sh
 cmake -S . -B build/shuttle -DBUILD_TESTING=OFF
 cmake --install build/shuttle --prefix "$PWD/build/tools"
@@ -48,6 +51,13 @@ shuttle configure -S example/use_provider/app -B build/app
 cmake --build build/app
 ctest --test-dir build/app --output-on-failure
 ```
+
+For a CMake-only installation, add `--component SDK` to the install command.
+This installs `shuttle.cmake`, the CMake modules and templates, JSON schemas
+and the license under `share/Shuttle`. To add the launcher later, run
+`cmake --install build/shuttle --prefix "$PWD/build/tools" --component CLI`.
+The `CLI` component installs only the launcher in `bin` and requires the SDK
+in the same prefix.
 
 On Windows add the installation's `bin` directory to `PATH` to use `shuttle.cmd`.
 The launcher runs CMake from `PATH`. You can also run `bin/shuttle` or

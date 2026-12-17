@@ -1,26 +1,55 @@
 cmake_minimum_required(VERSION 3.24)
 string(RANDOM nonce)
 set(work "${CMAKE_CURRENT_BINARY_DIR}/distribution-${nonce}")
+file(REAL_PATH "${CMAKE_CURRENT_LIST_DIR}/../.." repo)
+set(launcher bin/shuttle)
+if(WIN32)
+  string(APPEND launcher ".cmd")
+endif()
+
+# Check the complete file list so that repository-only files cannot leak into a package.
+file(GLOB_RECURSE sdk RELATIVE "${repo}" "${repo}/cmake/*.cmake" "${repo}/cmake/*.cmake.in" "${repo}/schemas/*.schema.json")
+list(APPEND sdk LICENSE shuttle.cmake)
+list(TRANSFORM sdk PREPEND "share/Shuttle/")
+function(check_install prefix expected)
+  execute_process(
+    COMMAND "${CMAKE_COMMAND}" --install "${build}" --prefix "${prefix}" ${ARGN}
+    COMMAND_ERROR_IS_FATAL ANY
+  )
+  file(GLOB_RECURSE actual RELATIVE "${prefix}" "${prefix}/*")
+  list(SORT expected)
+  if(NOT actual STREQUAL expected)
+    message(FATAL_ERROR "Unexpected installation at ${prefix}\nExpected ${expected}\nFound ${actual}")
+  endif()
+endfunction()
+
+check_install("${work}/sdk" "${sdk}" --component SDK)
+check_install("${work}/cli" "${launcher}" --component CLI)
+check_install("${work}/prefix" "${sdk};${launcher}")
+
+# The SDK works alone. Adding the launcher later must give the default layout.
 execute_process(
-  COMMAND "${CMAKE_COMMAND}" --install "${build}" --prefix "${work}/prefix"
+  COMMAND "${CMAKE_COMMAND}" -C "${work}/sdk/share/Shuttle/shuttle.cmake" -S "${repo}/example/use_provider/app" -B "${work}/sdk app" -DSHUTTLE_OFFLINE=ON
   COMMAND_ERROR_IS_FATAL ANY
 )
+check_install("${work}/sdk" "${sdk};${launcher}" --component CLI)
+execute_process(COMMAND "${work}/sdk/${launcher}" plan -DSHUTTLE_OFFLINE=ON WORKING_DIRECTORY "${repo}/example/use_provider/app" COMMAND_ERROR_IS_FATAL ANY)
+
+# Remove the original prefix before exercising the relocated installation.
 execute_process(
   COMMAND "${CMAKE_COMMAND}" -E tar cf "${work}/shuttle.tar" share bin
   WORKING_DIRECTORY "${work}/prefix"
   COMMAND_ERROR_IS_FATAL ANY
 )
+file(REMOVE_RECURSE "${work}/prefix")
 file(ARCHIVE_EXTRACT INPUT "${work}/shuttle.tar" DESTINATION "${work}/unpacked")
 if(NOT EXISTS "${work}/unpacked/share/Shuttle/schemas/workspace-v1.schema.json")
   message(FATAL_ERROR "Missing workspace schema in installation")
 endif()
-set(launcher "${work}/unpacked/bin/shuttle")
-if(WIN32)
-  string(APPEND launcher ".cmd")
-endif()
+set(modules "${work}/unpacked/share/Shuttle/cmake")
 execute_process(
-  COMMAND "${launcher}" configure -B "${work}/nested app" -DSHUTTLE_OFFLINE=ON
-  WORKING_DIRECTORY "${work}/unpacked/share/Shuttle/example/use_provider/app"
+  COMMAND "${work}/unpacked/${launcher}" configure -B "${work}/nested app" -DSHUTTLE_OFFLINE=ON
+  WORKING_DIRECTORY "${repo}/example/use_provider/app"
   COMMAND_ERROR_IS_FATAL ANY
 )
 set(
@@ -32,24 +61,20 @@ set(
   "-DCMAKE_PREFIX_PATH=${work}/unpacked"
 )
 execute_process(
-  COMMAND ${configure} -S "${CMAKE_CURRENT_LIST_DIR}" -B "${work}/explicit"
+  COMMAND ${configure} -S "${CMAKE_CURRENT_LIST_DIR}" -B "${work}/explicit" "-Dexpected_modules=${modules}"
   COMMAND_ERROR_IS_FATAL ANY
 )
 execute_process(
-  COMMAND
-    ${configure} -S "${CMAKE_CURRENT_LIST_DIR}/../requests" -B "${work}/automatic"
-    "-DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=${work}/unpacked/share/Shuttle/cmake/ShuttleProvider.cmake"
+  COMMAND ${configure} -S "${CMAKE_CURRENT_LIST_DIR}/../requests" -B "${work}/automatic" "-DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=${modules}/ShuttleProvider.cmake"
   COMMAND_ERROR_IS_FATAL ANY
 )
 execute_process(
-  COMMAND
-    "${CMAKE_COMMAND}" "-Drepo=${CMAKE_CURRENT_LIST_DIR}/../.." "-Dmodules=${work}/unpacked/share/Shuttle/cmake" -P
-    "${CMAKE_CURRENT_LIST_DIR}/../bundle/Run.cmake"
+  COMMAND "${CMAKE_COMMAND}" "-Drepo=${repo}" "-Dmodules=${modules}" -P "${repo}/test/bundle/Run.cmake"
   WORKING_DIRECTORY "${work}"
   COMMAND_ERROR_IS_FATAL ANY
 )
 execute_process(
-  COMMAND "${CMAKE_COMMAND}" -P "${work}/unpacked/share/Shuttle/example/pure_cmake/Run.cmake"
+  COMMAND "${CMAKE_COMMAND}" "-Dmodules=${modules}" -P "${repo}/example/pure_cmake/Run.cmake"
   WORKING_DIRECTORY "${work}"
   COMMAND_ERROR_IS_FATAL ANY
 )
