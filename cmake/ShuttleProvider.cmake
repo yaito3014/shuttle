@@ -1,5 +1,17 @@
 include("${CMAKE_CURRENT_LIST_DIR}/Shuttle.cmake")
 
+# The provider also supports projects that register packages without a manifest.
+# Shuttle.cmake already handles an explicit workspace or required discovery.
+if(NOT DEFINED SHUTTLE_WORKSPACE AND NOT DEFINED SHUTTLE_AUTO_WORKSPACE)
+  message(DEBUG "Shuttle: provider will load a workspace if present")
+  _shuttle_discover_workspace(SHUTTLE_WORKSPACE OPTIONAL)
+  if(DEFINED SHUTTLE_WORKSPACE)
+    shuttle_load_workspace("${SHUTTLE_WORKSPACE}")
+  endif()
+elseif(NOT DEFINED SHUTTLE_WORKSPACE AND NOT SHUTTLE_AUTO_WORKSPACE)
+  message(VERBOSE "Shuttle: automatic workspace discovery disabled by SHUTTLE_AUTO_WORKSPACE")
+endif()
+
 macro(shuttle_provide_dependency method package_name)
   if("${method}" STREQUAL "FIND_PACKAGE")
     set(${package_name}_FOUND FALSE)

@@ -92,7 +92,6 @@ file(
   WRITE "${child}/app/CMakeLists.txt"
   [[cmake_minimum_required(VERSION 3.24)
 project(Comments LANGUAGES NONE)
-shuttle_load_workspace()
 find_package(Local REQUIRED)
 ]]
 )

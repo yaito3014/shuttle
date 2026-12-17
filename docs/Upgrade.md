@@ -23,6 +23,19 @@ The upgrade test extracts the original provider and example from commit
 `1258d34`, rebuilds the same consumer with the new provider and checks a
 frozen schema 1 source lock. Archive-only distributions skip the history test.
 
+## Provider discovery
+
+Supplying `ShuttleProvider.cmake` through `CMAKE_PROJECT_TOP_LEVEL_INCLUDES`
+now loads the nearest workspace during the first `project()` call. You can
+remove a redundant `shuttle_load_workspace()` call in a provider-based consumer.
+Define candidate ordering callbacks and set source overrides before `project()`.
+
+If you need to register packages first, set `SHUTTLE_AUTO_WORKSPACE` to `OFF`
+before `project()` and call `shuttle_load_workspace()` after registration.
+Leave `SHUTTLE_WORKSPACE` unset in this case because an explicit directory
+always loads at bootstrap. Including `Shuttle.cmake` directly still leaves
+discovery to the caller by default.
+
 ## Workspace v2
 
 See the [migration table](Schemas.md) for the optional v2 format and
