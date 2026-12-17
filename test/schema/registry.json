@@ -10,6 +10,7 @@
       "candidates": [
         {"kind": "local", "path": "lib", "version": "1.5"},
         {"kind": "local", "path": "lib", "version": "1.0"},
+        {"kind": "local", "path": "absent", "version": "2.0"},
         {"kind": "git", "version": "2.0", "repository": "https://example.invalid/lib.git",
          "revision": "0123456789012345678901234567890123456789", "requires": {"Nonexistent": {}}},
         {"kind": "local", "path": "lib", "version": "2.0"},
