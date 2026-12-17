@@ -1,0 +1,20 @@
+{
+  "schema_version": 2,
+  "backends": {"dummy": {"profile": "debug;test"}},
+  "registries": {
+    "index": {"plugin": "fixture", "packages": ["Alpha"], "settings": {"channel": "stable"}}
+  },
+  "dependencies": {
+    "Beta": {
+      "id": "beta-id",
+      "target": "test::beta",
+      "aliases": ["OtherBeta"],
+      "requires": {"Alpha": {"version": "1.0"}},
+      "candidates": [
+        {"kind": "backend", "backend": "unused", "request": {}, "when": {"CMAKE_VERSION": "0"}},
+        {"kind": "backend", "backend": "dummy", "request": {"reference": "b;2"}, "version": "2.0"},
+        {"kind": "backend", "backend": "other", "request": {}, "version": "1.0"}
+      ]
+    }
+  }
+}

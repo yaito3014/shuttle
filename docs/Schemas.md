@@ -79,6 +79,14 @@ regenerate locks after migration. A v2 source record identifies the
 selected source and its version when supplied. Installed configs are
 captured separately by resolution locks with `SHUTTLE_LOCK_INSTALLED=VERIFY`.
 
+## Plugin declarations
+
+Schema v2 accepts named registry plugins in `registries`, backend settings
+in `backends`, and candidates with `"kind": "backend"`. A backend candidate
+names a registered `backend` and supplies a JSON `request` object. The
+[plugin guide](Plugins.md) describes registration, callback arguments and
+the lock fingerprints. A manifest cannot load plugin code.
+
 ## Selecting a candidate
 
 - HIGHEST is the default for `SHUTTLE_CANDIDATE_ORDER`. LOWEST reverses
@@ -102,7 +110,7 @@ captured separately by resolution locks with `SHUTTLE_LOCK_INSTALLED=VERIFY`.
 
 ## Conditional candidates
 
-In schema v2, put `when` on a source or installed candidate in a workspace
+In schema v2, put `when` on a source, backend or installed candidate in a workspace
 or registry. A candidate without `when` is always eligible. For example,
 these alternatives select different versions based on the C++ standard.
 
@@ -181,7 +189,8 @@ after `project()`.
 
 Filtering happens before version pins, ordering callbacks and solver
 backtracking. A pin cannot enable an excluded release. At least one source
-must remain eligible even if an installed probe matches. Use
+or backend must remain eligible. An installed probe requires an eligible
+native source and cannot share an active package with a backend. Use
 `--log-level=DEBUG` to see excluded candidate indices and failed input names.
 
 Source and resolution locks include SHA-256 fingerprints of the presence

@@ -17,7 +17,7 @@
     "record": {
       "type": "object",
       "properties": {
-        "kind": {"enum": ["workspace", "git", "archive", "header"]},
+        "kind": {"enum": ["workspace", "git", "archive", "header", "backend"]},
         "location": {"type": "string"},
         "pin": {"type": "string"},
         "header": {"type": "string"},
@@ -43,6 +43,14 @@
       "additionalProperties": false,
       "oneOf": [
         {"properties": {"kind": {"const": "workspace"}, "digest": {"const": ""}, "pin": {"const": ""}}},
+        {
+          "properties": {
+            "kind": {"const": "backend"},
+            "location": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"},
+            "digest": {"$ref": "#/$defs/sha256"},
+            "pin": {"$ref": "#/$defs/sha256"}
+          }
+        },
         {
           "properties": {
             "kind": {"const": "git"},

@@ -75,6 +75,21 @@ execute_process(
   COMMAND_ERROR_IS_FATAL ANY
 )
 validate_document(lock-v1 "${root}/conditional.json" TRUE)
+invalid_v2([[{"schema_version":2,"registries":{"a":{"plugin":"../bad"}}}]] "invalid plugin name")
+invalid_v2([[{"schema_version":2,"registries":{"a":{"plugin":"stub","url":"file:///unused"}}}]] "invalid registry plugin fields")
+invalid_v2([[{"schema_version":2,"backends":{"stub":[]}}]] "JSON OBJECT")
+invalid_v2([[{"schema_version":2,"dependencies":{"A":{"candidates":[{"kind":"backend","backend":"a","request":"not an object"}]}}}]] "JSON OBJECT")
+invalid_v2([[{"schema_version":2,"dependencies":{"A":{"candidates":[{"kind":"backend","backend":"a","request":{},"path":"."}]}}}]] "backend candidate field")
+invalid_v2([[{"schema_version":2,"dependencies":{"A":{"candidates":[{"kind":"backend","backend":"a","request":{}},{"kind":"installed"}]}}}]] "installed probe")
+set(plugins "${repo}/test/plugins")
+validate_document(workspace-v2 "${plugins}/workspace.json" TRUE)
+execute_process(
+  COMMAND
+    "${CMAKE_COMMAND}" -S "${plugins}" -B "${root}/plugin" "-DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=${provider}" "-DSHUTTLE_PLUGINS=${plugins}/Fixture.cmake"
+    -DSHUTTLE_AUTO_WORKSPACE=ON "-DSHUTTLE_GRAPH_LOCK=${root}/backend.json" -DSHUTTLE_GRAPH_ACTION=CREATE
+  COMMAND_ERROR_IS_FATAL ANY
+)
+validate_document(graph-v1 "${root}/backend.json" TRUE)
 
 file(WRITE "${root}/CMakeLists.txt" "")
 invalid_v2([[{"schema_version":2,"dependencies":{"A":{"requires":{"A":"{}"},"candidates":[{"kind":"local","path":"."}]}}}]] "JSON OBJECT")
