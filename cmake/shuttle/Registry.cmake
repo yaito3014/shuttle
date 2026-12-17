@@ -18,7 +18,7 @@ function(_shuttle_register name)
     PARSE_ARGV 1
     pkg
     "PREFER_INSTALLED"
-    "ADAPTER;ID;SOURCE;TARGET;VERSION;COMPATIBILITY;GIT_REPOSITORY;GIT_REVISION;URL;SHA256;HEADER;SOURCE_SUBDIR"
+    "ADAPTER;ID;SOURCE;TARGET;VERSION;COMPATIBILITY;GIT_REPOSITORY;GIT_REVISION;GIT_TAG;GIT_BRANCH;URL;SHA256;HEADER;SOURCE_SUBDIR"
     "ALIASES;COMPONENTS;PATCHES;TRANSFORMS;OPTIONS"
   )
   if(DEFINED pkg_UNPARSED_ARGUMENTS OR DEFINED pkg_KEYWORDS_MISSING_VALUES)
@@ -44,12 +44,15 @@ function(_shuttle_register name)
     message(FATAL_ERROR "Shuttle: conflicting ownership of ${pkg_ID} with an external backend")
   endif()
   get_property(backend GLOBAL PROPERTY "_SHUTTLE_${key}_BACKEND" SET)
+  set(pkg_GIT_REF "")
   if(NOT backend AND NOT DEFINED pkg_SOURCE)
     _shuttle_validate_pin()
   elseif(
     DEFINED pkg_GIT_REPOSITORY
     OR DEFINED pkg_URL
     OR DEFINED pkg_GIT_REVISION
+    OR DEFINED pkg_GIT_TAG
+    OR DEFINED pkg_GIT_BRANCH
     OR DEFINED pkg_SHA256
     OR DEFINED pkg_HEADER
     OR DEFINED pkg_PATCHES
@@ -134,6 +137,7 @@ function(_shuttle_register name)
       COMPONENTS
       GIT_REPOSITORY
       GIT_REVISION
+      GIT_REF
       URL
       SHA256
       HEADER
@@ -146,6 +150,9 @@ function(_shuttle_register name)
   shuttle_require_options("${name}" ${pkg_OPTIONS})
   if(DEFINED _shuttle_binding AND _shuttle_binding STREQUAL key)
     set_property(GLOBAL PROPERTY "_SHUTTLE_${key}_RELEASE" "${pkg_VERSION}")
+  endif()
+  if(NOT pkg_GIT_REF STREQUAL "" AND NOT CMAKE_SCRIPT_MODE_FILE)
+    _shuttle_git_pin("${key}")
   endif()
   if(SHUTTLE_GRAPH_LOCK)
     _shuttle_check_locked_input("${key}" "${pkg_ID}")

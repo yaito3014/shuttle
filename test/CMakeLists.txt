@@ -158,6 +158,7 @@ shuttle_script(schema)
 shuttle_script(bootstrap)
 shuttle_script(conditions)
 shuttle_script(plugins)
+shuttle_script(git_refs)
 
 get_property(shuttle_tests DIRECTORY PROPERTY TESTS)
 set_tests_properties(${shuttle_tests} PROPERTIES ENVIRONMENT "CMAKE_GENERATOR=${CMAKE_GENERATOR}")

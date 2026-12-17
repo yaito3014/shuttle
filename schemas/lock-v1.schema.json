@@ -19,6 +19,7 @@
       "properties": {
         "kind": {"enum": ["workspace", "git", "archive", "header", "backend"]},
         "location": {"type": "string"},
+        "ref": {"$ref": "#/$defs/gitRef"},
         "pin": {"type": "string"},
         "header": {"type": "string"},
         "subdir": {"type": "string"},
@@ -40,6 +41,8 @@
         "transforms": {"type": "array", "items": {"$ref": "#/$defs/sha256"}}
       },
       "required": ["kind", "location", "pin", "header", "subdir", "patches", "digest"],
+      "if": {"required": ["ref"]},
+      "then": {"properties": {"kind": {"const": "git"}}},
       "additionalProperties": false,
       "oneOf": [
         {"properties": {"kind": {"const": "workspace"}, "digest": {"const": ""}, "pin": {"const": ""}}},
@@ -84,6 +87,10 @@
           }
         }
       ]
+    },
+    "gitRef": {
+      "type": "string",
+      "pattern": "^refs/(tags|heads)/(?!refs/)(?!.*(?:[.][.]|//|/[.]|[.]lock(?:/|$)|[./]$))[a-zA-Z0-9_+@][a-zA-Z0-9_+@./-]*$"
     },
     "text": {"type": "string", "minLength": 1, "pattern": "^[^;]+$"},
     "sha256": {

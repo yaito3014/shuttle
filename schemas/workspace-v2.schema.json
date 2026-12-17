@@ -147,6 +147,8 @@
             "kind": {"const": "git"},
             "repository": {"$ref": "#/$defs/text"},
             "revision": {"$ref": "#/$defs/commit"},
+            "tag": {"$ref": "workspace-v1.schema.json#/$defs/gitRefName"},
+            "branch": {"$ref": "workspace-v1.schema.json#/$defs/gitRefName"},
             "version": {"$ref": "#/$defs/version"},
             "requires": {"$ref": "#/$defs/requires"},
             "options": {"$ref": "#/$defs/options"},
@@ -155,9 +157,10 @@
             "patches": {"$ref": "#/$defs/strings"},
             "transforms": {"$ref": "#/$defs/strings"}
           },
-          "required": ["kind", "repository", "revision"],
+          "required": ["kind", "repository"],
+          "$ref": "workspace-v1.schema.json#/$defs/gitSelector",
           "additionalProperties": false,
-          "title": "Pinned Git checkout"
+          "title": "Git checkout by commit, tag or branch"
         },
         {
           "type": "object",

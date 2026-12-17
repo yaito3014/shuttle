@@ -180,11 +180,13 @@ Each local package has a `path`. Each dependency has one `source` object.
 
 | Source kind | Required fields |
 | --- | --- |
-| `git` | `repository`, `revision` |
+| `git` | `repository` and exactly one of `revision`, `tag`, `branch` |
 | `archive` | `url`, `sha256` |
 | `header` | `url`, `sha256`, `header` (relative include path) |
 
-Use a full Git commit or a 64-digit hexadecimal SHA-256 digest.
+Use a full 40-digit commit hash for `revision` and a 64-digit hexadecimal
+digest for `sha256`. For [Git tags and branches](docs/Acquisition.md#git-tags-and-branches),
+run `shuttle lock` and commit `workspace.lock.json` for reproducible CI builds.
 Use absolute URLs or absolute Git repository paths. Local package paths and
 patch paths are relative to the manifest. Other fields are optional.
 
@@ -206,6 +208,7 @@ patch paths are relative to the manifest. Other fields are optional.
 ### CMake API
 
 The imperative form is equivalent. Register each identity once, before first use.
+Git dependencies accept exactly one of `GIT_REVISION`, `GIT_TAG` or `GIT_BRANCH`.
 
 ```cmake
 shuttle_register_source(codec libraries/codec example::codec
