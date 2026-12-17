@@ -1,0 +1,25 @@
+{
+  "$schema": "../../schemas/workspace-v2.schema.json",
+  "schema_version": 2,
+  "dependencies": {
+    "codec": {
+      "target": "example::codec",
+      "compatibility": "SameMajorVersion",
+      "components": {
+        "core": "example::codec::core",
+        "headers": "example::codec::headers"
+      },
+      "candidates": [
+        {"kind": "local", "path": "../use_provider/codec", "version": "1.0"},
+        {"kind": "installed"}
+      ]
+    },
+    "viewer": {
+      "target": "example::viewer",
+      "requires": {"codec": {"version": "1", "components": ["core"]}},
+      "candidates": [
+        {"kind": "local", "path": "../use_provider/viewer"}
+      ]
+    }
+  }
+}
