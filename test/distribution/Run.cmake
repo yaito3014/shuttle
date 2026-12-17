@@ -11,6 +11,9 @@ execute_process(
   COMMAND_ERROR_IS_FATAL ANY
 )
 file(ARCHIVE_EXTRACT INPUT "${work}/shuttle.tar" DESTINATION "${work}/unpacked")
+if(NOT EXISTS "${work}/unpacked/share/Shuttle/schemas/workspace-v1.schema.json")
+  message(FATAL_ERROR "Missing workspace schema in installation")
+endif()
 set(
   configure
   "${CMAKE_COMMAND}"

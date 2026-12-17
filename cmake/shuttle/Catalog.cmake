@@ -10,7 +10,7 @@ function(shuttle_find_registry out name)
 endfunction()
 
 function(_shuttle_catalog path pin packages remote)
-  file(READ "${path}" json)
+  _shuttle_read_document(json "${path}")
   file(SHA256 "${path}" hash)
   if(NOT "${pin}" STREQUAL "" AND NOT hash STREQUAL pin)
     message(FATAL_ERROR "Shuttle: registry checksum mismatch")

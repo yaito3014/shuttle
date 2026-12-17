@@ -1,4 +1,5 @@
 {
+  "$schema": "../../schemas/workspace-v1.schema.json",
   "schema_version": 1,
   "includes": ["viewer/dependencies.json"],
   "packages": {

@@ -11,7 +11,7 @@ set(dir "${CMAKE_PREFIX_PATH}/share/shuttle/registries")
 file(WRITE "${dir}/local/CMakeLists.txt" "add_library(local INTERFACE)\nadd_library(Local::Local ALIAS local)\n")
 file(
   WRITE "${dir}/demo.json"
-  [[{"schema_version":1,"candidates":{
+  [[{"$schema":"registry-v1.schema.json","schema_version":1,"candidates":{
 "Local":{"versions":{"1":{"path":"local"}}},
 "FILE":{"versions":{"1":{"path":"local"}}},
 "Ignored":{"versions":{"1":{"path":"absent"}}}

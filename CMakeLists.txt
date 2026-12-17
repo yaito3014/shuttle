@@ -6,7 +6,13 @@ if(PROJECT_IS_TOP_LEVEL)
   include(CTest)
   install(DIRECTORY cmake/ DESTINATION share/Shuttle/cmake FILES_MATCHING PATTERN "*.cmake" PATTERN "*.cmake.in")
   install(FILES LICENSE README.md DESTINATION share/Shuttle)
-  install(DIRECTORY docs example benchmark DESTINATION share/Shuttle PATTERN "build" EXCLUDE PATTERN "CMakeFiles" EXCLUDE PATTERN "CMakeCache.txt" EXCLUDE)
+  install(
+    DIRECTORY schemas docs example benchmark
+    DESTINATION share/Shuttle
+    PATTERN "build" EXCLUDE
+    PATTERN "CMakeFiles" EXCLUDE
+    PATTERN "CMakeCache.txt" EXCLUDE
+  )
   install(DIRECTORY test/contexts test/options DESTINATION share/Shuttle/test)
   install(FILES test/cache/Worker.cmake DESTINATION share/Shuttle/test/cache)
 endif()

@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Shuttle resolution lock v1",
+  "type": "object",
+  "properties": {
+    "$schema": {"type": "string", "minLength": 1, "pattern": "^[^;]+$"},
+    "schema": {"const": 1},
+    "packages": {
+      "type": "object",
+      "propertyNames": {"type": "string", "minLength": 1, "pattern": "^[^;]+$"},
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "name": {"type": "string"},
+          "version": {"type": "string"},
+          "target": {"type": "string"},
+          "compatibility": {"type": "string"},
+          "adapter": {"type": "string"},
+          "components": {"type": "string"},
+          "aliases": {"type": "string"},
+          "source_subdir": {"type": "string"},
+          "declared_in": {"type": "string"},
+          "options": {"type": "string"},
+          "requires": {"$ref": "workspace-v1.schema.json#/$defs/requires"},
+          "origin": {"enum": ["WORKSPACE", "PINNED", "INSTALLED", "UNUSED"]},
+          "path": {"type": "string"},
+          "HOST": {"type": "string", "pattern": "^[0-9a-fA-F]{64}$"},
+          "TARGET": {"type": "string", "pattern": "^[0-9a-fA-F]{64}$"},
+          "config": {"type": "string"},
+          "hash": {"type": "string", "pattern": "^[0-9a-fA-F]{64}$"}
+        },
+        "required": [
+          "name",
+          "version",
+          "target",
+          "compatibility",
+          "adapter",
+          "components",
+          "aliases",
+          "source_subdir",
+          "declared_in",
+          "options",
+          "requires",
+          "origin"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "context": {"type": "object", "additionalProperties": {"type": "string"}},
+    "inputs": {"$ref": "lock-v1.schema.json"}
+  },
+  "required": ["schema", "packages", "context", "inputs"],
+  "additionalProperties": false
+}
