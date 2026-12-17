@@ -1,7 +1,8 @@
 cmake_minimum_required(VERSION 3.24)
 project(ShuttleWorkspaceFixture LANGUAGES NONE)
 
-shuttle_register_source(WorkspaceFixture source fixture::workspace)
+shuttle_register_source(WorkspaceFixture source fixture::workspace ID example.workspace ALIASES WorkspaceAlias)
+find_package(WorkspaceAlias CONFIG REQUIRED)
 
 add_subdirectory(consumer first)
 add_subdirectory(consumer second)

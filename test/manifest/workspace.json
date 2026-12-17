@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "packages": {
+    "Entry": {"path": "nested/entry"},
+    "Local": {"path": "../workspace/source", "id": "test.local", "aliases": ["Alternate"], "target": "fixture::workspace", "version": "1.3"}
+  }
+}

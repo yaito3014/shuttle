@@ -1,0 +1,5 @@
+if(NOT FAST)
+  message(FATAL_ERROR "Missing propagated option")
+endif()
+add_library(core INTERFACE)
+add_library(Core::Core ALIAS core)

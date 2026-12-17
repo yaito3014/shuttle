@@ -1,6 +1,9 @@
 cmake_minimum_required(VERSION 3.24)
 
 set(fixture_arguments "-DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=${provider}")
+if(fetchcontent)
+  list(APPEND fixture_arguments -DSHUTTLE_FETCHCONTENT=ON)
+endif()
 if(DEFINED fixture_case)
   list(APPEND fixture_arguments "-Dfixture_case=${fixture_case}")
 endif()
@@ -19,4 +22,11 @@ if(DEFINED expected_error)
   endif()
 elseif(NOT result STREQUAL "0")
   message(FATAL_ERROR "Configure failed with exit status ${result}:\n${output}")
+endif()
+
+if(repeat_configure)
+  execute_process(
+    COMMAND "${CMAKE_COMMAND}" -S "${source_dir}" -B "${binary_dir}" "-DShuttleNative_DIR=${binary_dir}/stale"
+    COMMAND_ERROR_IS_FATAL ANY
+  )
 endif()

@@ -1,0 +1,6 @@
+find_package(ShuttleNative 2 CONFIG REQUIRED OPTIONAL_COMPONENTS feature)
+if(NOT TARGET fixture::installed OR NOT ShuttleNative_feature_required)
+  message(FATAL_ERROR "Installed config did not receive a required feature")
+endif()
+add_library(native_client INTERFACE)
+add_library(NativeClient::NativeClient ALIAS native_client)

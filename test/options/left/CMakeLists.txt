@@ -1,0 +1,5 @@
+shuttle_require_options(Common ENABLE_FEATURE=ON)
+find_package(Common REQUIRED)
+add_library(left INTERFACE)
+add_library(fixture::left ALIAS left)
+target_link_libraries(left INTERFACE fixture::common)

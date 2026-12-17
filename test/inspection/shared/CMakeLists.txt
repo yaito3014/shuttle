@@ -1,0 +1,6 @@
+add_library(shared_impl INTERFACE)
+add_library(fixture::shared ALIAS shared_impl)
+if(EXTRA)
+  add_library(extra INTERFACE)
+  add_library(fixture::shared::extras ALIAS extra)
+endif()

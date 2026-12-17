@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.24)
+project(SampleConsumer LANGUAGES CXX)
+find_package(Samples CONFIG REQUIRED)
+add_executable(check main.cpp)
+target_link_libraries(check PRIVATE upstream::checks)
+enable_testing()
+add_test(NAME run COMMAND check)

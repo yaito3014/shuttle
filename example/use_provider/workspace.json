@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "includes": ["viewer/dependencies.json"],
+  "packages": {
+    "codec": {
+      "path": "codec",
+      "target": "example::codec",
+      "version": "1.0",
+      "compatibility": "SameMajorVersion"
+    }
+  }
+}
