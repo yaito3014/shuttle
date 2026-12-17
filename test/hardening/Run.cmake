@@ -9,7 +9,9 @@ function(reject_manifest data expected)
     RESULT_VARIABLE result
     ERROR_VARIABLE error
   )
-  if(result EQUAL 0 OR NOT error MATCHES "${expected}")
+  # CMake wraps diagnostics at different words depending on the workspace path.
+  string(REGEX REPLACE "[ \t\r\n]+" " " diagnostic "${error}")
+  if(result EQUAL 0 OR NOT diagnostic MATCHES "${expected}")
     message(FATAL_ERROR "Expected ${expected} in ${error}")
   endif()
 endfunction()
