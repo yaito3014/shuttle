@@ -156,6 +156,7 @@ add_test(NAME shuttle.pure COMMAND "${CMAKE_COMMAND}" -P "${PROJECT_SOURCE_DIR}/
 
 shuttle_script(schema)
 shuttle_script(bootstrap)
+shuttle_script(conditions)
 
 get_property(shuttle_tests DIRECTORY PROPERTY TESTS)
 set_tests_properties(${shuttle_tests} PROPERTIES ENVIRONMENT "CMAKE_GENERATOR=${CMAKE_GENERATOR}")

@@ -18,11 +18,33 @@ foreach(directory IN ITEMS workspace cache provider)
     message(FATAL_ERROR "Shuttle: incomplete bundle layout")
   endif()
 endforeach()
+# The bundle stores fingerprints, never the input values. Forward only
+# condition inputs supplied by the importer to the isolated verification.
+include("${CMAKE_CURRENT_LIST_DIR}/shuttle/Json.cmake")
+file(READ "${stage}/workspace/workspace.lock.json" lock)
+string(JSON sources GET "${lock}" sources)
+_shuttle_manifest_keys(ids "${sources}")
+set(inputs "")
+foreach(id IN LISTS ids)
+  string(JSON conditions ERROR_VARIABLE absent GET "${sources}" "${id}" conditions)
+  if(NOT absent)
+    _shuttle_manifest_keys(keys "${conditions}")
+    list(APPEND inputs ${keys})
+  endif()
+endforeach()
+list(REMOVE_DUPLICATES inputs)
+set(args "")
+foreach(input IN LISTS inputs)
+  if(input MATCHES "^[A-Za-z_][A-Za-z0-9_]*$" AND DEFINED CACHE{${input}})
+    string(REPLACE ";" "\\;" value "$CACHE{${input}}")
+    list(APPEND args "-D${input}=${value}")
+  endif()
+endforeach()
 message(DEBUG "Shuttle: checking bundled workspace and cache offline")
 execute_process(
   COMMAND
-    "${CMAKE_COMMAND}" "-DSHUTTLE_WORKSPACE=${stage}/workspace" "-DSHUTTLE_CACHE_DIR=${stage}/cache" -DSHUTTLE_OFFLINE=ON -DSHUTTLE_ACTION=VERIFY_CACHE -P
-    "${stage}/provider/ShuttleTool.cmake"
+    "${CMAKE_COMMAND}" ${args} "-DSHUTTLE_WORKSPACE=${stage}/workspace" "-DSHUTTLE_CACHE_DIR=${stage}/cache" -DSHUTTLE_OFFLINE=ON -DSHUTTLE_ACTION=VERIFY_CACHE
+    -P "${stage}/provider/ShuttleTool.cmake"
   COMMAND_ERROR_IS_FATAL ANY
 )
 file(RENAME "${stage}" "${SHUTTLE_DESTINATION}")

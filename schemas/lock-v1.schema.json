@@ -25,6 +25,13 @@
         "patches": {"type": "array", "items": {"$ref": "#/$defs/sha256"}},
         "digest": {"type": "string"},
         "catalog": {"$ref": "#/$defs/sha256"},
+        "conditions": {
+          "description": "Fingerprints of the input variables used by this package's conditional candidates.",
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {"pattern": "^[A-Za-z_][A-Za-z0-9_]*$"},
+          "additionalProperties": {"$ref": "#/$defs/sha256"}
+        },
         "release": {
           "type": "string",
           "pattern": "^[0-9]+(?:[.][0-9]+){0,3}$",

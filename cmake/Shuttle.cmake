@@ -6,6 +6,7 @@ endif()
 
 # Load definitions before executing registration or policy hooks.
 include("${CMAKE_CURRENT_LIST_DIR}/shuttle/Json.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/shuttle/Conditions.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/shuttle/Records.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/shuttle/Registry.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/shuttle/Workspace.cmake")

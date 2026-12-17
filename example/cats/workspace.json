@@ -1,0 +1,49 @@
+{
+  "schema_version": 2,
+  "dependencies": {
+    "Catch2": {
+      "target": "Catch2::Catch2WithMain",
+      "compatibility": "SameMajorVersion",
+      "candidates": [
+        {
+          "kind": "archive",
+          "version": "2.13.10",
+          "url": "https://codeload.github.com/catchorg/Catch2/tar.gz/refs/tags/v2.13.10",
+          "sha256": "d54a712b7b1d7708bc7a819a8e6e47b2fde9536f487b89ccbca295072a7d9943",
+          "source_subdir": "Catch2-2.13.10",
+          "patches": ["catch2-v2-new.patch"],
+          "options": [
+            "CMAKE_POLICY_DEFAULT_CMP0077=NEW",
+            "CATCH_BUILD_STATIC_LIBRARY=ON"
+          ],
+          "when": [
+            {
+              "CMAKE_CXX_STANDARD": {
+                "defined": false
+              }
+            },
+            {
+              "CMAKE_CXX_STANDARD": {
+                "defined": true,
+                "lt": 14
+              }
+            }
+          ]
+        },
+        {
+          "kind": "archive",
+          "version": "3.15.0",
+          "url": "https://codeload.github.com/catchorg/Catch2/tar.gz/refs/tags/v3.15.0",
+          "sha256": "9650c55e497759cc39b977e45524bc8acb15256061c112080916ab6cb0b1ea66",
+          "source_subdir": "Catch2-3.15.0",
+          "when": {
+            "CMAKE_CXX_STANDARD": {
+              "defined": true,
+              "gte": 14
+            }
+          }
+        }
+      ]
+    }
+  }
+}

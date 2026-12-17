@@ -35,11 +35,60 @@
     "compatibility": {"$ref": "workspace-v1.schema.json#/$defs/compatibility"},
     "requires": {"$ref": "workspace-v1.schema.json#/$defs/requires"},
     "registries": {"$ref": "workspace-v1.schema.json#/$defs/registries"},
+    "literal": {"type": ["string", "boolean", "number"]},
+    "membership": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/literal"}
+    },
+    "comparison": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "defined": {"type": "boolean"},
+        "eq": {"$ref": "#/$defs/literal"},
+        "ne": {"$ref": "#/$defs/literal"},
+        "in": {"$ref": "#/$defs/membership"},
+        "not_in": {"$ref": "#/$defs/membership"},
+        "lt": {"type": "number"},
+        "lte": {"type": "number"},
+        "gt": {"type": "number"},
+        "gte": {"type": "number"},
+        "version_eq": {"$ref": "#/$defs/version"},
+        "version_ne": {"$ref": "#/$defs/version"},
+        "version_lt": {"$ref": "#/$defs/version"},
+        "version_lte": {"$ref": "#/$defs/version"},
+        "version_gt": {"$ref": "#/$defs/version"},
+        "version_gte": {"$ref": "#/$defs/version"}
+      }
+    },
+    "clause": {
+      "description": "All input predicates and all operators within each predicate must match.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"pattern": "^(?!_shuttle_|_SHUTTLE_|SHUTTLE_|ARGV[0-9]*$|ARGC$|ARGN$|CMAKE_MATCH_)[A-Za-z_][A-Za-z0-9_]*$"},
+      "additionalProperties": {
+        "oneOf": [
+          {"$ref": "#/$defs/literal"},
+          {"$ref": "#/$defs/membership"},
+          {"$ref": "#/$defs/comparison"}
+        ]
+      }
+    },
+    "when": {
+      "description": "Eligible when a clause or any clause in a flat array matches the current CMake inputs.",
+      "oneOf": [
+        {"$ref": "#/$defs/clause"},
+        {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/clause"}}
+      ]
+    },
     "candidate": {
       "oneOf": [
         {
           "type": "object",
           "properties": {
+            "when": {"$ref": "#/$defs/when"},
             "kind": {"const": "local"},
             "path": {"$ref": "#/$defs/text"},
             "version": {"$ref": "#/$defs/version"},
@@ -55,6 +104,7 @@
         {
           "type": "object",
           "properties": {
+            "when": {"$ref": "#/$defs/when"},
             "kind": {"const": "git"},
             "repository": {"$ref": "#/$defs/text"},
             "revision": {"$ref": "#/$defs/commit"},
@@ -73,6 +123,7 @@
         {
           "type": "object",
           "properties": {
+            "when": {"$ref": "#/$defs/when"},
             "kind": {"const": "archive"},
             "url": {"$ref": "#/$defs/text"},
             "sha256": {"$ref": "#/$defs/sha256"},
@@ -91,6 +142,7 @@
         {
           "type": "object",
           "properties": {
+            "when": {"$ref": "#/$defs/when"},
             "kind": {"const": "header"},
             "url": {"$ref": "#/$defs/text"},
             "sha256": {"$ref": "#/$defs/sha256"},
@@ -108,7 +160,7 @@
         },
         {
           "type": "object",
-          "properties": {"kind": {"const": "installed"}},
+          "properties": {"kind": {"const": "installed"}, "when": {"$ref": "#/$defs/when"}},
           "required": ["kind"],
           "additionalProperties": false,
           "title": "Probe a native config before using the selected source"
@@ -145,23 +197,22 @@
       "additionalProperties": false,
       "allOf": [
         {
+          "if": {"properties": {"candidates": {"contains": {"properties": {"kind": {"const": "installed"}}}}}},
+          "then": {"properties": {"aliases": {"maxItems": 0}}}
+        },
+        {
           "if": {
             "properties": {
               "candidates": {
-                "contains": {
-                  "type": "object",
-                  "properties": {"kind": {"const": "installed"}},
-                  "required": ["kind"],
-                  "additionalProperties": false,
-                  "title": "Probe a native config before using the selected source"
-                }
+                "contains": {"properties": {"kind": {"const": "installed"}}, "not": {"required": ["when"]}}
               }
             }
           },
           "then": {
             "properties": {
-              "aliases": {"maxItems": 0},
-              "candidates": {"items": {"properties": {"options": {"maxItems": 0}}}}
+              "candidates": {
+                "items": {"if": {"not": {"required": ["when"]}}, "then": {"properties": {"options": {"maxItems": 0}}}}
+              }
             }
           }
         },

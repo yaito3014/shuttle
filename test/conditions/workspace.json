@@ -1,0 +1,21 @@
+{
+  "schema_version": 2,
+  "registries": {"local": {"path": "registry.json"}},
+  "dependencies": {
+    "Demo": {
+      "candidates": [
+        {
+          "kind": "local", "path": "lib", "version": "2.0",
+          "when": [
+            {"CMAKE_CXX_STANDARD": {"defined": false}},
+            {"CMAKE_CXX_STANDARD": {"defined": true, "lt": 14}}
+          ]
+        },
+        {
+          "kind": "local", "path": "lib", "version": "3.0",
+          "when": {"CMAKE_CXX_STANDARD": {"defined": true, "gte": 14}}
+        }
+      ]
+    }
+  }
+}
