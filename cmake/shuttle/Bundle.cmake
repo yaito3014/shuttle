@@ -1,6 +1,11 @@
 include_guard(GLOBAL)
 
 function(shuttle_export_bundle archive lock)
+  get_property(backends GLOBAL PROPERTY _SHUTTLE_BACKENDS SET)
+  get_property(plugins GLOBAL PROPERTY _SHUTTLE_USED_REGISTRY_PLUGIN SET)
+  if(backends OR plugins)
+    message(FATAL_ERROR "Shuttle: bundles cannot replay external plugins")
+  endif()
   if(NOT IS_ABSOLUTE "${archive}" OR NOT SHUTTLE_BUNDLE_INPUTS)
     message(FATAL_ERROR "Shuttle: specify an absolute SHUTTLE_BUNDLE and relative SHUTTLE_BUNDLE_INPUTS")
   endif()

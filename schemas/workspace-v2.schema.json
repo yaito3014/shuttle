@@ -11,7 +11,13 @@
     },
     "registries": {
       "$ref": "#/$defs/registries",
-      "description": "Named imports of local or pinned URL catalogs."
+      "description": "Named imports of local, pinned URL or plugin catalogs."
+    },
+    "backends": {
+      "type": "object",
+      "propertyNames": {"$ref": "#/$defs/pluginName"},
+      "additionalProperties": {"type": "object"},
+      "description": "Settings keyed by registered backend name."
     },
     "dependencies": {
       "type": "object",
@@ -34,7 +40,26 @@
     "options": {"$ref": "workspace-v1.schema.json#/$defs/options"},
     "compatibility": {"$ref": "workspace-v1.schema.json#/$defs/compatibility"},
     "requires": {"$ref": "workspace-v1.schema.json#/$defs/requires"},
-    "registries": {"$ref": "workspace-v1.schema.json#/$defs/registries"},
+    "pluginName": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"},
+    "registries": {
+      "type": "object",
+      "propertyNames": {"$ref": "#/$defs/text"},
+      "additionalProperties": {
+        "oneOf": [
+          {"$ref": "workspace-v1.schema.json#/$defs/registries/additionalProperties"},
+          {
+            "type": "object",
+            "properties": {
+              "plugin": {"$ref": "#/$defs/pluginName"},
+              "settings": {"type": "object"},
+              "packages": {"$ref": "#/$defs/names", "minItems": 1}
+            },
+            "required": ["plugin"],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
     "literal": {"type": ["string", "boolean", "number"]},
     "membership": {
       "type": "array",
@@ -85,6 +110,20 @@
     },
     "candidate": {
       "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {"const": "backend"},
+            "backend": {"$ref": "#/$defs/pluginName"},
+            "request": {"type": "object"},
+            "version": {"$ref": "#/$defs/version"},
+            "requires": {"$ref": "#/$defs/requires"},
+            "when": {"$ref": "#/$defs/when"}
+          },
+          "required": ["kind", "backend", "request"],
+          "additionalProperties": false,
+          "title": "Delegate to a registered backend"
+        },
         {
           "type": "object",
           "properties": {
@@ -187,10 +226,10 @@
         "candidates": {
           "type": "array",
           "items": {"$ref": "#/$defs/candidate"},
-          "description": "Source alternatives and an optional installed config probe.",
+          "description": "Source and backend alternatives and an optional installed config probe.",
           "minItems": 1,
           "uniqueItems": true,
-          "contains": {"properties": {"kind": {"enum": ["local", "git", "archive", "header"]}}}
+          "contains": {"properties": {"kind": {"enum": ["local", "git", "archive", "header", "backend"]}}}
         }
       },
       "required": ["candidates"],
@@ -211,7 +250,10 @@
           "then": {
             "properties": {
               "candidates": {
-                "items": {"if": {"not": {"required": ["when"]}}, "then": {"properties": {"options": {"maxItems": 0}}}}
+                "items": {
+                  "if": {"not": {"required": ["when"]}},
+                  "then": {"properties": {"options": {"maxItems": 0}, "kind": {"not": {"const": "backend"}}}}
+                }
               }
             }
           }

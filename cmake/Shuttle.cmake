@@ -24,6 +24,10 @@ include("${CMAKE_CURRENT_LIST_DIR}/shuttle/Installed.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/shuttle/Requests.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/shuttle/External.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/shuttle/Content.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/shuttle/Plugins.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/shuttle/Backend.cmake")
+
+_shuttle_load_plugins()
 
 if(SHUTTLE_GRAPH_LOCK AND NOT CMAKE_SCRIPT_MODE_FILE)
   if(NOT SHUTTLE_GRAPH_ACTION)

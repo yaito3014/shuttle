@@ -139,6 +139,11 @@ sources and installed probes before solving. For example, the
 [Cats workspace](example/cats/) uses `CMAKE_CXX_STANDARD` to select Catch2 v2
 for C++11 and v3 for C++14 and later.
 
+Use [CMake plugins](docs/Plugins.md) to query additional registries or delegate
+a batch of packages to a backend. Enable trusted local modules with
+`-DSHUTTLE_PLUGINS=/absolute/path/to/module.cmake`. Shuttle includes no
+external package manager integrations by default.
+
 ### Workspace schema 1
 
 ```json
@@ -262,7 +267,7 @@ needed to acquire Git sources or apply patches. Submodules are not initialized.
 
 Set `SHUTTLE_OFFLINE=ON` to require cache hits or prepared source overrides.
 The restriction covers Shuttle acquisition. Use trusted manifests, inputs,
-cache directories, installed configs and adapters. Third-party code runs with
+cache directories, installed configs, plugins and adapters. Third-party code runs with
 the permissions of the configuring process and can perform its own downloads.
 
 Use [cache inventory and repair](docs/Acquisition.md) for prepared inputs.

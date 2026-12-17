@@ -22,7 +22,8 @@
           "declared_in": {"type": "string"},
           "options": {"type": "string"},
           "requires": {"$ref": "workspace-v1.schema.json#/$defs/requires"},
-          "origin": {"enum": ["WORKSPACE", "PINNED", "INSTALLED", "UNUSED"]},
+          "origin": {"enum": ["WORKSPACE", "PINNED", "INSTALLED", "BACKEND", "UNUSED"]},
+          "backend": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"},
           "path": {"type": "string"},
           "HOST": {
             "type": "string",
