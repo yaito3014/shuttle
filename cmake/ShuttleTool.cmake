@@ -1,4 +1,8 @@
 cmake_minimum_required(VERSION 3.24)
+if(SHUTTLE_AUTO_WORKSPACE AND NOT DEFINED SHUTTLE_WORKSPACE)
+  include("${CMAKE_CURRENT_LIST_DIR}/shuttle/Workspace.cmake")
+  _shuttle_discover_workspace(SHUTTLE_WORKSPACE)
+endif()
 if(NOT SHUTTLE_WORKSPACE OR NOT SHUTTLE_ACTION)
   message(FATAL_ERROR "Specify SHUTTLE_WORKSPACE and SHUTTLE_ACTION")
 endif()

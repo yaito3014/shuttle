@@ -6,7 +6,7 @@ execute_process(
   COMMAND_ERROR_IS_FATAL ANY
 )
 execute_process(
-  COMMAND "${CMAKE_COMMAND}" -E tar cf "${work}/shuttle.tar" share
+  COMMAND "${CMAKE_COMMAND}" -E tar cf "${work}/shuttle.tar" share bin
   WORKING_DIRECTORY "${work}/prefix"
   COMMAND_ERROR_IS_FATAL ANY
 )
@@ -14,6 +14,15 @@ file(ARCHIVE_EXTRACT INPUT "${work}/shuttle.tar" DESTINATION "${work}/unpacked")
 if(NOT EXISTS "${work}/unpacked/share/Shuttle/schemas/workspace-v1.schema.json")
   message(FATAL_ERROR "Missing workspace schema in installation")
 endif()
+set(launcher "${work}/unpacked/bin/shuttle")
+if(WIN32)
+  string(APPEND launcher ".cmd")
+endif()
+execute_process(
+  COMMAND "${launcher}" configure -B "${work}/nested app" -DSHUTTLE_OFFLINE=ON
+  WORKING_DIRECTORY "${work}/unpacked/share/Shuttle/example/use_provider/app"
+  COMMAND_ERROR_IS_FATAL ANY
+)
 set(
   configure
   "${CMAKE_COMMAND}"

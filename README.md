@@ -23,8 +23,7 @@ This path needs no Git, shell helper, compiler or separate resolver.
 For a compiled consumer, configure and build the [codec example](example/use_provider/README.md).
 
 ```sh
-cmake -S example/use_provider -B build/example -G Ninja \
-  -DCMAKE_PROJECT_TOP_LEVEL_INCLUDES="$PWD/cmake/ShuttleProvider.cmake"
+cmake -C shuttle.cmake -S example/use_provider -B build/example -G Ninja
 cmake --build build/example
 ```
 
@@ -44,14 +43,27 @@ The same request works against a relocated installation without Shuttle.
 ```sh
 cmake -S . -B build/shuttle -DBUILD_TESTING=OFF
 cmake --install build/shuttle --prefix "$PWD/build/tools"
+export PATH="$PWD/build/tools/bin:$PATH"
+shuttle configure -S example/use_provider/app -B build/app
+cmake --build build/app
+ctest --test-dir build/app --output-on-failure
 ```
 
-Pass the absolute path to
-`build/tools/share/Shuttle/cmake/ShuttleProvider.cmake` in
-`CMAKE_PROJECT_TOP_LEVEL_INCLUDES` on the first configuration of a consumer.
-The top-level project owns provider registration. The installed tree is portable
-and can be copied or archived as a unit. Vendoring the entire `cmake/` directory
-also works. Neither method requires Git metadata.
+On Windows add the installation's `bin` directory to `PATH` to use `shuttle.cmd`.
+The launcher runs CMake from `PATH`. You can also run `bin/shuttle` or
+`bin\shuttle.cmd` directly from a checkout.
+
+Both `shuttle configure` and `cmake -C /path/to/shuttle.cmake` enable the
+provider and discover the nearest workspace starting at the configured
+source directory. A consumer only needs its normal `find_package()` calls.
+The build tree remembers the provider, so subsequent builds work with
+ordinary CMake commands. Use `-DSHUTTLE_WORKSPACE=/path/to/root` to select a
+different workspace or `-DSHUTTLE_AUTO_WORKSPACE=OFF` for manual registration.
+
+Run `shuttle --help` for [planning, locking and cache commands](docs/Adoption.md#command-line-helper).
+To vendor the helper, copy `shuttle.cmake` alongside the entire `cmake/` directory.
+You can still register just the provider by passing the absolute path to
+`cmake/ShuttleProvider.cmake` in `CMAKE_PROJECT_TOP_LEVEL_INCLUDES`.
 
 If an enclosing project already has a provider, put the installation prefix on
 `CMAKE_PREFIX_PATH` and use the explicit API after `project()`.

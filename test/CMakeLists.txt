@@ -155,6 +155,7 @@ shuttle_script(hardening)
 add_test(NAME shuttle.pure COMMAND "${CMAKE_COMMAND}" -P "${PROJECT_SOURCE_DIR}/example/pure_cmake/Run.cmake")
 
 shuttle_script(schema)
+shuttle_script(bootstrap)
 
 get_property(shuttle_tests DIRECTORY PROPERTY TESTS)
 set_tests_properties(${shuttle_tests} PROPERTIES ENVIRONMENT "CMAKE_GENERATOR=${CMAKE_GENERATOR}")
