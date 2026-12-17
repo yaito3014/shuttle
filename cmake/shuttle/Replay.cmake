@@ -109,6 +109,7 @@ endfunction()
 
 function(_shuttle_graph_finalize)
   get_property(action GLOBAL PROPERTY _SHUTTLE_GRAPH_ACTION)
+  message(VERBOSE "Shuttle: resolution lock ${action} at ${SHUTTLE_GRAPH_LOCK}")
   shuttle_resolution_lock(graph)
   if(action MATCHES "^(CREATE|UPDATE)$")
     _shuttle_write_lock("${SHUTTLE_GRAPH_LOCK}" "${action}" "${graph}")

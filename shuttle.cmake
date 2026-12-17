@@ -8,6 +8,7 @@ endif()
 # CMake reads initial cache files before project(). Defer discovery to the
 # provider so it uses the actual source directory, including with -S or a preset.
 set(_shuttle_provider "${CMAKE_CURRENT_LIST_DIR}/cmake/ShuttleProvider.cmake")
+message(DEBUG "Shuttle: configuring provider hook ${_shuttle_provider}")
 # Re-running the helper from a different installation should replace only
 # the hook previously added by this helper.
 if(DEFINED _SHUTTLE_PRELOAD_PROVIDER AND NOT _SHUTTLE_PRELOAD_PROVIDER STREQUAL _shuttle_provider)

@@ -22,6 +22,8 @@ function(_shuttle_finish_request name)
 endfunction()
 
 function(_shuttle_select key origin)
+  get_property(name GLOBAL PROPERTY "_SHUTTLE_${key}_NAME")
+  message(VERBOSE "Shuttle: using ${origin} for ${name}")
   get_property(chain GLOBAL PROPERTY _SHUTTLE_CHAIN)
   set_property(GLOBAL PROPERTY "_SHUTTLE_${key}_FIRST" "${CMAKE_CURRENT_SOURCE_DIR}")
   set_property(GLOBAL PROPERTY "_SHUTTLE_${key}_CHAIN" "${chain}")
@@ -49,6 +51,17 @@ function(shuttle_get_selection name prefix)
 endfunction()
 
 function(_shuttle_event name decision reason)
+  # Only report internal reasons. Native package diagnostics and caller
+  # arguments can contain credentials or option values.
+  if(name MATCHES "^[A-Za-z0-9_.+-]+$")
+    # A v2 candidate is identified internally by release@array-index.
+    string(REGEX REPLACE "^release (unversioned|[0-9.]+)@([0-9]+)" "candidate[\\2], version \\1" detail "${reason}")
+    if(decision MATCHES "^(UNAVAILABLE|UNSUPPORTED)$" OR detail MATCHES "://|=|@|[\r\n]")
+      message(DEBUG "Shuttle: ${name} ${decision}")
+    else()
+      message(DEBUG "Shuttle: ${name} ${decision} (${detail})")
+    endif()
+  endif()
   if(NOT SHUTTLE_TRACE_FILE)
     return()
   endif()
