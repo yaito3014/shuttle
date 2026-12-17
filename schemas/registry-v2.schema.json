@@ -8,7 +8,8 @@
     "dependencies": {
       "type": "object",
       "propertyNames": {"type": "string", "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.+-]*$"},
-      "additionalProperties": {"$ref": "workspace-v2.schema.json#/$defs/dependency"}
+      "additionalProperties": {"$ref": "workspace-v2.schema.json#/$defs/dependency"},
+      "description": "Packages keyed by the public name used in find_package()."
     }
   },
   "required": ["schema_version", "dependencies"],

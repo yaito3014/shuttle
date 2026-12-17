@@ -24,10 +24,22 @@
           "requires": {"$ref": "workspace-v1.schema.json#/$defs/requires"},
           "origin": {"enum": ["WORKSPACE", "PINNED", "INSTALLED", "UNUSED"]},
           "path": {"type": "string"},
-          "HOST": {"type": "string", "pattern": "^[0-9a-fA-F]{64}$"},
-          "TARGET": {"type": "string", "pattern": "^[0-9a-fA-F]{64}$"},
+          "HOST": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "description": "SHA-256 of the original file, in hexadecimal."
+          },
+          "TARGET": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "description": "SHA-256 of the original file, in hexadecimal."
+          },
           "config": {"type": "string"},
-          "hash": {"type": "string", "pattern": "^[0-9a-fA-F]{64}$"}
+          "hash": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "description": "SHA-256 of the original file, in hexadecimal."
+          }
         },
         "required": [
           "name",

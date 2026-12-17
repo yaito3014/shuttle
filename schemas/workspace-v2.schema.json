@@ -5,12 +5,19 @@
   "properties": {
     "$schema": {"$ref": "#/$defs/text"},
     "schema_version": {"const": 2},
-    "includes": {"$ref": "#/$defs/strings"},
-    "registries": {"$ref": "#/$defs/registries"},
+    "includes": {
+      "$ref": "#/$defs/strings",
+      "description": "Additional workspace files, relative to this document."
+    },
+    "registries": {
+      "$ref": "#/$defs/registries",
+      "description": "Named imports of local or pinned URL catalogs."
+    },
     "dependencies": {
       "type": "object",
       "propertyNames": {"type": "string", "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.+-]*$"},
-      "additionalProperties": {"$ref": "#/$defs/dependency"}
+      "additionalProperties": {"$ref": "#/$defs/dependency"},
+      "description": "Packages keyed by the public name used in find_package()."
     }
   },
   "required": ["schema_version"],
@@ -42,7 +49,8 @@
             "source_subdir": {"$ref": "#/$defs/subdir"}
           },
           "required": ["kind", "path"],
-          "additionalProperties": false
+          "additionalProperties": false,
+          "title": "Local CMake project"
         },
         {
           "type": "object",
@@ -59,7 +67,8 @@
             "transforms": {"$ref": "#/$defs/strings"}
           },
           "required": ["kind", "repository", "revision"],
-          "additionalProperties": false
+          "additionalProperties": false,
+          "title": "Pinned Git checkout"
         },
         {
           "type": "object",
@@ -76,7 +85,8 @@
             "transforms": {"$ref": "#/$defs/strings"}
           },
           "required": ["kind", "url", "sha256"],
-          "additionalProperties": false
+          "additionalProperties": false,
+          "title": "Checksum-pinned archive"
         },
         {
           "type": "object",
@@ -93,26 +103,32 @@
             "transforms": {"$ref": "#/$defs/strings"}
           },
           "required": ["kind", "url", "sha256", "header"],
-          "additionalProperties": false
+          "additionalProperties": false,
+          "title": "Checksum-pinned single header"
         },
         {
           "type": "object",
           "properties": {"kind": {"const": "installed"}},
           "required": ["kind"],
-          "additionalProperties": false
+          "additionalProperties": false,
+          "title": "Probe a native config before using the selected source"
         }
       ]
     },
     "dependency": {
       "type": "object",
       "properties": {
-        "id": {"$ref": "#/$defs/text"},
-        "aliases": {"$ref": "#/$defs/names"},
-        "target": {"$ref": "#/$defs/text"},
+        "id": {
+          "$ref": "#/$defs/text",
+          "description": "Stable identity used by locks. Defaults to the package name."
+        },
+        "aliases": {"$ref": "#/$defs/names", "description": "Other names accepted for this package."},
+        "target": {"$ref": "#/$defs/text", "description": "Public CMake target. Defaults to name::name."},
         "components": {
           "type": "object",
           "propertyNames": {"type": "string", "pattern": "^[^=;]+$"},
-          "additionalProperties": {"type": "string", "pattern": "^[^=;]+$"}
+          "additionalProperties": {"type": "string", "pattern": "^[^=;]+$"},
+          "description": "Map component names to public CMake targets."
         },
         "compatibility": {"$ref": "#/$defs/compatibility"},
         "requires": {"$ref": "#/$defs/requires"},
@@ -136,7 +152,8 @@
                   "type": "object",
                   "properties": {"kind": {"const": "installed"}},
                   "required": ["kind"],
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "title": "Probe a native config before using the selected source"
                 }
               }
             }
