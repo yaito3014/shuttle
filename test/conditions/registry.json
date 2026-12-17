@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "dependencies": {
+    "ShuttleNative": {
+      "target": "fixture::workspace",
+      "candidates": [
+        {"kind": "installed", "when": {"USE_NATIVE": true}},
+        {"kind": "local", "path": "lib", "when": {"USE_NATIVE": false}, "options": ["LOCAL_ONLY=ON"]},
+        {"kind": "local", "path": "lib", "when": {"USE_NATIVE": true}}
+      ]
+    }
+  }
+}

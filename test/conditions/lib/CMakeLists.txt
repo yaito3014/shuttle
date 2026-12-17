@@ -1,0 +1,5 @@
+if(LOCAL_ONLY)
+  add_library(fixture::workspace INTERFACE IMPORTED GLOBAL)
+else()
+  add_library(Demo::Demo INTERFACE IMPORTED GLOBAL)
+endif()

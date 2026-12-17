@@ -93,12 +93,102 @@ captured separately by resolution locks with `SHUTTLE_LOCK_INSTALLED=VERIFY`.
   Acquisition, checksum and build errors stop the build.
 - An installed candidate enables an installed-first probe regardless of
   array position. It needs a fallback source, a canonical package name
-  without aliases and no source options. A versioned selection requests
+  without aliases and no options on any eligible source. A versioned selection requests
   that exact release from the native config. When a caller or a parent
   declares a different version expression, Shuttle uses the source to avoid
   running an incompatible native config. Required mapped components must
   expose their named targets. `SHUTTLE_ORIGIN_POLICY=SOURCE`
   disables probing. Script-mode planning and the explicit API use sources.
+
+## Conditional candidates
+
+In schema v2, put `when` on a source or installed candidate in a workspace
+or registry. A candidate without `when` is always eligible. For example,
+these alternatives select different versions based on the C++ standard.
+
+```json
+{
+  "schema_version": 2,
+  "dependencies": {
+    "Demo": {
+      "candidates": [
+        {"kind": "local", "path": "legacy", "version": "2.0", "when": {"CMAKE_CXX_STANDARD": {"lt": 14}}},
+        {"kind": "local", "path": "modern", "version": "3.0", "when": {"CMAKE_CXX_STANDARD": {"gte": 14}}}
+      ]
+    }
+  }
+}
+```
+
+Supply inputs when loading the manifest. Use the same values for each
+command, including script commands which start a fresh CMake process.
+
+```sh
+shuttle plan -DCMAKE_CXX_STANDARD=20 --log-level=DEBUG
+shuttle configure -B build -DCMAKE_CXX_STANDARD=20
+```
+
+An object requires all its variables to match. Multiple operators on the
+same variable must all match too. A flat array of objects accepts any
+matching object. For example, the following condition accepts a Linux
+build with either listed compiler, or a Windows build with modules enabled.
+
+```json
+{
+  "when": [
+    {"CMAKE_SYSTEM_NAME": "Linux", "TOOLSET": ["GNU", "Clang"]},
+    {"CMAKE_SYSTEM_NAME": "Windows", "USE_MODULES": true}
+  ]
+}
+```
+
+| Predicate | Meaning |
+| --- | --- |
+| `"Linux"`, `11`, `true` | Shorthand for `eq` with a JSON scalar |
+| `["GNU", "Clang"]` | Shorthand for `in` with a nonempty array of scalars |
+| `eq`, `ne` | Case-sensitive string, numeric or boolean equality and inequality |
+| `lt`, `lte`, `gt`, `gte` | Numeric comparisons with JSON numbers |
+| `version_eq`, `version_ne`, `version_lt`, `version_lte`, `version_gt`, `version_gte` | CMake version comparisons with quoted versions of one to four numeric components |
+| `in`, `not_in` | Membership or exclusion using scalar equality |
+| `defined` | A boolean testing whether the variable exists |
+
+Boolean literals recognize `ON`, `YES`, `TRUE`, `Y`, `1` and their false
+counterparts `OFF`, `NO`, `FALSE`, `N`, `0` and the empty string, ignoring case.
+Use a quoted string to compare the exact spelling.
+An empty variable is defined, except for an empty `CMAKE_BUILD_TYPE`.
+Shuttle treats that as absent because CMake can create an empty cache
+entry after the first workspace load.
+
+Every clause is checked. An undefined input is an error unless its predicate
+includes `defined`. Use `{"defined": true, "gte": 14}` to exclude a candidate
+when the input is absent. Use `{"defined": false}` in a separate clause for
+an absent-input fallback, as in the [Cats example](../example/cats/).
+
+Use CMake variable identifiers made of letters, digits and underscores,
+starting with a letter or underscore. Function arguments, match results
+and names beginning with `SHUTTLE_`, `_SHUTTLE_` or `_shuttle_` are reserved.
+Shuttle changes its own settings for operations such as offline cache
+verification. Use project variables for feature flags. Conditions cannot read environment
+variables directly, execute expressions, or nest logical operators.
+For complex decisions, compute a boolean in trusted CMake code before
+calling `shuttle_load_workspace()`. The first `project()` loads the provider before it
+initializes languages. At that point Shuttle rejects `CMAKE_*_COMPILER`
+and `CMAKE_*_FLAGS` inputs, including suffixes such as `_ID` and `_DEBUG`.
+Their cached values can differ between the first and subsequent runs.
+Use a stable project variable or pass `-DSHUTTLE_AUTO_WORKSPACE=OFF`
+without setting `SHUTTLE_WORKSPACE`, then call `shuttle_load_workspace()`
+after `project()`.
+
+Filtering happens before version pins, ordering callbacks and solver
+backtracking. A pin cannot enable an excluded release. At least one source
+must remain eligible even if an installed probe matches. Use
+`--log-level=DEBUG` to see excluded candidate indices and failed input names.
+
+Source and resolution locks include SHA-256 fingerprints of the presence
+and exact value of every referenced input per package, including inputs
+on excluded candidates. Use separate locks for different input sets.
+Pass the same `-D` inputs to `ShuttleImport.cmake` when verifying a bundle.
+Only use non-sensitive build settings as condition inputs.
 
 ## Validating changes
 

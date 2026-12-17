@@ -1,0 +1,7 @@
+--- a/Catch2-2.13.10/single_include/catch2/catch.hpp
++++ b/Catch2-2.13.10/single_include/catch2/catch.hpp
+@@ -476,3 +476,4 @@
+ #include <iosfwd>
++#include <new>
+ #include <string>
+ #include <cstdint>

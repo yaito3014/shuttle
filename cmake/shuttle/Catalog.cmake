@@ -114,7 +114,12 @@ function(_shuttle_import_catalog kind locator hash packages)
   endif()
 endfunction()
 
-function(shuttle_import_registry kind locator)
+function(shuttle_import_registry _shuttle_kind _shuttle_locator)
+  _shuttle_read_registry("${_shuttle_kind}" "${_shuttle_locator}" ${ARGN})
+  _shuttle_finish_v2()
+endfunction()
+
+function(_shuttle_read_registry kind locator)
   # PACKAGES consumes the remaining arguments, including keyword-shaped names.
   set(hash "")
   set(packages "")

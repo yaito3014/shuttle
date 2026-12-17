@@ -134,6 +134,11 @@ building the selected source. See the [schema and migration guide](docs/Schemas.
 for ordering, restrictions and a working example. Existing v1 workspaces
 remain supported.
 
+Use [candidate conditions](docs/Schemas.md#conditional-candidates) to filter
+sources and installed probes before solving. For example, the
+[Cats workspace](example/cats/) uses `CMAKE_CXX_STANDARD` to select Catch2 v2
+for C++11 and v3 for C++14 and later.
+
 ### Workspace schema 1
 
 ```json

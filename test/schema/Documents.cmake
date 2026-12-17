@@ -44,6 +44,37 @@ invalid_v2([[{"schema_version":2,"dependencies":{"A":{"candidates":[{"kind":"loc
 invalid_v2([[{"schema_version":2,"dependencies":{"A":{"candidates":[{"kind":"git","repository":"r","revision":"main"}]}}}]] "full Git commit")
 invalid_v2([[{"schema_version":2,"dependencies":{"A":{"candidates":[{"kind":"local","path":"."},{"kind":"local","path":"."}]}}}]] "duplicate candidate")
 invalid_v2([[{"schema_version":2,"dependencies":{"A":{"components":[],"candidates":[{"kind":"local","path":"."}]}}}]] "JSON OBJECT")
+foreach(
+  invalid
+  IN
+  ITEMS
+    [[{}]]
+    [=[[]]=]
+    [[{"SHUTTLE_OFFLINE":true}]]
+    [[{"CMAKE_VERSION":[]}]]
+    [[{"CMAKE_VERSION":{"any":[true]}}]]
+    [[{"CMAKE_VERSION":{"lt":"11"}}]]
+    [[{"CMAKE_VERSION":{"version_gt":"v2"}}]]
+    [[{"CMAKE_VERSION":{"defined":1}}]]
+    [[{"CMAKE_VERSION":{"not_in":[null]}}]]
+    [[{"CMAKE_VERSION":[{"nested":true}]}]]
+    [[{"ENV{HOME}":true}]]
+    [=[[{"CMAKE_VERSION":true},{"CMAKE_VERSION":{"bad":1}}]]=]
+)
+  set(doc [[{"schema_version":2,"dependencies":{"A":{"candidates":[{"kind":"local","path":".","when":@invalid@}]}}}]])
+  string(CONFIGURE "${doc}" doc @ONLY)
+  invalid_v2("${doc}" "when")
+endforeach()
+validate_document(workspace-v2 "${repo}/test/conditions/workspace.json" TRUE)
+validate_document(workspace-v2 "${repo}/example/cats/workspace.json" TRUE)
+validate_document(registry-v2 "${repo}/test/conditions/registry.json" TRUE)
+execute_process(
+  COMMAND
+    "${CMAKE_COMMAND}" "-DSHUTTLE_WORKSPACE=${repo}/test/conditions" -DUSE_NATIVE=ON "-DSHUTTLE_SOURCE_LOCK=${root}/conditional.json" -DSHUTTLE_ACTION=CREATE -P
+    "${repo}/cmake/ShuttleTool.cmake"
+  COMMAND_ERROR_IS_FATAL ANY
+)
+validate_document(lock-v1 "${root}/conditional.json" TRUE)
 
 file(WRITE "${root}/CMakeLists.txt" "")
 invalid_v2([[{"schema_version":2,"dependencies":{"A":{"requires":{"A":"{}"},"candidates":[{"kind":"local","path":"."}]}}}]] "JSON OBJECT")
