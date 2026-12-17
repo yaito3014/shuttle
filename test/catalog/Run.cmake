@@ -20,6 +20,12 @@ file(
 file(WRITE "${root}/shadow/demo.json" "invalid")
 list(PREPEND CMAKE_PREFIX_PATH "${root}/shadow")
 shuttle_find_registry(index demo)
+if(NOT index STREQUAL "${dir}/demo.json")
+  message(FATAL_ERROR "Unexpected registry path ${index}")
+endif()
+file(RENAME "${dir}/demo.json" "${dir}/demo.jsonc")
+file(APPEND "${dir}/demo.jsonc" "\n// Local registry\n")
+shuttle_find_registry(index demo)
 shuttle_import_registry(FILE "${index}" PACKAGES Local)
 shuttle_select_candidates()
 shuttle_source_lock(lock)
@@ -47,12 +53,12 @@ file(SHA256 "${root}/index.json" hash)
 set(
   workspace
   [[{"schema_version":1,"registries":{
-  "local":{"path":"prefix/share/shuttle/registries/demo.json","packages":["Local","FILE"]},
+  "local":{"path":"prefix/share/shuttle/registries/demo.jsonc","packages":["Local","FILE"]},
   "external":{"url":"@uri@/index.json","sha256":"@hash@"}
 }}]]
 )
 string(CONFIGURE "${workspace}" workspace @ONLY)
-file(WRITE "${root}/workspace.json" "${workspace}")
+file(WRITE "${root}/workspace.jsonc" "/* Bundle root */\n${workspace}")
 function(catalog_tool action failure)
   execute_process(
     COMMAND
@@ -90,7 +96,7 @@ file(WRITE "${index}" "${before}")
 if(UNIX)
   file(RENAME "${index}" "${dir}/real.json")
   file(CREATE_LINK "real.json" "${index}" SYMBOLIC)
-  catalog_tool(BUNDLE "symlinked registry" "-DSHUTTLE_BUNDLE=${root}/invalid.tar" -DSHUTTLE_BUNDLE_INPUTS=workspace.json)
+  catalog_tool(BUNDLE "symlinked registry" "-DSHUTTLE_BUNDLE=${root}/invalid.tar" -DSHUTTLE_BUNDLE_INPUTS=workspace.jsonc)
   file(REMOVE "${index}")
   file(RENAME "${dir}/real.json" "${index}")
 endif()
