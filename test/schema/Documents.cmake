@@ -4,8 +4,16 @@ function(validate_document schema path success)
   if(NOT validator)
     return()
   endif()
+  set(input "${path}")
+  if(path MATCHES "[.]jsonc$")
+    # check-jsonschema needs strict JSON. Preserve the editor hint for validation.
+    file(READ "${path}" document)
+    string(JSON normalized GET "${document}")
+    set(input "${root}/normalized.json")
+    file(WRITE "${input}" "${normalized}")
+  endif()
   execute_process(
-    COMMAND "${validator}" --schemafile "${repo}/schemas/${schema}.schema.json" "${path}"
+    COMMAND "${validator}" --schemafile "${repo}/schemas/${schema}.schema.json" "${input}"
     RESULT_VARIABLE rc
     OUTPUT_VARIABLE log
     ERROR_VARIABLE errors
@@ -62,7 +70,48 @@ validate_document(lock-v1 "${repo}/test/upgrade/workspace.lock.json" TRUE)
 file(WRITE "${root}/registry.json" [[{"schema_version":1,"candidates":{"A":{"versions":{"1":{"path":"."}}}}}]])
 validate_document(registry-v1 "${root}/registry.json" TRUE)
 
-# A v1 workspace can consume a v2 URL registry offline after prefetch.
+# A nested entry discovers the closer JSONC workspace even with workspace.json above it.
+set(child "${root}/child")
+file(
+  WRITE "${child}/workspace.jsonc"
+  [[{
+  "$schema": "https://example.invalid/workspace-v2.schema.json",
+  "schema_version": 2, // Include a v1 manifest
+  "includes": ["packages.jsonc"]
+}]]
+)
+file(
+  WRITE "${child}/packages.jsonc"
+  [[{
+  "schema_version": 1,
+  "packages": { /* local library */ "Local": {"path": "lib"} }
+}]]
+)
+file(WRITE "${child}/lib/CMakeLists.txt" "add_library(local INTERFACE)\nadd_library(Local::Local ALIAS local)\n")
+file(
+  WRITE "${child}/app/CMakeLists.txt"
+  [[cmake_minimum_required(VERSION 3.24)
+project(Comments LANGUAGES NONE)
+shuttle_load_workspace()
+find_package(Local REQUIRED)
+]]
+)
+validate_document(workspace-v2 "${child}/workspace.jsonc" TRUE)
+validate_document(workspace-v1 "${child}/packages.jsonc" TRUE)
+execute_process(
+  COMMAND "${CMAKE_COMMAND}" -S "${child}/app" -B "${root}/nested" "-DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=${provider}" -DSHUTTLE_OFFLINE=ON
+  COMMAND_ERROR_IS_FATAL ANY
+)
+set(tool "${CMAKE_COMMAND}" "-DSHUTTLE_WORKSPACE=${child}" -DSHUTTLE_OFFLINE=ON)
+execute_process(COMMAND ${tool} -DSHUTTLE_ACTION=CREATE -P "${repo}/cmake/ShuttleTool.cmake" COMMAND_ERROR_IS_FATAL ANY)
+validate_document(lock-v1 "${child}/workspace.lock.json" TRUE)
+file(WRITE "${child}/workspace.json" [[{"schema_version":1}]])
+execute_process(COMMAND ${tool} -DSHUTTLE_ACTION=PLAN -P "${repo}/cmake/ShuttleTool.cmake" RESULT_VARIABLE rc ERROR_VARIABLE log)
+if(rc EQUAL 0 OR NOT log MATCHES "ambiguous workspace")
+  message(FATAL_ERROR "Expected conflicting workspace names in ${log}")
+endif()
+
+# A v1 workspace can consume a v2 JSONC URL registry offline after prefetch.
 set(uri "file://${root}")
 if(WIN32)
   set(uri "file:///${root}")
@@ -72,21 +121,22 @@ file(SHA256 "${root}/api.h" hash)
 set(
   registry
   [[{"schema_version":2,"dependencies":{"Api":{"candidates":[
+  // Keep the URL intact when handling comments.
   {"kind":"header","url":"@uri@/api.h","sha256":"@hash@","header":"api.h","version":"1.0"}
 ]}}}]]
 )
 string(CONFIGURE "${registry}" registry @ONLY)
-file(WRITE "${root}/index.json" "${registry}")
-validate_document(registry-v2 "${root}/index.json" TRUE)
-file(SHA256 "${root}/index.json" hash)
-set(doc [[{"schema_version":1,"registries":{"api":{"url":"@uri@/index.json","sha256":"@hash@"}}}]])
+file(WRITE "${root}/index.jsonc" "${registry}")
+validate_document(registry-v2 "${root}/index.jsonc" TRUE)
+file(SHA256 "${root}/index.jsonc" hash)
+set(doc [[{"schema_version":1,"registries":{"api":{"url":"@uri@/index.jsonc","sha256":"@hash@"}}}]])
 string(CONFIGURE "${doc}" doc @ONLY)
 file(WRITE "${root}/workspace.json" "${doc}")
 validate_document(workspace-v1 "${root}/workspace.json" TRUE)
 set(tool "${CMAKE_COMMAND}" "-DSHUTTLE_WORKSPACE=${root}" "-DSHUTTLE_CACHE_DIR=${root}/cache")
 foreach(action IN ITEMS UPDATE PREFETCH VERIFY_CACHE)
   if(action STREQUAL "VERIFY_CACHE")
-    file(REMOVE "${root}/index.json" "${root}/api.h")
+    file(REMOVE "${root}/index.jsonc" "${root}/api.h")
   endif()
   execute_process(COMMAND ${tool} "-DSHUTTLE_ACTION=${action}" -P "${repo}/cmake/ShuttleTool.cmake" COMMAND_ERROR_IS_FATAL ANY)
 endforeach()

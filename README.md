@@ -70,11 +70,15 @@ same helpers without registering a provider.
 
 ## Register packages
 
-Use `shuttle_load_workspace()` to find the nearest `workspace.json` above or
-in the current source directory. Alternatively pass a directory to the function
+Use `shuttle_load_workspace()` to find the nearest `workspace.json` or
+`workspace.jsonc` in the current source directory or its ancestors. Keep only
+one of these files per directory. Alternatively pass a directory to the function
 or set `-DSHUTTLE_WORKSPACE=/absolute/workspace/root` to load it at bootstrap.
 A nested package can serve as the configure entry. Define its public target
 before requesting it from the same build. Each manifest loads once per configure.
+
+Use [JSONC](docs/Schemas.md#json-with-comments) for `//` and `/* ... */` comments
+in workspaces, included manifests and registries. Omit trailing commas.
 
 ### Workspace schema 2
 

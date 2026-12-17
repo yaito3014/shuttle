@@ -20,6 +20,26 @@ configure file associations in your editor so updates retain completion.
 Use the provider and schemas from the same revision. The v0.1.0 release
 predates v2 and support for editor hints.
 
+## JSON with comments
+
+Name the root file `workspace.jsonc` to use line and block comments.
+Shuttle rejects a directory containing both `workspace.json` and
+`workspace.jsonc`. Give the full filename in `includes` and registry paths.
+JSON and JSONC files can be mixed and use the same schemas.
+
+```jsonc
+{
+  "$schema": "./tools/shuttle/schemas/workspace-v2.schema.json",
+  "schema_version": 2,
+  // Each package maintains its own dependencies.
+  "includes": ["codec/dependencies.jsonc", "viewer/dependencies.json"]
+}
+```
+
+Shuttle uses CMake's native JSON parser. Use double quotes and omit
+trailing commas. The schema test runner converts JSONC objects to JSON
+before validation. Generated source and resolution locks remain strict JSON.
+
 ## Try the same app with either schema
 
 Run these commands from a checkout. The [v2 workspace](../example/workspace_v2/workspace.json)

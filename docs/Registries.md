@@ -22,7 +22,8 @@ Local paths are relative to the declaring file. URL registries support
 HTTPS and file URLs and require a pin. Selected collections in URL indexes
 must use pinned sources without local patches or transformations. Only
 import trusted metadata and sources. The full catalog digest is recorded
-in each selected source record, including local catalogs.
+in each selected source record, including local catalogs. For a `.jsonc`
+registry the digest covers the original bytes, including comments.
 
 Workspace loading needs registry metadata even for PLAN. URL indexes use
 the source mirror policy and a separate verified registries directory under
@@ -32,7 +33,9 @@ include these indexes and local catalogs inside the workspace. Include the
 local package sources in SHUTTLE_BUNDLE_INPUTS.
 
 For an imperative project, install a catalog at
-`<prefix>/share/shuttle/registries/team.json` and set CMAKE_PREFIX_PATH.
+`<prefix>/share/shuttle/registries/team.json` or `team.jsonc` and set
+`CMAKE_PREFIX_PATH`. Named lookup searches for `team.json` across the
+prefixes first, then `team.jsonc`.
 
 ```cmake
 shuttle_find_registry(index team)
