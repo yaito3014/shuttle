@@ -64,8 +64,19 @@ Run `shuttle --help` for [planning, locking and cache commands](docs/Adoption.md
 Add `--log-level=VERBOSE` for progress or `--log-level=DEBUG` for
 [dependency decisions](docs/Adoption.md#diagnostic-output).
 To vendor the helper, copy `shuttle.cmake` alongside the entire `cmake/` directory.
-You can still register just the provider by passing the absolute path to
-`cmake/ShuttleProvider.cmake` in `CMAKE_PROJECT_TOP_LEVEL_INCLUDES`.
+
+You can also supply the provider directly, including for a nested project.
+
+```sh
+cmake -S example/use_provider/app -B build/nested \
+  -DCMAKE_PROJECT_TOP_LEVEL_INCLUDES="$PWD/cmake/ShuttleProvider.cmake"
+```
+
+During the first `project()` call, the provider loads the nearest
+`workspace.json` or `workspace.jsonc` starting at the source directory.
+If neither exists, manual registration remains available. Set
+`SHUTTLE_AUTO_WORKSPACE=ON` to require a manifest, as the CLI and preload
+helper do by default. An explicit `SHUTTLE_WORKSPACE` takes precedence.
 
 If an enclosing project already has a provider, put the installation prefix on
 `CMAKE_PREFIX_PATH` and use the explicit API after `project()`.
@@ -84,7 +95,7 @@ same helpers without registering a provider.
 
 ## Register packages
 
-Use `shuttle_load_workspace()` to find the nearest `workspace.json` or
+For manual loading, use `shuttle_load_workspace()` to find the nearest `workspace.json` or
 `workspace.jsonc` in the current source directory or its ancestors. Keep only
 one of these files per directory. Alternatively pass a directory to the function
 or set `-DSHUTTLE_WORKSPACE=/absolute/workspace/root` to load it at bootstrap.

@@ -1,9 +1,6 @@
 cmake_minimum_required(VERSION 3.24)
 project(Consumer LANGUAGES CXX)
 
-if(COMMAND shuttle_load_workspace AND NOT DEFINED SHUTTLE_WORKSPACE)
-  shuttle_load_workspace()
-endif()
 find_package(viewer CONFIG REQUIRED)
 find_package(codec CONFIG QUIET COMPONENTS missing)
 if(codec_FOUND)
