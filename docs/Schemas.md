@@ -74,7 +74,10 @@ captured separately by resolution locks with `SHUTTLE_LOCK_INSTALLED=VERIFY`.
 - An installed candidate enables an installed-first probe regardless of
   array position. It needs a fallback source, a canonical package name
   without aliases and no source options. A versioned selection requests
-  that exact release from the native config. `SHUTTLE_ORIGIN_POLICY=SOURCE`
+  that exact release from the native config. When a caller or a parent
+  declares a different version expression, Shuttle uses the source to avoid
+  running an incompatible native config. Required mapped components must
+  expose their named targets. `SHUTTLE_ORIGIN_POLICY=SOURCE`
   disables probing. Script-mode planning and the explicit API use sources.
 
 ## Validating changes

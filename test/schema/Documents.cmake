@@ -23,11 +23,12 @@ function(invalid_v2 spec reason)
     RESULT_VARIABLE rc
     ERROR_VARIABLE log
   )
+  string(REGEX REPLACE "[ \r\n]+" " " log "${log}")
   if(rc EQUAL 0 OR NOT log MATCHES "${reason}")
     message(FATAL_ERROR "Expected ${reason} in ${log}")
   endif()
 endfunction()
-invalid_v2([[{"schema_version":2,"dependencies":[]}]] "expected a JSON object")
+invalid_v2([[{"schema_version":2,"dependencies":[]}]] "must be a JSON OBJECT")
 invalid_v2([[{"schema_version":2,"packages":{}}]] "unknown section")
 invalid_v2([[{"schema_version":2,"dependencies":{"A":{"candidates":[]}}}]] "source candidate")
 invalid_v2([[{"schema_version":2,"dependencies":{"A":{"candidates":[{"kind":"installed"}]}}}]] "source candidate")
@@ -36,6 +37,8 @@ invalid_v2([[{"schema_version":2,"dependencies":{"A":{"candidates":[{"kind":"git
 invalid_v2([[{"schema_version":2,"dependencies":{"A":{"candidates":[{"kind":"local","path":"."},{"kind":"local","path":"."}]}}}]] "duplicate candidate")
 invalid_v2([[{"schema_version":2,"dependencies":{"A":{"components":[],"candidates":[{"kind":"local","path":"."}]}}}]] "JSON OBJECT")
 
+file(WRITE "${root}/CMakeLists.txt" "")
+invalid_v2([[{"schema_version":2,"dependencies":{"A":{"requires":{"A":"{}"},"candidates":[{"kind":"local","path":"."}]}}}]] "JSON OBJECT")
 set(lock "${root}/workspace.lock.json")
 set(tool "${CMAKE_COMMAND}" "-DSHUTTLE_WORKSPACE=${src}" "-DSHUTTLE_SOURCE_LOCK=${lock}" -DSHUTTLE_OFFLINE=ON)
 execute_process(COMMAND ${tool} -DSHUTTLE_ACTION=CREATE -P "${repo}/cmake/ShuttleTool.cmake" COMMAND_ERROR_IS_FATAL ANY)
@@ -44,6 +47,10 @@ string(JSON json SET "${json}" "$schema" [["lock-v1.schema.json"]])
 file(WRITE "${lock}" "${json}")
 execute_process(COMMAND ${tool} -DSHUTTLE_ACTION=VERIFY -P "${repo}/cmake/ShuttleTool.cmake" COMMAND_ERROR_IS_FATAL ANY)
 
+execute_process(
+  COMMAND ${tool} -DSHUTTLE_ACTION=VERIFY -DSHUTTLE_ALLOW_OVERRIDES=ON "-DSHUTTLE_SOURCE_DIR_ShuttleNative=${src}/lib" -P "${repo}/cmake/ShuttleTool.cmake"
+  COMMAND_ERROR_IS_FATAL ANY
+)
 validate_document(lock-v1 "${lock}" TRUE)
 validate_document(graph-v1 "${graph}" TRUE)
 validate_document(workspace-v2 "${src}/workspace.json" TRUE)

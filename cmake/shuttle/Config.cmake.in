@@ -1,5 +1,8 @@
 _shuttle_evaluate("@name@" "@key@")
 if(@name@_FOUND AND NOT "@installed@" STREQUAL "")
   include("@installed@")
+  if(@name@_FOUND)
+    _shuttle_native_components("@name@" "@key@" FALSE)
+  endif()
 endif()
 _shuttle_finish_request("@name@")
