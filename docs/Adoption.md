@@ -28,14 +28,32 @@ the current working directory. Pass `-DSHUTTLE_WORKSPACE=/absolute/path` to
 override discovery. Each command runs independently, so pass options such
 as `SHUTTLE_CACHE_DIR` consistently. To enforce a source lock at configure
 time, pass `-DSHUTTLE_SOURCE_LOCK=/absolute/path/to/workspace.lock.json`.
-Like the underlying CMake scripts, `plan` and `cache status` print JSON to
-standard error. For example, `shuttle plan 2>plan.json` captures a successful plan.
 
 The checkout also supports `cmake -P /path/to/shuttle.cmake -- plan` and
 the other subcommands without a launcher. For a single configure process,
 run `cmake -C /path/to/shuttle.cmake -S . -B build`. The helper preserves
 other top-level includes. If another dependency provider already owns the
 build, use the [explicit API](../README.md#install-and-bootstrap).
+
+## Diagnostic output
+
+Shuttle uses CMake's log levels. The default hides progress and decision
+messages. Use `VERBOSE` to see which manifests and registries load, which
+source each package uses, and when Shuttle writes or verifies a lock.
+`DEBUG` also shows workspace discovery, candidate rejections and selections,
+cache hits and misses, and download attempts by number.
+
+```sh
+shuttle configure -B build --log-level=VERBOSE
+shuttle plan --log-level=DEBUG 2>plan.json
+shuttle cache verify --log-level=DEBUG
+cmake --log-level=DEBUG -C /path/to/shuttle.cmake -S . -B build
+```
+
+For script commands, place the option after the command name. Progress and
+decision messages go to standard output. On success, `plan` and `cache status`
+still write their JSON to standard error. Local paths can appear in logs.
+Use `SHUTTLE_TRACE_FILE` for a separate JSON Lines decision history.
 
 ## Running the modules directly
 

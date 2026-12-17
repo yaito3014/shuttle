@@ -21,6 +21,7 @@ function(tool action failure)
       "${CMAKE_COMMAND}" "-DSHUTTLE_WORKSPACE=${root}" "-DSHUTTLE_ACTION=${action}" "-DSHUTTLE_CACHE_DIR=${root}/cache"
       "-DSHUTTLE_MIRRORS=${uri}/missing;${uri}/first;${uri}/last" -DCMAKE_DISABLE_FIND_PACKAGE_Git=ON ${ARGN} -P "${repo}/cmake/ShuttleTool.cmake"
     RESULT_VARIABLE rc
+    OUTPUT_VARIABLE diagnostics
     ERROR_VARIABLE log
   )
   if(failure)
@@ -31,6 +32,7 @@ function(tool action failure)
     message(FATAL_ERROR "${action} failed ${log}")
   endif()
   set(report "${log}" PARENT_SCOPE)
+  set(diagnostics "${diagnostics}" PARENT_SCOPE)
 endfunction()
 function(expect_state expected)
   tool(CACHE_STATUS "")
@@ -56,7 +58,14 @@ execute_process(
 if(result EQUAL 0 OR NOT error MATCHES "download failed")
   message(FATAL_ERROR "Unexpected strict mirror behavior ${error}")
 endif()
-tool(PREFETCH "" "-DSHUTTLE_TRACE_FILE=${root}/trace")
+tool(PREFETCH "" --log-level=DEBUG "-DSHUTTLE_TRACE_FILE=${root}/trace")
+if(NOT diagnostics MATCHES "One DOWNLOAD_REJECTED" OR NOT diagnostics MATCHES "One DOWNLOAD_VERIFIED" OR diagnostics MATCHES "file://")
+  message(FATAL_ERROR "Missing download diagnostics or exposed locator")
+endif()
+tool(PREFETCH "" --log-level=DEBUG)
+if(NOT diagnostics MATCHES "One CACHE_HIT")
+  message(FATAL_ERROR "Missing cache hit in ${diagnostics}")
+endif()
 file(READ "${root}/trace" events)
 if(NOT events MATCHES "DOWNLOAD_REJECTED" OR NOT events MATCHES "DOWNLOAD_VERIFIED" OR events MATCHES "file://")
   message(FATAL_ERROR "Missing download trace or exposed locator")

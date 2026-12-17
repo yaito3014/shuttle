@@ -61,6 +61,8 @@ ordinary CMake commands. Use `-DSHUTTLE_WORKSPACE=/path/to/root` to select a
 different workspace or `-DSHUTTLE_AUTO_WORKSPACE=OFF` for manual registration.
 
 Run `shuttle --help` for [planning, locking and cache commands](docs/Adoption.md#command-line-helper).
+Add `--log-level=VERBOSE` for progress or `--log-level=DEBUG` for
+[dependency decisions](docs/Adoption.md#diagnostic-output).
 To vendor the helper, copy `shuttle.cmake` alongside the entire `cmake/` directory.
 You can still register just the provider by passing the absolute path to
 `cmake/ShuttleProvider.cmake` in `CMAKE_PROJECT_TOP_LEVEL_INCLUDES`.

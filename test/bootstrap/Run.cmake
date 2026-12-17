@@ -39,7 +39,14 @@ execute_process(
   WORKING_DIRECTORY "${work}"
   COMMAND_ERROR_IS_FATAL ANY
 )
-execute_process(COMMAND "${CMAKE_COMMAND}" -C "${helper}" ${configure} COMMAND_ERROR_IS_FATAL ANY)
+execute_process(
+  COMMAND "${CMAKE_COMMAND}" -C "${helper}" ${configure} --log-level=DEBUG
+  OUTPUT_VARIABLE log
+  COMMAND_ERROR_IS_FATAL ANY
+)
+if(NOT log MATCHES "Shuttle: using WORKSPACE for Demo" OR NOT log MATCHES "Shuttle: Demo MATERIALIZE")
+  message(FATAL_ERROR "Missing provider diagnostics in ${log}")
+endif()
 execute_process(COMMAND "${CMAKE_COMMAND}" ${configure} COMMAND_ERROR_IS_FATAL ANY)
 
 # An explicit workspace wins over the nearby manifest. It can also be a
@@ -51,11 +58,33 @@ execute_process(
   COMMAND_ERROR_IS_FATAL ANY
 )
 file(REMOVE "${root}/app/workspace.json")
-execute_process(COMMAND ${cli} plan -DSHUTTLE_OFFLINE=ON WORKING_DIRECTORY "${root}/app" ERROR_VARIABLE plan COMMAND_ERROR_IS_FATAL ANY)
+execute_process(COMMAND ${cli} plan -DSHUTTLE_OFFLINE=ON WORKING_DIRECTORY "${root}/app" OUTPUT_VARIABLE log ERROR_VARIABLE plan COMMAND_ERROR_IS_FATAL ANY)
+if(log MATCHES "Shuttle:")
+  message(FATAL_ERROR "Unexpected default diagnostics in ${log}")
+endif()
 string(JSON manifest GET "${plan}" packages Demo declared_in)
 if(NOT manifest STREQUAL "workspace.jsonc")
   message(FATAL_ERROR "Unexpected plan ${plan}")
 endif()
+foreach(level IN ITEMS VERBOSE DEBUG)
+  execute_process(
+    COMMAND ${cli} plan "--log-level=${level}" -DSHUTTLE_OFFLINE=ON
+    WORKING_DIRECTORY "${root}/app"
+    OUTPUT_VARIABLE log
+    ERROR_VARIABLE result
+    COMMAND_ERROR_IS_FATAL ANY
+  )
+  if(NOT result STREQUAL plan OR NOT log MATCHES "Shuttle: loading manifest")
+    message(FATAL_ERROR "Unexpected ${level} plan or diagnostics: ${result} ${log}")
+  endif()
+  if(level STREQUAL "DEBUG")
+    if(NOT log MATCHES "Shuttle: Demo SELECTED .*candidate\\[0\\]" OR NOT log MATCHES "Shuttle: offline mode enabled")
+      message(FATAL_ERROR "Missing candidate or mode diagnostics in ${log}")
+    endif()
+  elseif(log MATCHES "Demo SELECTED|offline mode enabled")
+    message(FATAL_ERROR "Unexpected debug details in ${log}")
+  endif()
+endforeach()
 foreach(
   action
   IN

@@ -7,6 +7,7 @@ if(NOT CMAKE_ARGV3 STREQUAL "--" OR CMAKE_ARGC LESS 5 OR command MATCHES "^(-h|-
   shuttle plan | lock | update | verify | prefetch | bundle [-DNAME=value ...]
   shuttle cache status | verify | repair [-DNAME=value ...]
 
+Use --log-level=VERBOSE for progress or --log-level=DEBUG for decisions.
 Configure discovers the workspace from the source directory.
 Other commands start in the current directory. Override either with
 -DSHUTTLE_WORKSPACE=/path/to/workspace. Use cmake --build to build.]=]
@@ -37,8 +38,8 @@ endif()
 set(args)
 while(first LESS CMAKE_ARGC)
   set(arg "${CMAKE_ARGV${first}}")
-  if(DEFINED action AND NOT arg MATCHES "^-D[^=]+=")
-    message(FATAL_ERROR "Shuttle: expected -DNAME=value, got '${arg}'")
+  if(DEFINED action AND NOT arg MATCHES "^(-D[^=]+=|--log-level=[A-Za-z]+$)")
+    message(FATAL_ERROR "Shuttle: expected -DNAME=value or --log-level=LEVEL, got '${arg}'")
   endif()
   string(REPLACE ";" "\\;" arg "${arg}")
   list(APPEND args "${arg}")
