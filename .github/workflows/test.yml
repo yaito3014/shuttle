@@ -24,6 +24,12 @@ jobs:
       - run: cmake -S . -B build -G "${{ matrix.generator }}"
       - run: cmake --build build
       - run: ctest --test-dir build --output-on-failure --no-tests=error -j 4
+      - name: Validate schemas and example documents
+        if: matrix.cmake == 'cmake' && matrix.generator == 'Ninja'
+        run: |
+          "$RUNNER_TEMP/tools/bin/pip" install check-jsonschema==0.40.0
+          check-jsonschema --check-metaschema schemas/*.schema.json
+          cmake -Dvalidator=check-jsonschema -P test/schema/Run.cmake
       - name: Check scale budgets
         if: matrix.cmake == 'cmake' && matrix.generator == 'Ninja'
         run: |

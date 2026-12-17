@@ -9,10 +9,14 @@ function(reject_manifest data expected)
     RESULT_VARIABLE result
     ERROR_VARIABLE error
   )
-  if(result EQUAL 0 OR NOT error MATCHES "${expected}")
+  # CMake wraps diagnostics at different words depending on the workspace path.
+  string(REGEX REPLACE "[ \t\r\n]+" " " diagnostic "${error}")
+  if(result EQUAL 0 OR NOT diagnostic MATCHES "${expected}")
     message(FATAL_ERROR "Expected ${expected} in ${error}")
   endif()
 endfunction()
+reject_manifest([[{"schema_version":1,"$schema":false}]] "must be a JSON STRING")
+reject_manifest([[{"schema_version":1,"packages":{"A":{"path":".","requires":{"A":"{}"}}}}]] "JSON OBJECT")
 reject_manifest([[{"schema_version":1,"packages":{"A;B":{"path":"."}}}]] "invalid JSON member")
 reject_manifest([[{"schema_version":1,"packages":{"A":{"path":".","compatibility":"future"}}}]] "invalid compatibility")
 reject_manifest([[{"schema_version":1,"packages":{"A":{"path":".","aliases":["A1","SOURCE","missing"]}}}]] "reserved registration")

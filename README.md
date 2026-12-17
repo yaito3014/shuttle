@@ -76,6 +76,35 @@ or set `-DSHUTTLE_WORKSPACE=/absolute/workspace/root` to load it at bootstrap.
 A nested package can serve as the configure entry. Define its public target
 before requesting it from the same build. Each manifest loads once per configure.
 
+### Workspace schema 2
+
+Point your editor at the [JSON Schemas](schemas/). Shuttle treats
+`$schema` as an optional editor hint. The number in `schema_version`
+selects the loader. Keep the schema files together for relative references.
+
+```json
+{
+  "$schema": "./tools/shuttle/schemas/workspace-v2.schema.json",
+  "schema_version": 2,
+  "dependencies": {
+    "codec": {
+      "target": "demo::codec",
+      "components": {"core": "demo::codec::core"},
+      "candidates": [
+        {"kind": "local", "path": "libs/codec", "version": "1.0"},
+        {"kind": "installed"}
+      ]
+    }
+  }
+}
+```
+
+The package owns the target and component names. Source candidates can
+share a version. The installed marker enables a native config probe before
+building the selected source. See the [schema and migration guide](docs/Schemas.md)
+for ordering, restrictions and a working example. Existing v1 workspaces
+remain supported.
+
 ### Workspace schema 1
 
 ```json

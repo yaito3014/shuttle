@@ -23,6 +23,11 @@ The upgrade test extracts the original provider and example from commit
 `1258d34`, rebuilds the same consumer with the new provider and checks a
 frozen schema 1 source lock. Archive-only distributions skip the history test.
 
+## Workspace v2
+
+See the [migration table](Schemas.md) for the optional v2 format and
+editor setup. Existing v1 documents continue to work without edits.
+
 ## Moving to candidate collections and verified caches
 
 Existing workspaces can retain fixed registrations. Introduce a collection

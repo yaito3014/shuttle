@@ -179,3 +179,11 @@ implementations remain optional future integrations.
   and the relocated distribution. The script exercises a fresh consumer
   using only CMake and local inputs. Linux CI also checks offline workflows
   inside a separate network namespace.
+
+## M21 — JSON Schemas and unified dependencies
+
+1. Ship v1 schemas for workspaces, registries and both locks.
+2. Normalize v2 source arrays and component maps into existing registrations.
+3. Resolve multiple sources for a release with configurable ordering.
+4. Check valid and invalid documents in CMake and with a draft validator.
+5. Demonstrate both formats with the same C++ application and document migration.

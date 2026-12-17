@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.24)
 project(Consumer LANGUAGES CXX)
 
-if(COMMAND shuttle_load_workspace)
+if(COMMAND shuttle_load_workspace AND NOT DEFINED SHUTTLE_WORKSPACE)
   shuttle_load_workspace()
 endif()
 find_package(viewer CONFIG REQUIRED)

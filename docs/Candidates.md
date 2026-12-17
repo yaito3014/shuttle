@@ -1,5 +1,8 @@
 # Selecting releases
 
+For the unified dependency array format see [workspace v2](Schemas.md).
+The following examples use v1 and the imperative API.
+
 Add a `candidates` object next to `packages` in a schema 1 workspace.
 Each key owns one identity. Release keys are numeric CMake versions.
 Each value has either a local path or a pinned source and may declare

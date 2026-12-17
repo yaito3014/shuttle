@@ -1,0 +1,26 @@
+{
+  "$schema": "../../schemas/workspace-v2.schema.json",
+  "schema_version": 2,
+  "registries": {"test": {"path": "registry.json", "packages": ["Codec"]}},
+  "dependencies": {
+    "Twin": {
+      "candidates": [
+        {"kind": "local", "path": "lib", "version": "1"},
+        {"kind": "local", "path": "../solver/app", "version": "1"}
+      ]
+    },
+    "Legacy": {
+      "requires": {"ShortName": {"version": "1...<3"}},
+      "candidates": [{"kind": "local", "path": "../solver/app"}]
+    },
+    "ShuttleNative": {
+      "target": "fixture::workspace",
+      "components": {"core": "fixture::core", "available": "fixture::installed"},
+      "candidates": [
+        {"kind": "installed"},
+        {"kind": "local", "version": "2", "path": "../workspace/source"},
+        {"kind": "local", "version": "3", "path": "../workspace/source"}
+      ]
+    }
+  }
+}

@@ -1,7 +1,9 @@
 # Importing a registry
 
-A registry is a JSON object with numeric `schema_version` 1 and a
-`candidates` object using the [collection format](Candidates.md).
+A registry is a JSON object. Version 1 has a `candidates` map of
+[collections](Candidates.md). Version 2 has a `dependencies` map of
+[package declarations](Schemas.md). Both use numeric `schema_version`.
+Workspace and registry versions can differ.
 Put PACKAGES last in the imperative call. Use an explicit package list to import a subset. Include transitive
 dependencies or provide them in the workspace. Omitting the list imports
 every collection. Names and aliases must be unique across imports.

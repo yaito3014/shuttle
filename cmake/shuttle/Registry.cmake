@@ -51,7 +51,16 @@ function(_shuttle_register name)
   )
     message(FATAL_ERROR "Shuttle: local source ${name} cannot specify acquisition inputs")
   endif()
+  # Source locks describe the declaration even when a developer opts into
+  # a prepared source override. Resolution locks still reject overrides.
+  set(pkg_CANONICAL_SOURCE "")
+  if(DEFINED pkg_SOURCE)
+    file(REAL_PATH "${pkg_SOURCE}" pkg_CANONICAL_SOURCE BASE_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+  endif()
   if(DEFINED SHUTTLE_SOURCE_DIR_${name})
+    if(SHUTTLE_GRAPH_LOCK)
+      message(FATAL_ERROR "Shuttle: resolution locks require canonical source for ${pkg_ID}")
+    endif()
     set(pkg_SOURCE "${SHUTTLE_SOURCE_DIR_${name}}")
     set(pkg_PREFER_INSTALLED FALSE)
     set(pkg_SOURCE_ORIGIN OVERRIDE)
@@ -111,6 +120,7 @@ function(_shuttle_register name)
       ID
       SOURCE
       SOURCE_ORIGIN
+      CANONICAL_SOURCE
       TARGET
       VERSION
       COMPATIBILITY
