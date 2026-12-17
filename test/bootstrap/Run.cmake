@@ -29,6 +29,10 @@ find_package(Demo REQUIRED)
 if(NOT TARGET Demo::Demo)
   message(FATAL_ERROR "Missing dependency")
 endif()
+find_package(Demo QUIET COMPONENTS missing OPTIONAL_COMPONENTS extra)
+if(Demo_FOUND)
+  message(FATAL_ERROR "Unexpected component")
+endif()
 ]]
 )
 
@@ -47,7 +51,26 @@ execute_process(
 if(NOT log MATCHES "Shuttle: using WORKSPACE for Demo" OR NOT log MATCHES "Shuttle: Demo MATERIALIZE")
   message(FATAL_ERROR "Missing provider diagnostics in ${log}")
 endif()
+if(NOT log MATCHES "registered Demo with target Demo::Demo" OR NOT log MATCHES "reusing target Demo::Demo")
+  message(FATAL_ERROR "Missing target or component diagnostics in ${log}")
+endif()
+if(NOT log MATCHES "requires missing target Demo::Demo::missing" OR NOT log MATCHES "extra is optional and has no target")
+  message(FATAL_ERROR "Expected required and optional component diagnostics in ${log}")
+endif()
 execute_process(COMMAND "${CMAKE_COMMAND}" ${configure} COMMAND_ERROR_IS_FATAL ANY)
+
+# With only the provider hook, distinguish an unsuccessful native probe
+# from a request that never tried the installed package.
+execute_process(
+  COMMAND
+    "${CMAKE_COMMAND}" -S "${repo}/test/installed" -B "${work}/fallback" "-DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=${provider}" -Dfixture_case=Fallback
+    --log-level=VERBOSE
+  OUTPUT_VARIABLE log
+  COMMAND_ERROR_IS_FATAL ANY
+)
+if(NOT log MATCHES "installed config for ShuttleNative, falling back to source" OR log MATCHES "created redirect")
+  message(FATAL_ERROR "Unexpected verbose fallback diagnostics in ${log}")
+endif()
 
 # An explicit workspace wins over the nearby manifest. It can also be a
 # different version of the schema.
