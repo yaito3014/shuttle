@@ -1,0 +1,90 @@
+cmake_minimum_required(VERSION 3.24)
+string(RANDOM nonce)
+set(work "${CMAKE_CURRENT_BINARY_DIR}/helper ${nonce}")
+set(root "${work}/src")
+set(helper "${repo}/shuttle.cmake")
+set(cli "${CMAKE_COMMAND}" -P "${helper}" --)
+file(
+  WRITE "${root}/workspace.jsonc"
+  [[{
+  // No Shuttle calls are needed in the consumer.
+  "schema_version": 2,
+  "dependencies": {"Demo": {"candidates": [{"kind": "local", "path": "lib"}]}}
+}]]
+)
+file(WRITE "${root}/lib/CMakeLists.txt" "add_library(demo INTERFACE)\nadd_library(Demo::Demo ALIAS demo)\n")
+file(WRITE "${work}/hook.cmake" "set(hook_loaded TRUE)\n")
+file(
+  WRITE "${root}/app/CMakeLists.txt"
+  [[cmake_minimum_required(VERSION 3.24)
+project(Consumer LANGUAGES NONE)
+if(NOT hook_loaded OR NOT test_list STREQUAL "one;two words")
+  message(FATAL_ERROR "Lost initial hook or forwarded arguments")
+endif()
+list(LENGTH CMAKE_PROJECT_TOP_LEVEL_INCLUDES count)
+if(NOT count EQUAL 2)
+  message(FATAL_ERROR "Unexpected hooks: ${CMAKE_PROJECT_TOP_LEVEL_INCLUDES}")
+endif()
+find_package(Demo REQUIRED)
+if(NOT TARGET Demo::Demo)
+  message(FATAL_ERROR "Missing dependency")
+endif()
+]]
+)
+
+# The working directory has no manifest. Discovery must start at -S.
+set(configure -S "${root}/app" -B "${work}/build dir")
+execute_process(
+  COMMAND ${cli} configure ${configure} "-DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=${work}/hook.cmake" "-Dtest_list=one;two words"
+  WORKING_DIRECTORY "${work}"
+  COMMAND_ERROR_IS_FATAL ANY
+)
+execute_process(COMMAND "${CMAKE_COMMAND}" -C "${helper}" ${configure} COMMAND_ERROR_IS_FATAL ANY)
+execute_process(COMMAND "${CMAKE_COMMAND}" ${configure} COMMAND_ERROR_IS_FATAL ANY)
+
+# An explicit workspace wins over the nearby manifest. It can also be a
+# different version of the schema.
+file(WRITE "${root}/app/workspace.json" [[{"schema_version":1}]])
+file(COPY "${helper}" "${repo}/cmake" DESTINATION "${work}/relocated")
+execute_process(
+  COMMAND "${CMAKE_COMMAND}" -C "${work}/relocated/shuttle.cmake" ${configure} "-DSHUTTLE_WORKSPACE=${root}"
+  COMMAND_ERROR_IS_FATAL ANY
+)
+file(REMOVE "${root}/app/workspace.json")
+execute_process(COMMAND ${cli} plan -DSHUTTLE_OFFLINE=ON WORKING_DIRECTORY "${root}/app" ERROR_VARIABLE plan COMMAND_ERROR_IS_FATAL ANY)
+string(JSON manifest GET "${plan}" packages Demo declared_in)
+if(NOT manifest STREQUAL "workspace.jsonc")
+  message(FATAL_ERROR "Unexpected plan ${plan}")
+endif()
+foreach(
+  action
+  IN
+  ITEMS lock verify update prefetch "cache status" "cache verify" "cache repair"
+)
+  string(REPLACE " " ";" args "${action}")
+  execute_process(COMMAND ${cli} ${args} WORKING_DIRECTORY "${root}/app" COMMAND_ERROR_IS_FATAL ANY)
+endforeach()
+if(NOT EXISTS "${root}/workspace.lock.json")
+  message(FATAL_ERROR "Missing lock at workspace root")
+endif()
+execute_process(
+  COMMAND ${cli} bundle "-DSHUTTLE_BUNDLE=${work}/example.tar" "-DSHUTTLE_BUNDLE_INPUTS=lib;app"
+  WORKING_DIRECTORY "${root}/app"
+  COMMAND_ERROR_IS_FATAL ANY
+)
+if(NOT EXISTS "${work}/example.tar.sha256")
+  message(FATAL_ERROR "Missing bundle digest")
+endif()
+
+function(expect_cli_failure reason)
+  execute_process(COMMAND ${cli} ${ARGN} WORKING_DIRECTORY "${root}/app" RESULT_VARIABLE result ERROR_VARIABLE log)
+  string(REGEX REPLACE "[ \t\r\n]+" " " log "${log}")
+  if(result EQUAL 0 OR NOT log MATCHES "${reason}")
+    message(FATAL_ERROR "Expected ${reason} in ${log}")
+  endif()
+endfunction()
+expect_cli_failure("lock already exists" lock)
+expect_cli_failure("unknown command" typo)
+expect_cli_failure("expected -DNAME=value" plan --typo)
+expect_cli_failure("no workspace.json" configure ${configure} "-DSHUTTLE_WORKSPACE=${root}/lib")
+file(REMOVE_RECURSE "${work}")

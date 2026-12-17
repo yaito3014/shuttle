@@ -1,5 +1,44 @@
 # Adopting Shuttle
 
+## Command-line helper
+
+After [installation](../README.md#install-and-bootstrap), run these commands
+from a workspace or a nested project. Use a fresh workspace for `shuttle lock`.
+
+```sh
+shuttle plan
+shuttle lock
+shuttle verify
+shuttle prefetch
+shuttle cache status
+shuttle cache verify
+shuttle configure -B build -G Ninja -DSHUTTLE_OFFLINE=ON
+cmake --build build
+```
+
+`shuttle lock` creates the source lock at the workspace root and refuses
+to overwrite it. Use `shuttle update` to refresh it after editing dependencies.
+`shuttle cache repair` repairs cached sources using the lock. For a bundle,
+pass `-DSHUTTLE_BUNDLE=...` and `-DSHUTTLE_BUNDLE_INPUTS=...` to `shuttle bundle`.
+
+`configure` forwards CMake configure arguments and loads the provider through
+an initial cache file. Discovery starts at the source directory, including
+when using `-S`. Other commands accept `-DNAME=value` options and search from
+the current working directory. Pass `-DSHUTTLE_WORKSPACE=/absolute/path` to
+override discovery. Each command runs independently, so pass options such
+as `SHUTTLE_CACHE_DIR` consistently. To enforce a source lock at configure
+time, pass `-DSHUTTLE_SOURCE_LOCK=/absolute/path/to/workspace.lock.json`.
+Like the underlying CMake scripts, `plan` and `cache status` print JSON to
+standard error. For example, `shuttle plan 2>plan.json` captures a successful plan.
+
+The checkout also supports `cmake -P /path/to/shuttle.cmake -- plan` and
+the other subcommands without a launcher. For a single configure process,
+run `cmake -C /path/to/shuttle.cmake -S . -B build`. The helper preserves
+other top-level includes. If another dependency provider already owns the
+build, use the [explicit API](../README.md#install-and-bootstrap).
+
+## Running the modules directly
+
 Start from a trusted source tree or install the modules with
 `cmake --install`. The commands below run in a POSIX shell from a checkout or
 the installed `share/Shuttle` directory. They work on a disposable copy of the
