@@ -38,16 +38,23 @@ build, use the [explicit API](../README.md#install-and-bootstrap).
 ## Diagnostic output
 
 Shuttle uses CMake's log levels. The default hides progress and decision
-messages. Use `VERBOSE` to see which manifests and registries load, which
-source each package uses, and when Shuttle writes or verifies a lock.
-`DEBUG` also shows workspace discovery, candidate rejections and selections,
-cache hits and misses, and download attempts by number.
+messages. Use `VERBOSE` to see the workspace root, manifests and registries,
+installed package lookups, source fallbacks and lock operations.
+`DEBUG` also shows each directory searched, registered targets and aliases,
+candidate decisions, cache hits and misses, and download attempts by number.
+
+To investigate a failed `find_package()`, look for the requester's source
+directory and the reason Shuttle skipped or attempted an installed lookup.
+The log identifies redirects, reused targets and missing component targets.
+An `UNMANAGED` result means CMake handles the lookup itself.
 
 ```sh
 shuttle configure -B build --log-level=VERBOSE
 shuttle plan --log-level=DEBUG 2>plan.json
 shuttle cache verify --log-level=DEBUG
 cmake --log-level=DEBUG -C /path/to/shuttle.cmake -S . -B build
+cmake --log-level=DEBUG -S . -B build \
+  -DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=/path/to/cmake/ShuttleProvider.cmake
 ```
 
 For script commands, place the option after the command name. Progress and

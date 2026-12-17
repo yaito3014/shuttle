@@ -143,6 +143,12 @@ function(_shuttle_register name)
   if(SHUTTLE_GRAPH_LOCK)
     _shuttle_check_locked_input("${key}" "${pkg_ID}")
   endif()
+  if(pkg_TARGET MATCHES "^[A-Za-z0-9_.:+-]+$")
+    message(DEBUG "Shuttle: registered ${name} with target ${pkg_TARGET} (${pkg_SOURCE_ORIGIN})")
+  endif()
+  if(pkg_ALIASES)
+    message(DEBUG "Shuttle: aliases for ${name} are ${pkg_ALIASES}")
+  endif()
 endfunction()
 
 # Merge a batch against registered options. The same conflict rules apply to
