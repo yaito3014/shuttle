@@ -66,10 +66,10 @@ Use `SHUTTLE_TRACE_FILE` for a separate JSON Lines decision history.
 
 ## Running the modules directly
 
-Start from a trusted source tree or install the modules with
-`cmake --install`. The commands below run in a POSIX shell from a checkout or
-the installed `share/Shuttle` directory. They work on a disposable copy of the
-example. Choose a fresh writable directory for `work`.
+Run the commands below in a POSIX shell from a Shuttle checkout. They work
+on a disposable copy of the example. To use an installed SDK with this
+example, set `modules` to `<prefix>/share/Shuttle/cmake` instead of the
+checkout's `cmake` directory.
 
 ```sh
 modules="$PWD/cmake"
