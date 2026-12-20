@@ -41,8 +41,9 @@ if(command STREQUAL "init")
 ]]
   )
   file(RENAME "${staged}" "${manifest}" RESULT result NO_REPLACE)
+  # Older CMake versions can leave the staging name as a hard link.
+  file(REMOVE "${staged}")
   if(NOT result STREQUAL "0")
-    file(REMOVE "${staged}")
     message(FATAL_ERROR "Shuttle: could not create ${manifest} (${result})")
   endif()
   message("Shuttle: created ${manifest}\nEdit its dependencies, then run shuttle configure -B build.")
