@@ -3,15 +3,50 @@ set(command "${CMAKE_ARGV4}")
 if(NOT CMAKE_ARGV3 STREQUAL "--" OR CMAKE_ARGC LESS 5 OR command MATCHES "^(-h|--help|help)$")
   message(
     [=[Usage:
+  shuttle init
   shuttle configure [CMake configure arguments]
   shuttle plan | lock | update | verify | prefetch | bundle [-DNAME=value ...]
   shuttle cache status | verify | repair [-DNAME=value ...]
 
 Use --log-level=VERBOSE for progress or --log-level=DEBUG for decisions.
+Init creates workspace.json in the current directory.
 Configure discovers the workspace from the source directory.
-Other commands start in the current directory. Override either with
--DSHUTTLE_WORKSPACE=/path/to/workspace. Use cmake --build to build.]=]
+Plan, lock and other workspace commands start in the current directory.
+Override workspace discovery with -DSHUTTLE_WORKSPACE=/path/to/workspace.
+Use cmake --build to build.]=]
   )
+  return()
+endif()
+
+if(command STREQUAL "init")
+  if(NOT CMAKE_ARGC EQUAL 5)
+    message(FATAL_ERROR "Shuttle: init takes no arguments")
+  endif()
+  foreach(name IN ITEMS workspace.json workspace.jsonc)
+    set(path "${CMAKE_CURRENT_SOURCE_DIR}/${name}")
+    if(EXISTS "${path}" OR IS_SYMLINK "${path}")
+      message(FATAL_ERROR "Shuttle: ${path} already exists")
+    endif()
+  endforeach()
+
+  set(manifest "${CMAKE_CURRENT_SOURCE_DIR}/workspace.json")
+  string(RANDOM LENGTH 16 nonce)
+  set(staged "${manifest}.${nonce}")
+  file(
+    WRITE "${staged}"
+    [[{
+  "schema_version": 2,
+  "dependencies": {}
+}
+]]
+  )
+  file(RENAME "${staged}" "${manifest}" RESULT result NO_REPLACE)
+  # Older CMake versions can leave the staging name as a hard link.
+  file(REMOVE "${staged}")
+  if(NOT result STREQUAL "0")
+    message(FATAL_ERROR "Shuttle: could not create ${manifest} (${result})")
+  endif()
+  message("Shuttle: created ${manifest}\nEdit its dependencies, then run shuttle configure -B build.")
   return()
 endif()
 

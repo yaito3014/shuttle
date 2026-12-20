@@ -2,6 +2,11 @@
 
 ## Command-line helper
 
+Run `shuttle init` in the intended workspace root to create a schema v2
+`workspace.json` with an empty `dependencies` object. The command takes no
+arguments and stops if that directory already contains `workspace.json`
+or `workspace.jsonc`. Add your dependencies to the manifest before configuring.
+
 After [installation](../README.md#install-and-bootstrap), run these commands
 from a workspace or a nested project. Use a fresh workspace for `shuttle lock`.
 
@@ -23,11 +28,11 @@ pass `-DSHUTTLE_BUNDLE=...` and `-DSHUTTLE_BUNDLE_INPUTS=...` to `shuttle bundle
 
 `configure` forwards CMake configure arguments and loads the provider through
 an initial cache file. Discovery starts at the source directory, including
-when using `-S`. Other commands accept `-DNAME=value` options and search from
-the current working directory. Pass `-DSHUTTLE_WORKSPACE=/absolute/path` to
-override discovery. Each command runs independently, so pass options such
-as `SHUTTLE_CACHE_DIR` consistently. To enforce a source lock at configure
-time, pass `-DSHUTTLE_SOURCE_LOCK=/absolute/path/to/workspace.lock.json`.
+when using `-S`. Commands such as `plan` and `lock` accept `-DNAME=value`
+options and search from the current working directory. To override discovery,
+pass `-DSHUTTLE_WORKSPACE=/absolute/path`. Each command runs independently, so
+pass options such as `SHUTTLE_CACHE_DIR` consistently. To enforce a source lock
+at configure time, pass `-DSHUTTLE_SOURCE_LOCK=/absolute/path/to/workspace.lock.json`.
 When the workspace lock contains [Git tags or branches](Acquisition.md#git-tags-and-branches),
 Shuttle verifies it automatically unless you specify a different source lock.
 

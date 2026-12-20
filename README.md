@@ -63,6 +63,10 @@ On Windows add the installation's `bin` directory to `PATH` to use `shuttle.cmd`
 The launcher runs CMake from `PATH`. You can also run `bin/shuttle` or
 `bin\shuttle.cmd` directly from a checkout.
 
+To adopt Shuttle in an existing CMake project, run `shuttle init` from the
+directory you want to use as the workspace root. Add your dependencies to
+the generated `workspace.json`, then run `shuttle configure -B build`.
+
 Both `shuttle configure` and `cmake -C /path/to/shuttle.cmake` enable the
 provider and discover the nearest workspace starting at the configured
 source directory. A consumer only needs its normal `find_package()` calls.
