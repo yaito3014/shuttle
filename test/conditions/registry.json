@@ -6,7 +6,7 @@
       "candidates": [
         {"kind": "installed", "when": {"USE_NATIVE": true}},
         {"kind": "local", "path": "lib", "when": {"USE_NATIVE": false}, "options": ["LOCAL_ONLY=ON"]},
-        {"kind": "local", "path": "lib", "when": {"USE_NATIVE": true}}
+        {"kind": "local", "path": "lib", "version": "2", "when": {"USE_NATIVE": true}, "options": ["LOCAL_ONLY=ON"]}
       ]
     }
   }

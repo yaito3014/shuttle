@@ -103,9 +103,11 @@ the lock fingerprints. A manifest cannot load plugin code.
   backtrack across incompatible requirements before any source runs.
   Acquisition, checksum and build errors stop the build.
 - An installed candidate enables an installed-first probe regardless of
-  array position. It needs a fallback source, a canonical package name
-  without aliases and no options on any eligible source. A versioned selection requests
-  that exact release from the native config. When a caller or a parent
+  array position. It needs a fallback source and a canonical package name
+  without aliases. Options on the source candidate apply only when Shuttle
+  builds that source. An installed probe cannot be combined with options
+  required by another package. A versioned selection requests that exact
+  release from the native config. When a caller or a parent
   declares a different version expression, Shuttle uses the source to avoid
   running an incompatible native config. Required mapped components must
   expose their named targets. `SHUTTLE_ORIGIN_POLICY=SOURCE`

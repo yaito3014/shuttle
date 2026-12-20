@@ -169,9 +169,29 @@ expect_condition_error(
   -DCMAKE_CXX_STANDARD=20
   ${graph}
 )
+set(native_profile -DUSE_NATIVE=YES -Dexpected=2.0 -DCMAKE_CXX_STANDARD=11)
+execute_process(COMMAND ${configure} -B "${root}/native" ${native_profile} COMMAND_ERROR_IS_FATAL ANY)
 execute_process(
-  COMMAND ${configure} -B "${root}/native" -DUSE_NATIVE=YES -Dexpected=2.0 -DCMAKE_CXX_STANDARD=11
+  COMMAND ${configure} -B "${root}/fallback" ${native_profile} -Dnative_missing=ON
   COMMAND_ERROR_IS_FATAL ANY
+)
+
+file(
+  WRITE "${root}/workspace.json"
+  [[
+  {"schema_version":2,"dependencies":{
+    "Client":{"candidates":[{"kind":"local","path":"."}],"requires":{"Native":{"options":["LOCAL_ONLY=ON"]}}},
+    "Native":{"candidates":[{"kind":"installed"},{"kind":"local","path":".","options":["LOCAL_ONLY=ON"]}]}
+  }}
+]]
+)
+expect_condition_error(
+  "installed probe for Native excludes source options"
+  "${CMAKE_COMMAND}"
+  "-DSHUTTLE_WORKSPACE=${root}"
+  -DSHUTTLE_ACTION=PLAN
+  -P
+  "${script}"
 )
 
 # Simulate the empty cache entry added by single-config generators after
