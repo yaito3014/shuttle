@@ -80,7 +80,8 @@ function(_shuttle_register name)
   else()
     set(pkg_SOURCE_ORIGIN PINNED)
   endif()
-  if(pkg_PREFER_INSTALLED AND (pkg_ALIASES OR pkg_OPTIONS))
+  get_property(probe GLOBAL PROPERTY "_SHUTTLE_COLLECTION_${key}_installed")
+  if(pkg_PREFER_INSTALLED AND (pkg_ALIASES OR (pkg_OPTIONS AND NOT probe)))
     message(FATAL_ERROR "Shuttle: installed probes require a canonical name and no source option constraints")
   endif()
   if(DEFINED pkg_SOURCE)
@@ -126,7 +127,6 @@ function(_shuttle_register name)
     ITEMS
       ALIASES
       ADAPTER
-      PREFER_INSTALLED
       ID
       SOURCE
       SOURCE_ORIGIN
@@ -147,7 +147,9 @@ function(_shuttle_register name)
   )
     set_property(GLOBAL PROPERTY "_SHUTTLE_${key}_${field}" "${pkg_${field}}")
   endforeach()
+  # Register the fallback recipe before enabling the installed probe.
   shuttle_require_options("${name}" ${pkg_OPTIONS})
+  set_property(GLOBAL PROPERTY "_SHUTTLE_${key}_PREFER_INSTALLED" "${pkg_PREFER_INSTALLED}")
   if(DEFINED _shuttle_binding AND _shuttle_binding STREQUAL key)
     set_property(GLOBAL PROPERTY "_SHUTTLE_${key}_RELEASE" "${pkg_VERSION}")
   endif()

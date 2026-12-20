@@ -147,7 +147,8 @@ selects the loader. Keep the schema files together for relative references.
 
 The package owns the target and component names. Source candidates can
 share a version. The installed marker enables a native config probe before
-building the selected source. See the [schema and migration guide](docs/Schemas.md)
+building the selected source. Candidate options apply when building that
+source. See the [schema and migration guide](docs/Schemas.md)
 for ordering, restrictions and a working example. Existing v1 workspaces
 remain supported.
 
