@@ -116,6 +116,13 @@ invalid_v2([[{"schema_version":2,"backends":{"stub":[]}}]] "JSON OBJECT")
 invalid_v2([[{"schema_version":2,"dependencies":{"A":{"candidates":[{"kind":"backend","backend":"a","request":"not an object"}]}}}]] "JSON OBJECT")
 invalid_v2([[{"schema_version":2,"dependencies":{"A":{"candidates":[{"kind":"backend","backend":"a","request":{},"path":"."}]}}}]] "backend candidate field")
 invalid_v2([[{"schema_version":2,"dependencies":{"A":{"candidates":[{"kind":"backend","backend":"a","request":{}},{"kind":"installed"}]}}}]] "installed probe")
+set(fallback_options "${root}/fallback-options.json")
+file(
+  WRITE "${fallback_options}"
+  [[{"schema_version":2,"dependencies":{"A":{"candidates":[{"kind":"installed"},{"kind":"local","path":".","options":["ENABLE_A=ON"]}]}}}]]
+)
+validate_document(workspace-v2 "${fallback_options}" TRUE)
+validate_document(registry-v2 "${fallback_options}" TRUE)
 set(plugins "${repo}/test/plugins")
 validate_document(workspace-v2 "${plugins}/workspace.json" TRUE)
 execute_process(

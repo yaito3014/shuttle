@@ -255,7 +255,7 @@
               "candidates": {
                 "items": {
                   "if": {"not": {"required": ["when"]}},
-                  "then": {"properties": {"options": {"maxItems": 0}, "kind": {"not": {"const": "backend"}}}}
+                  "then": {"properties": {"kind": {"not": {"const": "backend"}}}}
                 }
               }
             }
