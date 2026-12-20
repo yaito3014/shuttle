@@ -26,6 +26,7 @@ endfunction()
 check_install("${work}/sdk" "${sdk}" --component SDK)
 check_install("${work}/cli" "${launcher}" --component CLI)
 check_install("${work}/prefix" "${sdk};${launcher}")
+check_install("${work}/docs" "share/Shuttle/docs/Installed.md" --component Docs)
 
 # The SDK works alone. Adding the launcher later must give the default layout.
 execute_process(

@@ -59,6 +59,9 @@ and the license under `share/Shuttle`. To add the launcher later, run
 The `CLI` component installs only the launcher in `bin` and requires the SDK
 in the same prefix.
 
+To install the [guide for installed users](docs/Installed.md) into the same
+prefix, run `cmake --install build/shuttle --prefix "$PWD/build/tools" --component Docs`.
+
 On Windows add the installation's `bin` directory to `PATH` to use `shuttle.cmd`.
 The launcher runs CMake from `PATH`. You can also run `bin/shuttle` or
 `bin\shuttle.cmd` directly from a checkout.
