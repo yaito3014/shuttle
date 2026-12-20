@@ -13,6 +13,8 @@ if(PROJECT_IS_TOP_LEVEL)
   else()
     install(PROGRAMS bin/shuttle DESTINATION bin COMPONENT CLI)
   endif()
+
+  install(FILES docs/Installed.md DESTINATION share/Shuttle/docs COMPONENT Docs EXCLUDE_FROM_ALL)
 endif()
 
 option(SHUTTLE_BUILD_TESTING "Build Shuttle tests" ${PROJECT_IS_TOP_LEVEL})
