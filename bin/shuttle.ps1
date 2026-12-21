@@ -3,6 +3,7 @@ if (-not (Test-Path -LiteralPath $entry -PathType Leaf)) {
     $entry = Join-Path $PSScriptRoot '../shuttle.cmake'
 }
 
-$cmake = Get-Command cmake -CommandType Application -ErrorAction Stop
+# Match shuttle.cmd, which runs the first cmake on PATH.
+$cmake = Get-Command cmake -CommandType Application -ErrorAction Stop | Select-Object -First 1
 & $cmake.Source -P $entry -- @args
 exit $LASTEXITCODE

@@ -68,18 +68,34 @@ if(powershell)
     -File
     "${work}/unpacked/bin/shuttle.ps1"
   )
+  # PATH is set through the environment because a list element cannot hold
+  # its semicolons. The working copy makes a wrong pick visible in the cache.
+  set(path "$ENV{PATH}")
+  cmake_path(GET CMAKE_COMMAND PARENT_PATH cmake_bin)
+  set(alternate_cmake "${work}/alternate cmake")
+  file(COPY "${CMAKE_COMMAND}" DESTINATION "${alternate_cmake}/bin")
+  file(COPY "${CMAKE_ROOT}" DESTINATION "${alternate_cmake}/share")
+  cmake_path(NATIVE_PATH cmake_bin cmake_bin)
+  cmake_path(NATIVE_PATH alternate_cmake alternate_cmake)
+  set(ENV{PATH} "${cmake_bin};${alternate_cmake}\\bin;${path}")
   execute_process(
     COMMAND ${powershell_cli} configure -B "${work}/powershell app" -G "${generator}" -DSHUTTLE_OFFLINE=ON
     WORKING_DIRECTORY "${repo}/example/use_provider/app"
     COMMAND_ERROR_IS_FATAL ANY
   )
-  if(NOT EXISTS "${work}/powershell app/CMakeCache.txt")
+  set(powershell_cache "${work}/powershell app/CMakeCache.txt")
+  if(NOT EXISTS "${powershell_cache}")
     message(FATAL_ERROR "PowerShell launcher did not forward the build directory")
+  endif()
+  file(STRINGS "${powershell_cache}" selected_cmake REGEX "^CMAKE_COMMAND:INTERNAL=")
+  if(NOT selected_cmake STREQUAL "CMAKE_COMMAND:INTERNAL=${CMAKE_COMMAND}")
+    message(FATAL_ERROR "PowerShell launcher did not use the first CMake on PATH: ${selected_cmake}")
   endif()
   execute_process(COMMAND ${powershell_cli} invalid-command RESULT_VARIABLE result ERROR_VARIABLE error)
   if(NOT result STREQUAL "1" OR NOT error MATCHES "unknown command")
     message(FATAL_ERROR "PowerShell launcher returned ${result} for an invalid command\n${error}")
   endif()
+  set(ENV{PATH} "${path}")
 endif()
 set(
   configure
