@@ -118,6 +118,15 @@ the lock fingerprints. A manifest cannot load plugin code.
   running an incompatible native config. Required mapped components must
   expose their named targets. `SHUTTLE_ORIGIN_POLICY=SOURCE`
   disables probing. Script-mode planning and the explicit API use sources.
+- A package cannot list only an installed candidate. Shuttle selects among
+  source and backend candidates, and the probe only decides whether the
+  selected source needs a build. Source policy, source overrides,
+  script-mode planning and the explicit API all rely on that source. To
+  take a package only from the system, leave it undeclared so CMake
+  handles its lookup, and list it in `SHUTTLE_NATIVE_ALLOW` in strict
+  workspaces. To prefer the system package on some platforms, keep a
+  native source eligible next to the installed candidate. Shuttle builds
+  it only where the probe fails or is skipped.
 
 ## Conditional candidates
 
