@@ -2,9 +2,13 @@ cmake_minimum_required(VERSION 3.24)
 string(RANDOM nonce)
 set(work "${CMAKE_CURRENT_BINARY_DIR}/distribution-${nonce}")
 file(REAL_PATH "${CMAKE_CURRENT_LIST_DIR}/../.." repo)
-set(launcher bin/shuttle)
 if(WIN32)
-  string(APPEND launcher ".cmd")
+  set(launcher bin/shuttle.cmd)
+  set(launchers "${launcher}" bin/shuttle.ps1)
+  find_program(powershell NAMES powershell pwsh)
+else()
+  set(launcher bin/shuttle)
+  set(launchers "${launcher}")
 endif()
 
 # Check the complete file list so that repository-only files cannot leak into a package.
@@ -24,8 +28,8 @@ function(check_install prefix expected)
 endfunction()
 
 check_install("${work}/sdk" "${sdk}" --component SDK)
-check_install("${work}/cli" "${launcher}" --component CLI)
-check_install("${work}/prefix" "${sdk};${launcher}")
+check_install("${work}/cli" "${launchers}" --component CLI)
+check_install("${work}/prefix" "${sdk};${launchers}")
 check_install("${work}/docs" "share/Shuttle/docs/Installed.md" --component Docs)
 
 # The SDK works alone. Adding the launcher later must give the default layout.
@@ -33,7 +37,7 @@ execute_process(
   COMMAND "${CMAKE_COMMAND}" -C "${work}/sdk/share/Shuttle/shuttle.cmake" -S "${repo}/example/use_provider/app" -B "${work}/sdk app" -DSHUTTLE_OFFLINE=ON
   COMMAND_ERROR_IS_FATAL ANY
 )
-check_install("${work}/sdk" "${sdk};${launcher}" --component CLI)
+check_install("${work}/sdk" "${sdk};${launchers}" --component CLI)
 execute_process(COMMAND "${work}/sdk/${launcher}" plan -DSHUTTLE_OFFLINE=ON WORKING_DIRECTORY "${repo}/example/use_provider/app" COMMAND_ERROR_IS_FATAL ANY)
 
 # Remove the original prefix before exercising the relocated installation.
@@ -53,6 +57,30 @@ execute_process(
   WORKING_DIRECTORY "${repo}/example/use_provider/app"
   COMMAND_ERROR_IS_FATAL ANY
 )
+if(powershell)
+  set(
+    powershell_cli
+    "${powershell}"
+    -NoProfile
+    -NonInteractive
+    -ExecutionPolicy
+    Bypass
+    -File
+    "${work}/unpacked/bin/shuttle.ps1"
+  )
+  execute_process(
+    COMMAND ${powershell_cli} configure -B "${work}/powershell app" -G "${generator}" -DSHUTTLE_OFFLINE=ON
+    WORKING_DIRECTORY "${repo}/example/use_provider/app"
+    COMMAND_ERROR_IS_FATAL ANY
+  )
+  if(NOT EXISTS "${work}/powershell app/CMakeCache.txt")
+    message(FATAL_ERROR "PowerShell launcher did not forward the build directory")
+  endif()
+  execute_process(COMMAND ${powershell_cli} invalid-command RESULT_VARIABLE result ERROR_VARIABLE error)
+  if(NOT result STREQUAL "1" OR NOT error MATCHES "unknown command")
+    message(FATAL_ERROR "PowerShell launcher returned ${result} for an invalid command\n${error}")
+  endif()
+endif()
 set(
   configure
   "${CMAKE_COMMAND}"

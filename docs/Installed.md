@@ -2,7 +2,8 @@
 
 Shuttle requires CMake 3.24 or newer. Replace `/path/to/prefix` below with
 the Shuttle installation prefix. To use the CLI, add that prefix's `bin`
-directory to `PATH`. On Windows the launcher is `shuttle.cmd`.
+directory to `PATH`. On Windows, run `shuttle.cmd` in Command Prompt or
+`shuttle.ps1` in PowerShell.
 
 ## Create a workspace
 

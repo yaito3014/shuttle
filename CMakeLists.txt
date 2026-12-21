@@ -9,7 +9,7 @@ if(PROJECT_IS_TOP_LEVEL)
   install(DIRECTORY schemas DESTINATION share/Shuttle COMPONENT SDK FILES_MATCHING PATTERN "*.schema.json")
 
   if(WIN32)
-    install(PROGRAMS bin/shuttle.cmd DESTINATION bin COMPONENT CLI)
+    install(PROGRAMS bin/shuttle.cmd bin/shuttle.ps1 DESTINATION bin COMPONENT CLI)
   else()
     install(PROGRAMS bin/shuttle DESTINATION bin COMPONENT CLI)
   endif()

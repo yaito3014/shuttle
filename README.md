@@ -54,17 +54,17 @@ ctest --test-dir build/app --output-on-failure
 
 For a CMake-only installation, add `--component SDK` to the install command.
 This installs `shuttle.cmake`, the CMake modules and templates, JSON schemas
-and the license under `share/Shuttle`. To add the launcher later, run
+and the license under `share/Shuttle`. To add the CLI later, run
 `cmake --install build/shuttle --prefix "$PWD/build/tools" --component CLI`.
-The `CLI` component installs only the launcher in `bin` and requires the SDK
-in the same prefix.
+The `CLI` component installs launchers in `bin` that require the SDK in the
+same prefix and run CMake from `PATH`.
 
 To install the [guide for installed users](docs/Installed.md) into the same
 prefix, run `cmake --install build/shuttle --prefix "$PWD/build/tools" --component Docs`.
 
-On Windows add the installation's `bin` directory to `PATH` to use `shuttle.cmd`.
-The launcher runs CMake from `PATH`. You can also run `bin/shuttle` or
-`bin\shuttle.cmd` directly from a checkout.
+On Windows, add the installation's `bin` directory to `PATH`. Run
+`shuttle.cmd` in Command Prompt or `shuttle.ps1` in PowerShell. You can also
+run the launcher directly from `bin/` in a checkout.
 
 To adopt Shuttle in an existing CMake project, run `shuttle init` from the
 directory you want to use as the workspace root. Add your dependencies to
