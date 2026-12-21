@@ -10,10 +10,16 @@ The schema files use JSON Schema Draft 2020-12. They ship under
 | Source lock | [lock-v1](../schemas/lock-v1.schema.json) |
 | Resolution lock | [graph-v1](../schemas/graph-v1.schema.json) |
 
-Use a relative `$schema` path from each document to the matching file.
-If using a URL, pin it to the revision of Shuttle that you use. The six
-files reference each other by relative path. Vendor the entire directory
-for offline completion. Shuttle never downloads the hint. Workspace and
+For online editor validation, pin `$schema` to the Shuttle version you use.
+For example, Shuttle v0.6.2 can use the
+[v0.6.2 workspace schema](https://yaito3014.github.io/shuttle/v0.6.2/workspace-v2.json).
+The [`latest` URL](https://yaito3014.github.io/shuttle/latest/workspace-v2.json)
+follows the highest stable version tag with schemas. The same URL layout
+applies to the other schemas above. Use the filenames without `.schema`.
+
+For offline validation, keep the six schema files together so their relative
+references resolve, and use a relative `$schema` path from each document to
+the matching file. Shuttle never downloads the hint. Workspace and
 registry dispatch uses the numeric `schema_version` field. Locks retain
 `schema: 1` and omit editor hints on generation. For generated locks,
 configure file associations in your editor so updates retain completion.

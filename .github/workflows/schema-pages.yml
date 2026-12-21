@@ -1,0 +1,55 @@
+name: Schema Pages
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+    paths:
+      - .github/scripts/build-schema-site.sh
+      - .github/workflows/schema-pages.yml
+      - test/schema/Pages.sh
+  pull_request:
+    branches:
+      - main
+    paths:
+      - .github/scripts/build-schema-site.sh
+      - .github/workflows/schema-pages.yml
+      - test/schema/Pages.sh
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: schema-pages-${{ github.event_name == 'pull_request' && github.ref || 'deploy' }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: sh test/schema/Pages.sh
+      - run: sh .github/scripts/build-schema-site.sh schema-site
+      - uses: actions/upload-pages-artifact@v4
+        if: github.event_name != 'pull_request'
+        with:
+          path: schema-site
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
