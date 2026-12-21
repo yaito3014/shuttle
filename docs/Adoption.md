@@ -3,9 +3,11 @@
 ## Command-line helper
 
 Run `shuttle init` in the intended workspace root to create a schema v2
-`workspace.json` with an empty `dependencies` object. The command takes no
-arguments and stops if that directory already contains `workspace.json`
-or `workspace.jsonc`. Add your dependencies to the manifest before configuring.
+`workspace.json` with an empty `dependencies` object and a `$schema` entry
+pointing to the [latest workspace v2 schema](https://yaito3014.github.io/shuttle/latest/workspace-v2.json).
+The command takes no arguments and stops if that directory already contains
+`workspace.json` or `workspace.jsonc`. Add your dependencies to the manifest
+before configuring.
 
 After [installation](../README.md#install-and-bootstrap), run these commands
 from a workspace or a nested project. Use a fresh workspace for `shuttle lock`.

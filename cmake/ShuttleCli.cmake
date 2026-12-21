@@ -35,6 +35,7 @@ if(command STREQUAL "init")
   file(
     WRITE "${staged}"
     [[{
+  "$schema": "https://yaito3014.github.io/shuttle/latest/workspace-v2.json",
   "schema_version": 2,
   "dependencies": {}
 }
