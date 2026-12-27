@@ -33,14 +33,31 @@ for each collection, then `shuttle_select_candidates()` before the first lookup.
 `SHUTTLE_CANDIDATE_ORDER` defaults to HIGHEST. LOWEST reverses that preference.
 Set `SHUTTLE_ORDER_CALLBACK` to a CMake function taking the output variable,
 canonical name and ordered list. Return a permutation in the parent scope.
-An exact `SHUTTLE_PIN_<canonical-name>` bypasses reordering. Selection precedes
-materialization. Later CMake requests check the committed selection.
-Locks detect drift. Pass the same ordering and pins to script and configure
-operations. Use a bootstrap script to define callbacks before loading a workspace.
+An exact `SHUTTLE_PIN_<canonical-name>` bypasses reordering. Use a bootstrap
+script to define callbacks before loading a workspace.
 
-Collections always use the selected source. Installed-first probing remains
+V1 collections always use the selected source. Installed-first probing remains
 available for single registrations outside collections. Local release locks
 track the workspace-relative source path. Source contents remain under version control.
+
+## Version ranges at configure time
+
+Before a package creates targets, a `find_package()` version range can
+exclude the source selected at workspace load. Shuttle then tries the
+remaining eligible sources for that package in the original order. Each
+must satisfy the range and the declared graph with all other releases held
+fixed. For example, `find_package(Catch2 3.14...3.16 REQUIRED CONFIG)` selects
+3.15.3 over 3.16.1 because the inclusive upper bound is 3.16.0.
+
+If no source satisfies the range, the selection stays unchanged. Once Shuttle
+creates targets, later requests through any alias must accept that release.
+Pins, verified source locks, graph locks and resolved backend batches keep
+their original selections.
+
+Script commands such as `shuttle plan` and `shuttle lock` run without the
+consumer's CMake calls. To reproduce a range-driven choice in those commands,
+pass the same pin (for example, `-DSHUTTLE_PIN_Catch2=3.15.3`) to both the
+script and configure steps.
 
 ## Constraint search
 
@@ -62,5 +79,5 @@ INCREMENTAL checks declared constraints during search and retains on-demand
 option registration. Set SHUTTLE_SCRATCH_DIR to a writable directory when
 running script-mode version checks from a read-only working directory.
 Undeclared requests, arbitrary package code, build failures and target-backed
-components do not participate in backtracking. A configure cannot replace an
-already selected identity. Use separate build trees for incompatible graphs.
+components do not participate in backtracking. Use separate build trees for
+incompatible graphs.
