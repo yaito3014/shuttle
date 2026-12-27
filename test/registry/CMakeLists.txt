@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.24)
 project(RegistryTest LANGUAGES NONE)
-set(src "${CMAKE_CURRENT_SOURCE_DIR}/../workspace/source")
+set(src "${CMAKE_CURRENT_SOURCE_DIR}/../common/source")
 shuttle_register_source(One "${src}" fixture::workspace ID stable ALIASES Alternate)
 if(fixture_case STREQUAL "Duplicate")
   shuttle_register_source(Two "${src}" fixture::another ID stable)

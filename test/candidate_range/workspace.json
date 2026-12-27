@@ -3,7 +3,7 @@
   "dependencies": {
     "Catch2": {
       "candidates": [
-        {"kind": "local", "path": "../candidates/rejected", "version": "3.16.1"},
+        {"kind": "local", "path": "../common/rejected", "version": "3.16.1"},
         {"kind": "local", "path": "source", "version": "3.15.3"}
       ]
     }

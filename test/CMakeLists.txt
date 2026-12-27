@@ -33,8 +33,8 @@ shuttle_expect_error(alias_collision Alias "duplicate registration of Alternate"
 shuttle_expect_error(target_collision Collision "target already exists: fixture::workspace")
 shuttle_expect_error(missing_target Missing "Two did not provide absent")
 
-shuttle_add_configure_test(requests requests "${shuttle_provider}")
-shuttle_add_configure_test(required requests "${shuttle_provider}" -Dfixture_case=Required "-Dexpected_error=Managed missing required component absent")
+shuttle_add_configure_test(requests common/requests "${shuttle_provider}")
+shuttle_add_configure_test(required common/requests "${shuttle_provider}" -Dfixture_case=Required "-Dexpected_error=Managed missing required component absent")
 
 shuttle_add_configure_test(manifest manifest "${shuttle_provider}")
 shuttle_add_configure_test(standalone manifest/nested/entry "${shuttle_provider}")
@@ -43,13 +43,13 @@ shuttle_add_configure_test(embedded embedded "${CMAKE_CURRENT_SOURCE_DIR}/embedd
 
 add_test(NAME shuttle.cache COMMAND "${CMAKE_COMMAND}" "-Dprovider=${shuttle_provider}" -P "${CMAKE_CURRENT_SOURCE_DIR}/cache/Run.cmake")
 
-shuttle_add_configure_test(installed installed "${shuttle_provider}")
-shuttle_add_configure_test(shorthand installed "${shuttle_provider}" -Dfixture_case=Shorthand)
-shuttle_add_configure_test(fallback installed "${shuttle_provider}" -Dfixture_case=Fallback)
-shuttle_add_configure_test(side_effects installed "${shuttle_provider}" -Dfixture_case=SideEffects "-Dexpected_error=left targets behind")
-shuttle_add_configure_test(diamond options "${shuttle_provider}")
-shuttle_add_configure_test(reverse options "${shuttle_provider}" -Dfixture_case=Reverse)
-shuttle_add_configure_test(conflict options "${shuttle_provider}" -Dfixture_case=Conflict "-Dexpected_error=conflicting option")
+shuttle_add_configure_test(installed common/installed "${shuttle_provider}")
+shuttle_add_configure_test(shorthand common/installed "${shuttle_provider}" -Dfixture_case=Shorthand)
+shuttle_add_configure_test(fallback common/installed "${shuttle_provider}" -Dfixture_case=Fallback)
+shuttle_add_configure_test(side_effects common/installed "${shuttle_provider}" -Dfixture_case=SideEffects "-Dexpected_error=left targets behind")
+shuttle_add_configure_test(diamond common/options "${shuttle_provider}")
+shuttle_add_configure_test(reverse common/options "${shuttle_provider}" -Dfixture_case=Reverse)
+shuttle_add_configure_test(conflict common/options "${shuttle_provider}" -Dfixture_case=Conflict "-Dexpected_error=conflicting option")
 
 foreach(shared IN ITEMS ON OFF)
   add_test(
@@ -69,9 +69,9 @@ if(PROJECT_IS_TOP_LEVEL)
   )
 endif()
 
-shuttle_add_configure_test(unsupported requests "${shuttle_provider}" -Dfixture_case=Module "-Dexpected_error=unsupported search argument MODULE")
-shuttle_add_configure_test(unknown_version requests "${shuttle_provider}" -Dfixture_case=Unknown)
-shuttle_add_configure_test(conflict_reverse options "${shuttle_provider}" -Dfixture_case=ReverseConflict "-Dexpected_error=conflicting option")
+shuttle_add_configure_test(unsupported common/requests "${shuttle_provider}" -Dfixture_case=Module "-Dexpected_error=unsupported search argument MODULE")
+shuttle_add_configure_test(unknown_version common/requests "${shuttle_provider}" -Dfixture_case=Unknown)
+shuttle_add_configure_test(conflict_reverse common/options "${shuttle_provider}" -Dfixture_case=ReverseConflict "-Dexpected_error=conflicting option")
 
 foreach(mode IN ITEMS Provider Explicit Native)
   set(hook "${shuttle_provider}")
@@ -97,7 +97,7 @@ shuttle_script(entries)
 shuttle_add_configure_test(parent_override manifest "${shuttle_provider}" -Dfixture_case=ParentOverride)
 shuttle_add_configure_test(parent_conflict manifest "${shuttle_provider}" -Dfixture_case=ParentConflict "-Dexpected_error=duplicate manifest declaration")
 
-shuttle_script(bundle)
+add_test(NAME shuttle.bundle COMMAND "${CMAKE_COMMAND}" "-Drepo=${PROJECT_SOURCE_DIR}" -P "${CMAKE_CURRENT_SOURCE_DIR}/common/Bundle.cmake")
 
 shuttle_script(graph)
 

@@ -85,8 +85,8 @@ list(APPEND configure "-DSHUTTLE_SOURCE_LOCK=${root}/workspace.lock.json")
 
 # execute_process starts pipeline members concurrently.
 execute_process(
-  COMMAND "${CMAKE_COMMAND}" "-Dconfigure=${configure}" "-Dbuild=${root}/one" -P "${src}/Worker.cmake"
-  COMMAND "${CMAKE_COMMAND}" "-Dconfigure=${configure}" "-Dbuild=${root}/two" -P "${src}/Worker.cmake"
+  COMMAND "${CMAKE_COMMAND}" "-Dconfigure=${configure}" "-Dbuild=${root}/one" -P "${src}/../common/ConfigureWorker.cmake"
+  COMMAND "${CMAKE_COMMAND}" "-Dconfigure=${configure}" "-Dbuild=${root}/two" -P "${src}/../common/ConfigureWorker.cmake"
   COMMAND_ERROR_IS_FATAL ANY
 )
 file(GLOB entries "${root}/shared/sources/*")

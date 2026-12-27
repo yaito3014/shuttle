@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.24)
 project(EdgeVersions LANGUAGES NONE)
 set(SHUTTLE_RESOLUTION STRICT)
-list(PREPEND CMAKE_PREFIX_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../installed/prefix")
+list(PREPEND CMAKE_PREFIX_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../common/native_prefix")
 shuttle_load_workspace()
 set(client Client)
 if(fixture_case STREQUAL "NativeReuse")

@@ -50,7 +50,7 @@ if(NOT bytes EQUAL expected)
   message(FATAL_ERROR "Unexpected private source size ${bytes}, expected ${expected}")
 endif()
 list(APPEND configure "-DSHUTTLE_CACHE_DIR=${root}/concurrent")
-set(worker "${src}/../test/cache/Worker.cmake")
+set(worker "${src}/../test/common/ConfigureWorker.cmake")
 string(TIMESTAMP start "%s%f" UTC)
 execute_process(
   COMMAND "${CMAKE_COMMAND}" "-Dconfigure=${configure}" "-Dbuild=${root}/first" -P "${worker}"

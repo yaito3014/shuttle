@@ -40,7 +40,7 @@ execute_process(COMMAND ${configure} -B "${replay}" COMMAND_ERROR_IS_FATAL ANY)
 set(work "${CMAKE_CURRENT_BINARY_DIR}/candidate-project")
 file(COPY "${src}/switch/" DESTINATION "${work}")
 foreach(dir IN ITEMS a b)
-  file(COPY "${src}/../workspace/source/" DESTINATION "${work}/${dir}")
+  file(COPY "${src}/../common/source/" DESTINATION "${work}/${dir}")
 endforeach()
 set(
   cmd
@@ -50,7 +50,7 @@ set(
   -B
   "${work}/out"
   "-DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=${provider}"
-  "-DCMAKE_PREFIX_PATH=${src}/../installed/prefix"
+  "-DCMAKE_PREFIX_PATH=${src}/../common/native_prefix"
 )
 execute_process(COMMAND ${cmd} --fresh -DSHUTTLE_PIN_ShuttleNative=1 COMMAND_ERROR_IS_FATAL ANY)
 file(READ "${work}/out/context" first)

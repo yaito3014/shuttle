@@ -63,7 +63,7 @@ execute_process(COMMAND "${CMAKE_COMMAND}" ${configure} COMMAND_ERROR_IS_FATAL A
 # from a request that never tried the installed package.
 execute_process(
   COMMAND
-    "${CMAKE_COMMAND}" -S "${repo}/test/installed" -B "${work}/fallback" "-DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=${provider}" -Dfixture_case=Fallback
+    "${CMAKE_COMMAND}" -S "${repo}/test/common/installed" -B "${work}/fallback" "-DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=${provider}" -Dfixture_case=Fallback
     --log-level=VERBOSE
   OUTPUT_VARIABLE log
   COMMAND_ERROR_IS_FATAL ANY

@@ -32,11 +32,11 @@ shuttle_register_candidates(Base [[{"versions":{"1":{"path":"source"},"2":{"path
 shuttle_register_candidates(
   Client
   [[{"aliases":["Alternate"],"versions":{
-    "3.0":{"path":"../candidates/rejected","options":["MODE=default","KEEP=ON"]},
-    "2.3":{"path":"../candidates/rejected","requires":{"Base":{"version":"1...<2"}}},
-    "2.2":{"path":"../candidates/rejected","options":["KEEP=OFF"]},
-    "2.1":{"path":"../workspace/source","target":"fixture::workspace","options":["MODE=alternative"]},
-    "1.9":{"path":"../candidates/rejected"}
+    "3.0":{"path":"../common/rejected","options":["MODE=default","KEEP=ON"]},
+    "2.3":{"path":"../common/rejected","requires":{"Base":{"version":"1...<2"}}},
+    "2.2":{"path":"../common/rejected","options":["KEEP=OFF"]},
+    "2.1":{"path":"../common/source","target":"fixture::workspace","options":["MODE=alternative"]},
+    "1.9":{"path":"../common/rejected"}
   }}]]
 )
 shuttle_register_candidates(Consumer [[{"versions":{"1":{"path":"source","requires":{"Alternate":{"version":"2"}}}}}]])

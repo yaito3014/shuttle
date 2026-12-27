@@ -3,7 +3,7 @@ project(Requests LANGUAGES NONE)
 list(PREPEND CMAKE_PREFIX_PATH "${CMAKE_CURRENT_SOURCE_DIR}/prefix")
 shuttle_register_source(
   Managed
-  ../workspace/source
+  ../source
   fixture::workspace
   VERSION
   1.2.0
@@ -17,7 +17,7 @@ if(fixture_case STREQUAL "Module")
   find_package(Managed MODULE REQUIRED)
   return()
 elseif(fixture_case STREQUAL "Unknown")
-  shuttle_register_source(Unversioned ../workspace/source fixture::workspace)
+  shuttle_register_source(Unversioned ../source fixture::workspace)
   shuttle_try_resolve(found Unversioned 1 QUIET)
   if(found OR TARGET fixture::workspace)
     message(FATAL_ERROR "Unversioned sources cannot satisfy a version constraint")

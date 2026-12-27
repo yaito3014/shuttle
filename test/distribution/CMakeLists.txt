@@ -30,7 +30,7 @@ find_package(Shuttle ${series} REQUIRED ${search})
 find_package(Shuttle ${series}...${expected_version} REQUIRED ${search})
 find_package(Shuttle ${expected_version} EXACT REQUIRED ${search})
 
-shuttle_register_source(InstalledFixture ../workspace/source fixture::workspace VERSION 1.0)
+shuttle_register_source(InstalledFixture ../common/source fixture::workspace VERSION 1.0)
 shuttle_find_package(InstalledFixture 1 REQUIRED)
 if(NOT TARGET fixture::workspace)
   message(FATAL_ERROR "Missing installed helper result")
