@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.24)
 set(SHUTTLE_RESOLUTION STRICT)
-list(PREPEND CMAKE_PREFIX_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../installed/prefix")
+list(PREPEND CMAKE_PREFIX_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../common/native_prefix")
 function(reverse_choices out name versions)
   list(REVERSE versions)
   set(${out} "${versions}" PARENT_SCOPE)

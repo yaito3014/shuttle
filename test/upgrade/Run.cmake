@@ -1,4 +1,7 @@
 cmake_minimum_required(VERSION 3.24)
+include("${CMAKE_CURRENT_LIST_DIR}/../common/ValidateDocument.cmake")
+validate_document(lock-v1 "${CMAKE_CURRENT_LIST_DIR}/workspace.lock.json" TRUE)
+
 find_package(Git REQUIRED)
 set(baseline 1258d341af7702de07c948e409d4c01b8b31b416)
 execute_process(

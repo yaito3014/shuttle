@@ -86,12 +86,12 @@ if(NOT diff MATCHES "context.BUILD_SHARED_LIBS" OR NOT before STREQUAL after)
   message(FATAL_ERROR "Expected a read-only graph diff")
 endif()
 foreach(prefix IN ITEMS first second)
-  file(COPY "${repo}/test/installed/prefix/" DESTINATION "${root}/${prefix}")
+  file(COPY "${repo}/test/common/native_prefix/" DESTINATION "${root}/${prefix}")
   set(
     native
     "${CMAKE_COMMAND}"
     -S
-    "${repo}/test/installed"
+    "${repo}/test/common/installed"
     "-DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=${provider}"
     "-DShuttleNative_DIR=${root}/${prefix}"
     "-DSHUTTLE_GRAPH_LOCK=${root}/native.json"
@@ -110,7 +110,7 @@ set(
   diamond
   "${CMAKE_COMMAND}"
   -S
-  "${repo}/test/options"
+  "${repo}/test/common/options"
   "-DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=${provider}"
   "-DSHUTTLE_GRAPH_LOCK=${root}/diamond.json"
 )

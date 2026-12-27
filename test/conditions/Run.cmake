@@ -6,6 +6,16 @@ set(tool "${CMAKE_COMMAND}" "-DSHUTTLE_WORKSPACE=${src}" "-DSHUTTLE_SOURCE_LOCK=
 set(script "${repo}/cmake/ShuttleTool.cmake")
 file(MAKE_DIRECTORY "${root}")
 
+include("${src}/../common/ValidateDocument.cmake")
+validate_document(workspace-v2 "${src}/workspace.json" TRUE)
+validate_document(registry-v2 "${src}/registry.json" TRUE)
+execute_process(
+  COMMAND
+    "${CMAKE_COMMAND}" "-DSHUTTLE_WORKSPACE=${src}" -DUSE_NATIVE=ON "-DSHUTTLE_SOURCE_LOCK=${root}/conditional.json" -DSHUTTLE_ACTION=CREATE -P "${script}"
+  COMMAND_ERROR_IS_FATAL ANY
+)
+validate_document(lock-v1 "${root}/conditional.json" TRUE)
+
 # Use names which also occur in the parser to check caller scope isolation.
 include("${repo}/cmake/Shuttle.cmake")
 function(check_when expected expr)

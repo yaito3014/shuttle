@@ -134,11 +134,12 @@ execute_process(
   COMMAND_ERROR_IS_FATAL ANY
 )
 execute_process(
-  COMMAND ${configure} -S "${CMAKE_CURRENT_LIST_DIR}/../requests" -B "${work}/automatic" "-DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=${modules}/ShuttleProvider.cmake"
+  COMMAND
+    ${configure} -S "${CMAKE_CURRENT_LIST_DIR}/../common/requests" -B "${work}/automatic" "-DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=${modules}/ShuttleProvider.cmake"
   COMMAND_ERROR_IS_FATAL ANY
 )
 execute_process(
-  COMMAND "${CMAKE_COMMAND}" "-Drepo=${repo}" "-Dmodules=${modules}" -P "${repo}/test/bundle/Run.cmake"
+  COMMAND "${CMAKE_COMMAND}" "-Drepo=${repo}" "-Dmodules=${modules}" -P "${repo}/test/common/Bundle.cmake"
   WORKING_DIRECTORY "${work}"
   COMMAND_ERROR_IS_FATAL ANY
 )

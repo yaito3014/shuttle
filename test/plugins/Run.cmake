@@ -18,6 +18,14 @@ set(
   "${plugin}"
 )
 
+include("${src}/../common/ValidateDocument.cmake")
+validate_document(workspace-v2 "${src}/workspace.json" TRUE)
+execute_process(
+  COMMAND ${configure} -B "${root}/plugin" "-DSHUTTLE_GRAPH_LOCK=${root}/backend.json" -DSHUTTLE_GRAPH_ACTION=CREATE
+  COMMAND_ERROR_IS_FATAL ANY
+)
+validate_document(graph-v1 "${root}/backend.json" TRUE)
+
 function(expect_error reason)
   execute_process(COMMAND ${ARGN} RESULT_VARIABLE rc ERROR_VARIABLE error OUTPUT_QUIET)
   string(REGEX REPLACE "[ \r\n\t]+" " " error "${error}")

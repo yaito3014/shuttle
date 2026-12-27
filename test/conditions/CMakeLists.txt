@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.24)
 project(Conditional LANGUAGES NONE)
 if(NOT native_missing)
-  list(PREPEND CMAKE_PREFIX_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../installed/prefix")
+  list(PREPEND CMAKE_PREFIX_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../common/native_prefix")
 endif()
 find_package(Demo CONFIG REQUIRED)
 find_package(ShuttleNative CONFIG REQUIRED)

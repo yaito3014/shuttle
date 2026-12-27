@@ -35,7 +35,7 @@ jobs:
         run: |
           "$RUNNER_TEMP/tools/bin/pip" install check-jsonschema==0.40.0
           check-jsonschema --check-metaschema schemas/*.schema.json
-          cmake -Dvalidator=check-jsonschema -P test/schema/Run.cmake
+          cmake -Dvalidator=check-jsonschema -P test/ValidateSchemas.cmake
       - name: Check scale budgets
         if: matrix.cmake == 'cmake' && matrix.generator == 'Ninja'
         run: |

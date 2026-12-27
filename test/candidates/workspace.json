@@ -5,8 +5,8 @@
       "id": "demo.codec",
       "aliases": ["Alternate"],
       "versions": {
-        "1.9": {"path": "rejected"},
-        "1.10": {"path": "../workspace/source", "target": "fixture::workspace"}
+        "1.9": {"path": "../common/rejected"},
+        "1.10": {"path": "../common/source", "target": "fixture::workspace"}
       }
     }
   }

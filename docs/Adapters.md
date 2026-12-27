@@ -11,5 +11,5 @@ for the registered public target. Map components to targets using `COMPONENTS`
 or expose `public_target::component`. Unavailable targets fail only the
 requests that require them. Installed configs own their own component checks.
 
-See the [diamond fixture](../test/options/CMakeLists.txt) for a package whose
+See the [diamond fixture](../test/common/options/CMakeLists.txt) for a package whose
 upstream target and option names differ from the workspace names.
