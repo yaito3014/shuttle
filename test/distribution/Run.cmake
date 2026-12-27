@@ -32,10 +32,14 @@ check_install("${work}/cli" "${launchers}" --component CLI)
 check_install("${work}/prefix" "${sdk};${launchers}")
 check_install("${work}/docs" "share/Shuttle/docs/Installed.md" --component Docs)
 
+if(NOT expected_version MATCHES "^[0-9]+[.][0-9]+[.][0-9]+(-dev)?$")
+  message(FATAL_ERROR "Invalid Shuttle project version: '${expected_version}'")
+endif()
+
 function(check_version)
   execute_process(COMMAND ${ARGN} --version WORKING_DIRECTORY "${work}" OUTPUT_VARIABLE output ERROR_VARIABLE error RESULT_VARIABLE result)
-  if(NOT result STREQUAL "0" OR NOT output MATCHES "^Shuttle [0-9]+[.][0-9]+[.][0-9]+(-dev)?\n$" OR NOT error STREQUAL "")
-    message(FATAL_ERROR "${ARGN} --version returned ${result} with output: ${output}${error}")
+  if(NOT result STREQUAL "0" OR NOT output STREQUAL "Shuttle ${expected_version}\n" OR NOT error STREQUAL "")
+    message(FATAL_ERROR "Expected Shuttle ${expected_version} from ${ARGN} --version, got exit code ${result} and output: ${output}${error}")
   endif()
 endfunction()
 

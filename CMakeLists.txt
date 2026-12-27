@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 3.24)
 
-project(Shuttle DESCRIPTION "Extensible dependency resolution framework" LANGUAGES NONE)
+include(cmake/ShuttleVersion.cmake)
+project(Shuttle VERSION "${SHUTTLE_VERSION}" DESCRIPTION "Extensible dependency resolution framework" LANGUAGES NONE)
 
 if(PROJECT_IS_TOP_LEVEL)
   include(CTest)
