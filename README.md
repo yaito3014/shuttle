@@ -153,9 +153,9 @@ for ordering, restrictions and a working example. Existing v1 workspaces
 remain supported.
 
 Use [candidate conditions](docs/Schemas.md#conditional-candidates) to filter
-sources and installed probes before solving. For example, the
-[Cats workspace](example/cats/) uses `CMAKE_CXX_STANDARD` to select Catch2 v2
-for C++11 and v3 for C++14 and later.
+sources and installed probes before solving. The
+[conditional candidates example](example/conditional_candidates/) uses
+`CMAKE_CXX_STANDARD` to select Catch2 v2 for C++11 and v3 for C++14 and later.
 
 Use [CMake plugins](docs/Plugins.md) to query additional registries or delegate
 a batch of packages to a backend. Enable trusted local modules with

@@ -190,7 +190,8 @@ entry after the first workspace load.
 Every clause is checked. An undefined input is an error unless its predicate
 includes `defined`. Use `{"defined": true, "gte": 14}` to exclude a candidate
 when the input is absent. Use `{"defined": false}` in a separate clause for
-an absent-input fallback, as in the [Cats example](../example/cats/).
+an absent-input fallback, as in the
+[conditional candidates example](../example/conditional_candidates/).
 
 Use CMake variable identifiers made of letters, digits and underscores,
 starting with a letter or underscore. Function arguments, match results

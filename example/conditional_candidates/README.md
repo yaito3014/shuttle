@@ -1,4 +1,7 @@
-# Selecting Catch2 for Cats
+# Conditional candidates by C++ standard
+
+This example uses `CMAKE_CXX_STANDARD` to select Catch2 v2 when the standard
+is unset or below 14 and v3 otherwise.
 
 Copy [workspace.json](workspace.json) and [catch2-v2-new.patch](catch2-v2-new.patch)
 to the root of a checkout of
@@ -15,9 +18,7 @@ cmake --build build/20
 ctest --test-dir build/20 --output-on-failure
 ```
 
-Cats accepts an external dependency provider. Its existing tests request
-Catch2 v2 when the standard is unset or below 14 and v3 otherwise.
-The manifest matches this policy without a manual version pin.
+The manifest matches the test project's version policy without a manual pin.
 Use `shuttle plan -DCMAKE_CXX_STANDARD=11 --log-level=DEBUG` to check
 the selection without downloading Catch2.
 
