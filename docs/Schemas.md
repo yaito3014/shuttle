@@ -230,7 +230,7 @@ For editor-style structural checks, CI uses a separate validator. With
 
 ```sh
 check-jsonschema --check-metaschema schemas/*.schema.json
-cmake -Dvalidator=check-jsonschema -P test/schema/Run.cmake
+cmake -Dvalidator=check-jsonschema -P test/ValidateSchemas.cmake
 ```
 
 No external validator is required to configure or consume Shuttle.

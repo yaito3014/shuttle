@@ -1,27 +1,4 @@
-# These cases run under CTest with CMake alone. CI also checks the same
-# documents against the published schemas with an external draft validator.
-function(validate_document schema path success)
-  if(NOT validator)
-    return()
-  endif()
-  set(input "${path}")
-  if(path MATCHES "[.]jsonc$")
-    # check-jsonschema needs strict JSON. Preserve the editor hint for validation.
-    file(READ "${path}" document)
-    string(JSON normalized GET "${document}")
-    set(input "${root}/normalized.json")
-    file(WRITE "${input}" "${normalized}")
-  endif()
-  execute_process(
-    COMMAND "${validator}" --schemafile "${repo}/schemas/${schema}.schema.json" "${input}"
-    RESULT_VARIABLE rc
-    OUTPUT_VARIABLE log
-    ERROR_VARIABLE errors
-  )
-  if((success AND NOT rc EQUAL 0) OR (NOT success AND NOT rc EQUAL 1))
-    message(FATAL_ERROR "Schema validation of ${path} failed expectations (${rc}) ${log} ${errors}")
-  endif()
-endfunction()
+include("${CMAKE_CURRENT_LIST_DIR}/../common/ValidateDocument.cmake")
 
 function(invalid_v2 spec reason)
   file(WRITE "${root}/workspace.json" "${spec}")
@@ -71,12 +48,6 @@ string(JSON git_ref GET "${git_plan}" packages Demo ref)
 if(NOT git_ref STREQUAL "refs/tags/v1.0")
   message(FATAL_ERROR "Missing v1 Git ref")
 endif()
-if(validator)
-  execute_process(
-    COMMAND "${CMAKE_COMMAND}" "-Drepo=${repo}" "-Dprovider=${provider}" "-Dvalidator=${validator}" -P "${repo}/test/git_refs/Run.cmake"
-    COMMAND_ERROR_IS_FATAL ANY
-  )
-endif()
 invalid_v2([[{"schema_version":2,"dependencies":{"A":{"candidates":[{"kind":"local","path":"."},{"kind":"local","path":"."}]}}}]] "duplicate candidate")
 invalid_v2([[{"schema_version":2,"dependencies":{"A":{"components":[],"candidates":[{"kind":"local","path":"."}]}}}]] "JSON OBJECT")
 foreach(
@@ -100,16 +71,7 @@ foreach(
   string(CONFIGURE "${doc}" doc @ONLY)
   invalid_v2("${doc}" "when")
 endforeach()
-validate_document(workspace-v2 "${repo}/test/conditions/workspace.json" TRUE)
 validate_document(workspace-v2 "${repo}/example/conditional_candidates/workspace.json" TRUE)
-validate_document(registry-v2 "${repo}/test/conditions/registry.json" TRUE)
-execute_process(
-  COMMAND
-    "${CMAKE_COMMAND}" "-DSHUTTLE_WORKSPACE=${repo}/test/conditions" -DUSE_NATIVE=ON "-DSHUTTLE_SOURCE_LOCK=${root}/conditional.json" -DSHUTTLE_ACTION=CREATE -P
-    "${repo}/cmake/ShuttleTool.cmake"
-  COMMAND_ERROR_IS_FATAL ANY
-)
-validate_document(lock-v1 "${root}/conditional.json" TRUE)
 invalid_v2([[{"schema_version":2,"registries":{"a":{"plugin":"../bad"}}}]] "invalid plugin name")
 invalid_v2([[{"schema_version":2,"registries":{"a":{"plugin":"stub","url":"file:///unused"}}}]] "invalid registry plugin fields")
 invalid_v2([[{"schema_version":2,"backends":{"stub":[]}}]] "JSON OBJECT")
@@ -123,15 +85,6 @@ file(
 )
 validate_document(workspace-v2 "${fallback_options}" TRUE)
 validate_document(registry-v2 "${fallback_options}" TRUE)
-set(plugins "${repo}/test/plugins")
-validate_document(workspace-v2 "${plugins}/workspace.json" TRUE)
-execute_process(
-  COMMAND
-    "${CMAKE_COMMAND}" -S "${plugins}" -B "${root}/plugin" "-DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=${provider}" "-DSHUTTLE_PLUGINS=${plugins}/Fixture.cmake"
-    -DSHUTTLE_AUTO_WORKSPACE=ON "-DSHUTTLE_GRAPH_LOCK=${root}/backend.json" -DSHUTTLE_GRAPH_ACTION=CREATE
-  COMMAND_ERROR_IS_FATAL ANY
-)
-validate_document(graph-v1 "${root}/backend.json" TRUE)
 
 file(WRITE "${root}/CMakeLists.txt" "")
 invalid_v2([[{"schema_version":2,"dependencies":{"A":{"requires":{"A":"{}"},"candidates":[{"kind":"local","path":"."}]}}}]] "JSON OBJECT")
@@ -154,7 +107,6 @@ validate_document(registry-v2 "${src}/registry.json" TRUE)
 validate_document(workspace-v2 "${workspace}/workspace.json" TRUE)
 validate_document(workspace-v1 "${repo}/example/use_provider/workspace.json" TRUE)
 validate_document(workspace-v1 "${repo}/example/use_provider/viewer/dependencies.json" TRUE)
-validate_document(lock-v1 "${repo}/test/upgrade/workspace.lock.json" TRUE)
 file(WRITE "${root}/registry.json" [[{"schema_version":1,"candidates":{"A":{"versions":{"1":{"path":"."}}}}}]])
 validate_document(registry-v1 "${root}/registry.json" TRUE)
 
