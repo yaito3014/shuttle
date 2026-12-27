@@ -101,7 +101,7 @@ foreach(
   invalid_v2("${doc}" "when")
 endforeach()
 validate_document(workspace-v2 "${repo}/test/conditions/workspace.json" TRUE)
-validate_document(workspace-v2 "${repo}/example/cats/workspace.json" TRUE)
+validate_document(workspace-v2 "${repo}/example/conditional_candidates/workspace.json" TRUE)
 validate_document(registry-v2 "${repo}/test/conditions/registry.json" TRUE)
 execute_process(
   COMMAND
