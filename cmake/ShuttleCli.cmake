@@ -3,6 +3,7 @@ set(command "${CMAKE_ARGV4}")
 if(NOT CMAKE_ARGV3 STREQUAL "--" OR CMAKE_ARGC LESS 5 OR command MATCHES "^(-h|--help|help)$")
   message(
     [=[Usage:
+  shuttle --version
   shuttle init
   shuttle configure [CMake configure arguments]
   shuttle plan | lock | update | verify | prefetch | bundle [-DNAME=value ...]
@@ -15,6 +16,14 @@ Plan, lock and other workspace commands start in the current directory.
 Override workspace discovery with -DSHUTTLE_WORKSPACE=/path/to/workspace.
 Use cmake --build to build.]=]
   )
+  return()
+endif()
+
+if(command STREQUAL "--version")
+  if(NOT CMAKE_ARGC EQUAL 5)
+    message(FATAL_ERROR "Shuttle: --version takes no arguments")
+  endif()
+  execute_process(COMMAND "${CMAKE_COMMAND}" -E echo "Shuttle 0.6.4-dev" COMMAND_ERROR_IS_FATAL ANY)
   return()
 endif()
 
