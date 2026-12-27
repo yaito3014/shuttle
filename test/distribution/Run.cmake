@@ -13,7 +13,7 @@ endif()
 
 # Check the complete file list so that repository-only files cannot leak into a package.
 file(GLOB_RECURSE sdk RELATIVE "${repo}" "${repo}/cmake/*.cmake" "${repo}/cmake/*.cmake.in" "${repo}/schemas/*.schema.json")
-list(APPEND sdk LICENSE shuttle.cmake)
+list(APPEND sdk LICENSE shuttle.cmake cmake/ShuttleConfigVersion.cmake)
 list(TRANSFORM sdk PREPEND "share/Shuttle/")
 function(check_install prefix expected)
   execute_process(
@@ -32,14 +32,15 @@ check_install("${work}/cli" "${launchers}" --component CLI)
 check_install("${work}/prefix" "${sdk};${launchers}")
 check_install("${work}/docs" "share/Shuttle/docs/Installed.md" --component Docs)
 
-if(NOT expected_version MATCHES "^[0-9]+[.][0-9]+[.][0-9]+(-dev)?$")
-  message(FATAL_ERROR "Invalid Shuttle project version: '${expected_version}'")
+set(cli_version "${expected_version}${version_suffix}")
+if(NOT cli_version MATCHES "^[0-9]+[.][0-9]+[.][0-9]+(-dev)?$")
+  message(FATAL_ERROR "Invalid Shuttle CLI version: '${cli_version}'")
 endif()
 
 function(check_version)
   execute_process(COMMAND ${ARGN} --version WORKING_DIRECTORY "${work}" OUTPUT_VARIABLE output ERROR_VARIABLE error RESULT_VARIABLE result)
-  if(NOT result STREQUAL "0" OR NOT output STREQUAL "Shuttle ${expected_version}\n" OR NOT error STREQUAL "")
-    message(FATAL_ERROR "Expected Shuttle ${expected_version} from ${ARGN} --version, got exit code ${result} and output: ${output}${error}")
+  if(NOT result STREQUAL "0" OR NOT output STREQUAL "Shuttle ${cli_version}\n" OR NOT error STREQUAL "")
+    message(FATAL_ERROR "Expected Shuttle ${cli_version} from ${ARGN} --version, got exit code ${result} and output: ${output}${error}")
   endif()
 endfunction()
 
@@ -129,7 +130,7 @@ set(
   "-DCMAKE_PREFIX_PATH=${work}/unpacked"
 )
 execute_process(
-  COMMAND ${configure} -S "${CMAKE_CURRENT_LIST_DIR}" -B "${work}/explicit" "-Dexpected_modules=${modules}"
+  COMMAND ${configure} -S "${CMAKE_CURRENT_LIST_DIR}" -B "${work}/explicit" "-Dexpected_modules=${modules}" "-Dexpected_version=${expected_version}"
   COMMAND_ERROR_IS_FATAL ANY
 )
 execute_process(
