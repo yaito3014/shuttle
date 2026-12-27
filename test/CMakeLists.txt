@@ -64,8 +64,8 @@ if(PROJECT_IS_TOP_LEVEL)
   add_test(
     NAME shuttle.distribution
     COMMAND
-      "${CMAKE_COMMAND}" "-Dbuild=${PROJECT_BINARY_DIR}" "-Dgenerator=${CMAKE_GENERATOR}" "-Dexpected_version=${PROJECT_VERSION}${SHUTTLE_VERSION_SUFFIX}" -P
-      "${CMAKE_CURRENT_SOURCE_DIR}/distribution/Run.cmake"
+      "${CMAKE_COMMAND}" "-Dbuild=${PROJECT_BINARY_DIR}" "-Dgenerator=${CMAKE_GENERATOR}" "-Dexpected_version=${PROJECT_VERSION}"
+      "-Dversion_suffix=${SHUTTLE_VERSION_SUFFIX}" -P "${CMAKE_CURRENT_SOURCE_DIR}/distribution/Run.cmake"
   )
 endif()
 

@@ -100,12 +100,18 @@ If an enclosing project already has a provider, put the installation prefix on
 `CMAKE_PREFIX_PATH` and use the explicit API after `project()`.
 
 ```cmake
-find_package(Shuttle CONFIG REQUIRED)
+find_package(Shuttle 0.6 CONFIG REQUIRED)
 shuttle_register_source(codec libraries/codec example::codec VERSION 1.0)
 shuttle_find_package(codec 1 REQUIRED)
 ```
 
-This prepares a redirect for the requested name and calls `find_package()`.
+The installed SDK accepts a minimum version within the same major and minor
+series. For example, `0.6.3` accepts 0.6.4 and excludes 0.6.2 and 0.7.0.
+CMake uses the numeric project version, so a CLI build labeled `0.6.4-dev`
+matches `0.6.4 EXACT`. Omit the version to accept any Shuttle installation.
+
+`shuttle_find_package()` prepares a redirect for the requested name and calls
+`find_package()`.
 The enclosing provider keeps control and can satisfy the call itself.
 The explicit helper uses source selection. Installed-first probing is available
 through Shuttle's provider hook. Including `Shuttle.cmake` directly exposes the

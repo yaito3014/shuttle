@@ -5,8 +5,12 @@ project(Shuttle VERSION "${SHUTTLE_VERSION}" DESCRIPTION "Extensible dependency 
 
 if(PROJECT_IS_TOP_LEVEL)
   include(CTest)
+  include(CMakePackageConfigHelpers)
+  write_basic_package_version_file("${CMAKE_CURRENT_BINARY_DIR}/ShuttleConfigVersion.cmake" COMPATIBILITY SameMinorVersion ARCH_INDEPENDENT)
+
   install(FILES LICENSE shuttle.cmake DESTINATION share/Shuttle COMPONENT SDK)
   install(DIRECTORY cmake DESTINATION share/Shuttle COMPONENT SDK FILES_MATCHING PATTERN "*.cmake" PATTERN "*.cmake.in")
+  install(FILES "${CMAKE_CURRENT_BINARY_DIR}/ShuttleConfigVersion.cmake" DESTINATION share/Shuttle/cmake COMPONENT SDK)
   install(DIRECTORY schemas DESTINATION share/Shuttle COMPONENT SDK FILES_MATCHING PATTERN "*.schema.json")
 
   if(WIN32)
