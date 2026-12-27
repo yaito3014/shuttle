@@ -143,6 +143,8 @@ foreach(mode IN ITEMS Subdir Options Entry)
 endforeach()
 
 shuttle_script(candidates)
+shuttle_add_configure_test(candidate_range candidate_range "${shuttle_provider}")
+shuttle_add_configure_test(candidate_range_locked candidate_range "${shuttle_provider}" -Dfixture_case=Locked)
 
 shuttle_script(solver)
 

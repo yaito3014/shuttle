@@ -108,6 +108,8 @@ the lock fingerprints. A manifest cannot load plugin code.
 - A missing local checkout can be skipped during search. Selection can
   backtrack across incompatible requirements before any source runs.
   Acquisition, checksum and build errors stop the build.
+- A [caller version range](Candidates.md#version-ranges-at-configure-time)
+  can narrow the source choices for a package before its first build.
 - An installed candidate enables an installed-first probe regardless of
   array position. It needs a fallback source and a canonical package name
   without aliases. Options on the source candidate apply only when Shuttle
