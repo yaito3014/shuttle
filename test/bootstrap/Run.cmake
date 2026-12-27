@@ -137,6 +137,7 @@ function(expect_cli_failure directory reason)
 endfunction()
 expect_cli_failure("${root}/app" "lock already exists" lock)
 expect_cli_failure("${root}/app" "unknown command" typo)
+expect_cli_failure("${work}" "--version takes no arguments" --version --typo)
 expect_cli_failure("${root}/app" "expected -DNAME=value" plan --typo)
 expect_cli_failure("${root}/app" "no workspace.json" configure ${configure} "-DSHUTTLE_WORKSPACE=${root}/lib")
 

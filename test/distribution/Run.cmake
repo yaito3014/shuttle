@@ -32,6 +32,20 @@ check_install("${work}/cli" "${launchers}" --component CLI)
 check_install("${work}/prefix" "${sdk};${launchers}")
 check_install("${work}/docs" "share/Shuttle/docs/Installed.md" --component Docs)
 
+if(NOT expected_version MATCHES "^[0-9]+[.][0-9]+[.][0-9]+(-dev)?$")
+  message(FATAL_ERROR "Invalid Shuttle project version: '${expected_version}'")
+endif()
+
+function(check_version)
+  execute_process(COMMAND ${ARGN} --version WORKING_DIRECTORY "${work}" OUTPUT_VARIABLE output ERROR_VARIABLE error RESULT_VARIABLE result)
+  if(NOT result STREQUAL "0" OR NOT output STREQUAL "Shuttle ${expected_version}\n" OR NOT error STREQUAL "")
+    message(FATAL_ERROR "Expected Shuttle ${expected_version} from ${ARGN} --version, got exit code ${result} and output: ${output}${error}")
+  endif()
+endfunction()
+
+check_version("${repo}/${launcher}")
+check_version("${CMAKE_COMMAND}" -P "${work}/sdk/share/Shuttle/shuttle.cmake" --)
+
 # The SDK works alone. Adding the launcher later must give the default layout.
 execute_process(
   COMMAND "${CMAKE_COMMAND}" -C "${work}/sdk/share/Shuttle/shuttle.cmake" -S "${repo}/example/use_provider/app" -B "${work}/sdk app" -DSHUTTLE_OFFLINE=ON
@@ -52,6 +66,7 @@ if(NOT EXISTS "${work}/unpacked/share/Shuttle/schemas/workspace-v1.schema.json")
   message(FATAL_ERROR "Missing workspace schema in installation")
 endif()
 set(modules "${work}/unpacked/share/Shuttle/cmake")
+check_version("${work}/unpacked/${launcher}")
 execute_process(
   COMMAND "${work}/unpacked/${launcher}" configure -B "${work}/nested app" -DSHUTTLE_OFFLINE=ON
   WORKING_DIRECTORY "${repo}/example/use_provider/app"
@@ -68,6 +83,7 @@ if(powershell)
     -File
     "${work}/unpacked/bin/shuttle.ps1"
   )
+  check_version(${powershell_cli})
   # PATH is set through the environment because a list element cannot hold
   # its semicolons. The working copy makes a wrong pick visible in the cache.
   set(path "$ENV{PATH}")

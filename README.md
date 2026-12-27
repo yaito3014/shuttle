@@ -47,6 +47,7 @@ both the SDK and the CLI. The example stays in the checkout.
 cmake -S . -B build/shuttle -DBUILD_TESTING=OFF
 cmake --install build/shuttle --prefix "$PWD/build/tools"
 export PATH="$PWD/build/tools/bin:$PATH"
+shuttle --version
 shuttle configure -S example/use_provider/app -B build/app
 cmake --build build/app
 ctest --test-dir build/app --output-on-failure
