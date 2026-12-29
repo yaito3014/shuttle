@@ -5,9 +5,12 @@ if(NOT CMAKE_ARGV3 STREQUAL "--" OR CMAKE_ARGC LESS 5 OR command MATCHES "^(-h|-
     [=[Usage:
   shuttle --version
   shuttle init
-  shuttle configure [CMake configure arguments]
-  shuttle plan | lock | update | verify | prefetch | bundle [-DNAME=value ...]
-  shuttle cache status | verify | repair [-DNAME=value ...]
+  shuttle plugin install NAME@vMAJOR.MINOR.PATCH
+  shuttle plugin use NAME@vMAJOR.MINOR.PATCH | NAME@latest
+  shuttle plugin list
+  shuttle configure [--plugin NAME@TAG] [CMake configure arguments]
+  shuttle plan | lock | update | verify | prefetch | bundle [--plugin NAME@TAG] [-DNAME=value ...]
+  shuttle cache status | verify | repair [--plugin NAME@TAG] [-DNAME=value ...]
 
 Use --log-level=VERBOSE for progress or --log-level=DEBUG for decisions.
 Init creates workspace.json in the current directory.
@@ -61,6 +64,12 @@ if(command STREQUAL "init")
   return()
 endif()
 
+if(command STREQUAL "plugin")
+  include("${CMAKE_CURRENT_LIST_DIR}/ShuttlePluginCli.cmake")
+  _shuttle_cli_plugin_command()
+  return()
+endif()
+
 set(first 5)
 if(command STREQUAL "cache")
   set(first 6)
@@ -82,15 +91,48 @@ elseif(NOT command STREQUAL "configure")
 endif()
 
 set(args)
+set(plugin_names)
+set(plugin_paths)
 while(first LESS CMAKE_ARGC)
   set(arg "${CMAKE_ARGV${first}}")
-  if(DEFINED action AND NOT arg MATCHES "^(-D[^=]+=|--log-level=[A-Za-z]+$)")
-    message(FATAL_ERROR "Shuttle: expected -DNAME=value or --log-level=LEVEL, got '${arg}'")
+  if(arg STREQUAL "--plugin" OR arg MATCHES "^--plugin=")
+    if(arg STREQUAL "--plugin")
+      math(EXPR first "${first}+1")
+      if(first GREATER_EQUAL CMAKE_ARGC OR CMAKE_ARGV${first} MATCHES "^-")
+        message(FATAL_ERROR "Shuttle: expected a plugin reference after --plugin")
+      endif()
+      set(reference "${CMAKE_ARGV${first}}")
+    else()
+      string(SUBSTRING "${arg}" 9 -1 reference)
+    endif()
+    include("${CMAKE_CURRENT_LIST_DIR}/ShuttlePluginCli.cmake")
+    _shuttle_cli_plugin_ref(name tag "${reference}")
+    _shuttle_cli_plugin_lookup(path pin "${name}" "${tag}")
+    if(name IN_LIST plugin_names AND NOT path IN_LIST plugin_paths)
+      message(FATAL_ERROR "Shuttle: select one version of plugin ${name} per invocation")
+    endif()
+    list(APPEND plugin_names "${name}")
+    list(APPEND plugin_paths "${path}")
+  else()
+    if(DEFINED action AND NOT arg MATCHES "^(-D[^=]+=|--log-level=[A-Za-z]+$)")
+      message(FATAL_ERROR "Shuttle: expected -DNAME=value, --log-level=LEVEL or --plugin NAME@TAG, got '${arg}'")
+    endif()
+    string(REPLACE ";" "\\;" arg "${arg}")
+    list(APPEND args "${arg}")
   endif()
-  string(REPLACE ";" "\\;" arg "${arg}")
-  list(APPEND args "${arg}")
   math(EXPR first "${first}+1")
 endwhile()
+
+if(plugin_paths)
+  string(REPLACE ";" "\\;" plugin_value "${plugin_paths}")
+  list(APPEND args "-D_SHUTTLE_CLI_PLUGINS:INTERNAL=${plugin_value}")
+elseif(command STREQUAL "configure")
+  # Normal CMake regeneration uses the build's selection. A CLI configure
+  # call makes its own selection without altering explicit SHUTTLE_PLUGINS.
+  list(APPEND args "-U_SHUTTLE_CLI_PLUGINS")
+endif()
+string(REPLACE ";" "\\;" plugin_names_value "${plugin_names}")
+list(APPEND args "-D_SHUTTLE_CLI_PLUGIN_NAMES:INTERNAL=${plugin_names_value}")
 
 if(command STREQUAL "configure")
   execute_process(COMMAND "${CMAKE_COMMAND}" ${args} -C "${CMAKE_SCRIPT_MODE_FILE}" COMMAND_ERROR_IS_FATAL ANY)
