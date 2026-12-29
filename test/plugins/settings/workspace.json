@@ -1,0 +1,8 @@
+{
+  "schema_version": 2,
+  "includes": ["nested/workspace.json"],
+  "dependencies": {
+    "Configured": {"candidates": [{"kind": "backend", "backend": "configured", "request": {}}]},
+    "Unconfigured": {"candidates": [{"kind": "backend", "backend": "unconfigured", "request": {}}]}
+  }
+}

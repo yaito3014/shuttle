@@ -204,4 +204,27 @@ expect_error("missing source lock" ${mixed} "-DSHUTTLE_SOURCE_LOCK=${root}/missi
 foreach(case IN ITEMS overlap late)
   expect_error("conflicting ownership of Common" ${mixed} "-DCASE=${case}" -P "${src}/Mixed.cmake")
 endforeach()
+
+# Relative paths in settings belong to the manifest that declares them.
+set(settings_src "${src}/settings")
+set(settings_args "-DSHUTTLE_PLUGINS=${settings_src}/Plugin.cmake" "-DSETTINGS_ROOT=${settings_src}" "-DSHUTTLE_WORKSPACE=${settings_src}")
+set(settings_lock "-DSHUTTLE_SOURCE_LOCK=${root}/settings.json")
+foreach(action IN ITEMS CREATE VERIFY PREFETCH)
+  execute_process(
+    COMMAND "${CMAKE_COMMAND}" ${settings_args} "${settings_lock}" "-DSHUTTLE_ACTION=${action}" -P "${script}"
+    COMMAND_ERROR_IS_FATAL ANY
+  )
+endforeach()
+# The same workspace in another directory has to satisfy the lock.
+file(COPY "${settings_src}/" DESTINATION "${root}/moved")
+execute_process(
+  COMMAND
+    "${CMAKE_COMMAND}" "-DSHUTTLE_PLUGINS=${root}/moved/Plugin.cmake" "-DSETTINGS_ROOT=${root}/moved" "-DSHUTTLE_WORKSPACE=${root}/moved" "${settings_lock}"
+    -DSHUTTLE_ACTION=VERIFY -P "${script}"
+  COMMAND_ERROR_IS_FATAL ANY
+)
+execute_process(
+  COMMAND "${CMAKE_COMMAND}" -S "${settings_src}" -B "${root}/settings" "-DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=${provider}" ${settings_args}
+  COMMAND_ERROR_IS_FATAL ANY
+)
 file(REMOVE_RECURSE "${root}")

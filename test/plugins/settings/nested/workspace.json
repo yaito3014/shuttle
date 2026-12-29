@@ -1,0 +1,4 @@
+{
+  "schema_version": 2,
+  "backends": {"configured": {"input": "input.json"}}
+}
