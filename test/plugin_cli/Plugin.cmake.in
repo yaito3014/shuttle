@@ -1,0 +1,15 @@
+include("${CMAKE_CURRENT_LIST_DIR}/Marker.cmake")
+set_property(GLOBAL PROPERTY fixture_@name@ "${fixture_marker}")
+
+function(fixture_@name@_query out packages settings context)
+  set(${out} "{\"schema_version\":2,\"dependencies\":{\"${packages}\":{\"candidates\":[{\"kind\":\"local\",\"path\":\".\"}]}}}" PARENT_SCOPE)
+endfunction()
+
+shuttle_register_registry_plugin(
+  NAME
+  @name@
+  API_VERSION
+  1
+  QUERY
+  fixture_@name@_query
+)

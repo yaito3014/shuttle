@@ -85,12 +85,14 @@ function(_shuttle_git_command out)
   endif()
 endfunction()
 
-# A ref can point to a tree or blob, even after peeling an annotated tag.
-# Fetch just the requested ref and require a commit before publishing a pin.
-function(_shuttle_git_probe out name repository ref)
-  find_package(Git REQUIRED QUIET)
-  _shuttle_git_command(git)
-  message(VERBOSE "Shuttle: resolving ${ref} for ${name}")
+function(
+  _shuttle_git_ref_object
+  out
+  git
+  name
+  repository
+  ref
+)
   # Even a fully qualified fetch can match refs/tags/refs/heads/<name>.
   # Match the exact advertised name and fetch its object by ID.
   execute_process(
@@ -104,7 +106,16 @@ function(_shuttle_git_probe out name repository ref)
   if(NOT status EQUAL 0 OR NOT advertised MATCHES "(^|\n)([0-9a-f]+)\t${pattern}(\n|$)")
     message(FATAL_ERROR "Shuttle: cannot resolve ${ref} for ${name}. Check the ref and repository access.")
   endif()
-  set(object "${CMAKE_MATCH_2}")
+  set(${out} "${CMAKE_MATCH_2}" PARENT_SCOPE)
+endfunction()
+
+# A ref can point to a tree or blob, even after peeling an annotated tag.
+# Fetch just the requested ref and require a commit before publishing a pin.
+function(_shuttle_git_probe out name repository ref)
+  find_package(Git REQUIRED QUIET)
+  _shuttle_git_command(git)
+  message(VERBOSE "Shuttle: resolving ${ref} for ${name}")
+  _shuttle_git_ref_object(object "${git}" "${name}" "${repository}" "${ref}")
   _shuttle_cache_root(cache)
   string(RANDOM nonce)
   set(probe "${cache}/stage/ref-${nonce}")

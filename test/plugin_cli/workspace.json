@@ -1,0 +1,7 @@
+{
+  "schema_version": 2,
+  "registries": {
+    "conan": {"plugin": "conan", "packages": ["ConanFixture"]},
+    "vcpkg": {"plugin": "vcpkg", "packages": ["VcpkgFixture"]}
+  }
+}

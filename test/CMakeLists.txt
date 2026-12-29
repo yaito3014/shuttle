@@ -162,6 +162,7 @@ shuttle_script(schema)
 shuttle_script(bootstrap)
 shuttle_script(conditions)
 shuttle_script(plugins)
+shuttle_script(plugin_cli)
 shuttle_script(git_refs)
 
 get_property(shuttle_tests DIRECTORY PROPERTY TESTS)

@@ -1,0 +1,11 @@
+cmake_minimum_required(VERSION 3.24)
+project(PluginCli LANGUAGES NONE)
+
+get_property(conan GLOBAL PROPERTY fixture_conan)
+get_property(vcpkg GLOBAL PROPERTY fixture_vcpkg)
+if(NOT DEFINED expected_conan)
+  set(expected_conan original)
+endif()
+if(NOT conan STREQUAL expected_conan OR NOT vcpkg STREQUAL "original")
+  message(FATAL_ERROR "Expected the pinned plugin files, got conan='${conan}' and vcpkg='${vcpkg}'")
+endif()

@@ -6,11 +6,56 @@ resolves an entire batch of selected packages and later creates their
 CMake targets. A [source adapter](Adapters.md) is still the simplest way
 to build a single source tree that Shuttle can already prepare.
 
-Shuttle remains the CMake dependency provider. No external package manager
-or production plugin ships with Shuttle. The checkout includes offline
-test doubles under `test/plugins`.
+Shuttle remains the CMake dependency provider. The
+[Conan](https://github.com/yaito3014/shuttle-conan) and
+[vcpkg](https://github.com/yaito3014/shuttle-vcpkg) backends ship separately.
+The checkout includes offline test doubles under `test/plugins`.
 
-## Loading trusted code
+## Installing and selecting a backend with the CLI
+
+With Git on PATH, install an exact release of a built-in shortcut.
+
+```sh
+shuttle plugin install conan@v0.1.1
+shuttle plugin install vcpkg@v0.1.0
+shuttle plugin list
+```
+
+Shuttle saves a snapshot of the resolved Git commit. Listing shows the
+installed versions and their full commit IDs. Reinstalling the same version
+keeps the original commit even if the remote tag has moved. Installing and
+listing do not run plugin code.
+
+From a workspace that uses the Conan backend, activate the installed release.
+
+```sh
+shuttle plugin use conan@v0.1.1
+shuttle configure -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+shuttle plan -DCMAKE_BUILD_TYPE=Release
+```
+
+The selection applies to the nearest workspace, including commands run
+from its subdirectories. Shuttle records the approved commit in local
+state keyed to the workspace's resolved path. A checkout at a different path
+needs its own activation. Run `plugin use` again to select a different
+installed release of the same backend.
+
+Use `--plugin NAME@TAG` on a configure or workspace command to try an
+installed release for that invocation. It takes precedence over the saved
+selection for that backend. Repeat the flag to
+select several backends. CMake reuses explicit selections during
+regeneration. Run `shuttle configure` again to return to the workspace's
+saved selections. Activating a plugin grants its CMake code the
+permissions of the caller.
+
+The store defaults to `$XDG_DATA_HOME/shuttle/plugins` or
+`~/.local/share/shuttle/plugins` on Unix and
+`%LOCALAPPDATA%/Shuttle/plugins` on Windows. Set the
+`SHUTTLE_PLUGIN_DIR` environment variable to an absolute path to override
+the store. Saved selections live in the store's `workspaces` directory,
+outside the checkout.
+
+## Loading trusted local modules
 
 Set `SHUTTLE_PLUGINS` to a CMake list of absolute paths to trusted local
 CMake files. A single module may register several plugins. For example,

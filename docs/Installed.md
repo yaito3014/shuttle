@@ -29,6 +29,13 @@ cmake --build build
 
 Run `shuttle --help` for commands to plan, lock, and prepare dependencies.
 
+For a workspace that uses the Conan backend, run
+`shuttle plugin install conan@v0.1.1` and activate it from the workspace
+with `shuttle plugin use conan@v0.1.1`. Use `--plugin conan@v0.1.1` for a
+one-off selection. The vcpkg shortcut works the same way with
+`vcpkg@v0.1.0`. Git is required for installation. `shuttle plugin list`
+shows the installed versions and their pinned commits.
+
 ## Configure with the SDK
 
 ```sh
