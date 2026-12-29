@@ -27,9 +27,12 @@ The public CMake surface is grouped by what a call can change.
 
 `ShuttleTool.cmake` and `ShuttleImport.cmake` are the supported script entry
 points. Bundle export loads its implementation only for the BUNDLE action.
-The provider callback, redirect templates, individual modules under
-`cmake/shuttle/`, names starting with `_shuttle_` and global property keys
-are internal. Callers should use the public queries to inspect selections.
+The CLI uses a private module under `cmake/cli/` for command dispatch, help
+and argument forwarding. Shuttle command handlers own workspace and
+dependency behavior. The provider callback, redirect templates, individual
+modules under `cmake/shuttle/`, names starting with `_shuttle_` and global
+property keys are internal. Callers should use the public queries to
+inspect selections.
 
 ## Where state belongs
 

@@ -21,6 +21,9 @@ project(Consumer LANGUAGES NONE)
 if(NOT hook_loaded OR NOT test_list STREQUAL "one;two words")
   message(FATAL_ERROR "Lost initial hook or forwarded arguments")
 endif()
+if(NOT test_literal STREQUAL [==[left[;two words;]=];${literal}]==] OR NOT DEFINED test_empty OR NOT test_empty STREQUAL "" OR DEFINED test_removed)
+  message(FATAL_ERROR "Altered forwarded cache arguments: '${test_literal}', '${test_empty}', '${test_removed}'")
+endif()
 list(LENGTH CMAKE_PROJECT_TOP_LEVEL_INCLUDES count)
 if(NOT count EQUAL 2)
   message(FATAL_ERROR "Unexpected hooks: ${CMAKE_PROJECT_TOP_LEVEL_INCLUDES}")
@@ -38,8 +41,13 @@ endif()
 
 # The working directory has no manifest. Discovery must start at -S.
 set(configure -S "${root}/app" -B "${work}/build dir")
+if(NOT "$ENV{CMAKE_GENERATOR}" STREQUAL "")
+  list(APPEND configure -G "$ENV{CMAKE_GENERATOR}")
+endif()
 execute_process(
-  COMMAND ${cli} configure ${configure} "-DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=${work}/hook.cmake" "-Dtest_list=one;two words"
+  COMMAND
+    ${cli} configure ${configure} "-DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=${work}/hook.cmake" "-Dtest_list=one;two words" -D
+    [==[test_literal:STRING=left[;two words;]=];${literal}]==] -Dtest_empty:STRING= -Dtest_removed:STRING=discard -Utest_removed
   WORKING_DIRECTORY "${work}"
   COMMAND_ERROR_IS_FATAL ANY
 )
