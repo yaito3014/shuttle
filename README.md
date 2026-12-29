@@ -165,9 +165,9 @@ sources and installed probes before solving. The
 `CMAKE_CXX_STANDARD` to select Catch2 v2 for C++11 and v3 for C++14 and later.
 
 Use [CMake plugins](docs/Plugins.md) to query additional registries or delegate
-a batch of packages to a backend. Install the Conan or vcpkg integration with
-`shuttle plugin install` and activate it for a workspace with
-`shuttle plugin use`. Pass `--plugin` for a one-off selection. Use
+a batch of packages to a backend. Install and activate Conan or vcpkg for a
+workspace with `shuttle plugin use`. Use `shuttle plugin install` to download
+an exact release ahead of time or `--plugin` for a one-off selection. Use
 `-DSHUTTLE_PLUGINS=/absolute/path/to/module.cmake` to load a trusted local
 module directly.
 

@@ -13,7 +13,8 @@ The checkout includes offline test doubles under `test/plugins`.
 
 ## Installing and selecting a backend with the CLI
 
-With Git on PATH, install an exact release of a built-in shortcut.
+Use `plugin install` to download an exact release of a built-in shortcut
+ahead of time. Git must be on PATH for downloads.
 
 ```sh
 shuttle plugin install conan@v0.1.1
@@ -26,19 +27,24 @@ installed versions and their full commit IDs. Reinstalling the same version
 keeps the original commit even if the remote tag has moved. Installing and
 listing do not run plugin code.
 
-From a workspace that uses the Conan backend, activate the installed release.
+From a workspace that uses the Conan backend, run `plugin use` to install
+the requested release if needed and activate it for that workspace.
 
 ```sh
-shuttle plugin use conan@v0.1.1
+shuttle plugin use conan@latest
 shuttle configure -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 shuttle plan -DCMAKE_BUILD_TYPE=Release
 ```
 
+Use an exact tag such as `conan@v0.1.1` to choose a specific release.
+`@latest` checks the upstream repository for the highest stable
+`vMAJOR.MINOR.PATCH` tag and prints the selected tag and commit.
+
 The selection applies to the nearest workspace, including commands run
 from its subdirectories. Shuttle records the approved commit in local
 state keyed to the workspace's resolved path. A checkout at a different path
-needs its own activation. Run `plugin use` again to select a different
-installed release of the same backend.
+needs its own activation. Configure and workspace commands reuse the saved
+commit until you run `plugin use` again.
 
 Use `--plugin NAME@TAG` on a configure or workspace command to try an
 installed release for that invocation. It takes precedence over the saved
