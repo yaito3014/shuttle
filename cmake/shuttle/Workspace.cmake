@@ -100,7 +100,16 @@ function(_shuttle_discover_workspace out)
         unset(${out} PARENT_SCOPE)
         return()
       endif()
-      message(FATAL_ERROR "Shuttle: no workspace.json or workspace.jsonc at or above ${CMAKE_CURRENT_SOURCE_DIR}")
+      set(hint "")
+      if(NOT CMAKE_SCRIPT_MODE_FILE AND NOT DEFINED SHUTTLE_WORKSPACE AND "$CACHE{SHUTTLE_AUTO_WORKSPACE}")
+        string(
+          CONCAT hint
+          "\nThis build tree requires a workspace because its cache has SHUTTLE_AUTO_WORKSPACE=$CACHE{SHUTTLE_AUTO_WORKSPACE}. "
+          "To make the workspace optional, run\n"
+          "  cmake -USHUTTLE_AUTO_WORKSPACE \"${CMAKE_BINARY_DIR}\"\n"
+        )
+      endif()
+      message(FATAL_ERROR "Shuttle: no workspace.json or workspace.jsonc at or above ${CMAKE_CURRENT_SOURCE_DIR}${hint}")
     endif()
     set(root "${parent}")
   endwhile()

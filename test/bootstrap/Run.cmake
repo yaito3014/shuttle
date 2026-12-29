@@ -196,4 +196,32 @@ expect_cli_failure("${init_dir}" "init takes no arguments" init --typo)
 if(EXISTS "${init_dir}/workspace.json")
   message(FATAL_ERROR "Init with invalid arguments created a manifest")
 endif()
+
+# A build tree configured through the helper keeps requiring a workspace.
+set(stale_build "${work}/stale build")
+execute_process(
+  COMMAND "${CMAKE_COMMAND}" -C "${helper}" -S "${init_dir}" -B "${stale_build}"
+  RESULT_VARIABLE result
+  OUTPUT_QUIET
+  ERROR_QUIET
+)
+if(result EQUAL 0)
+  message(FATAL_ERROR "Expected the helper to require a workspace")
+endif()
+execute_process(
+  COMMAND "${CMAKE_COMMAND}" -S "${init_dir}" -B "${stale_build}" "-DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=${provider}"
+  RESULT_VARIABLE result
+  OUTPUT_QUIET
+  ERROR_VARIABLE log
+)
+string(FIND "${log}" "SHUTTLE_AUTO_WORKSPACE=ON" setting)
+string(FIND "${log}" "cmake -USHUTTLE_AUTO_WORKSPACE \"${stale_build}\"" remedy)
+if(result EQUAL 0 OR setting EQUAL -1 OR remedy EQUAL -1)
+  message(FATAL_ERROR "Expected the workspace requirement and its remedy in ${log}")
+endif()
+execute_process(COMMAND "${CMAKE_COMMAND}" -USHUTTLE_AUTO_WORKSPACE "${stale_build}" COMMAND_ERROR_IS_FATAL ANY)
+execute_process(COMMAND ${cli} plan WORKING_DIRECTORY "${init_dir}" RESULT_VARIABLE result OUTPUT_QUIET ERROR_VARIABLE log)
+if(result EQUAL 0 OR NOT log MATCHES "no workspace.json" OR log MATCHES "SHUTTLE_AUTO_WORKSPACE")
+  message(FATAL_ERROR "Expected no build tree advice from plan in ${log}")
+endif()
 file(REMOVE_RECURSE "${work}")

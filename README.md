@@ -95,6 +95,8 @@ During the first `project()` call, the provider loads the nearest
 If neither exists, manual registration remains available. Set
 `SHUTTLE_AUTO_WORKSPACE=ON` to require a manifest, as the CLI and preload
 helper do by default. An explicit `SHUTTLE_WORKSPACE` takes precedence.
+The CLI and preload helper store this setting in the build tree. Run
+`cmake -USHUTTLE_AUTO_WORKSPACE build` to make the manifest optional again.
 
 If an enclosing project already has a provider, put the installation prefix on
 `CMAKE_PREFIX_PATH` and use the explicit API after `project()`.
