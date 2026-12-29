@@ -123,7 +123,10 @@ stops the operation. Shuttle never retries a different candidate after
 delegation.
 
 The final argument is a JSON object containing `api_version`, `name`,
-`offline` and `read_only`. Backend contexts also contain `settings`.
+`offline` and `read_only`. Backend contexts also contain `settings`. If a
+manifest declares those settings, `settings_directory` is the absolute path
+of its directory. Resolve relative paths in settings against it. Keep it
+out of the returned graph, whose fingerprint has to match across checkouts.
 Offline forbids network access. Read-only forbids cache writes. Shuttle
 checks plugin support before dispatch and preserves these restrictions
 across package-local option scopes. The plugin is responsible for enforcing
