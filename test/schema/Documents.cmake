@@ -78,6 +78,38 @@ invalid_v2([[{"schema_version":2,"backends":{"stub":[]}}]] "JSON OBJECT")
 invalid_v2([[{"schema_version":2,"dependencies":{"A":{"candidates":[{"kind":"backend","backend":"a","request":"not an object"}]}}}]] "JSON OBJECT")
 invalid_v2([[{"schema_version":2,"dependencies":{"A":{"candidates":[{"kind":"backend","backend":"a","request":{},"path":"."}]}}}]] "backend candidate field")
 invalid_v2([[{"schema_version":2,"dependencies":{"A":{"candidates":[{"kind":"backend","backend":"a","request":{}},{"kind":"installed"}]}}}]] "installed probe")
+function(check_backend_hints valid backend settings request)
+  set(document [[{"schema_version":2,"dependencies":{"A":{"candidates":[{"kind":"backend","backend":"@backend@","request":@request@}]}}}]])
+  string(CONFIGURE "${document}" document @ONLY)
+  file(WRITE "${root}/backend-registry.json" "${document}")
+  validate_document(registry-v2 "${root}/backend-registry.json" ${valid})
+  string(JSON document SET "${document}" backends "{\"${backend}\":${settings}}")
+  file(WRITE "${root}/backend-workspace.json" "${document}")
+  validate_document(workspace-v2 "${root}/backend-workspace.json" ${valid})
+endfunction()
+check_backend_hints(TRUE conan [[{"host_profile":"gcc","build_profile":"default"}]] [[{"reference":"fmt/11.2.0"}]])
+check_backend_hints(TRUE conan [[{"conanfile":"conanfile.txt"}]] [[{"package":"fmt"}]])
+check_backend_hints(TRUE vcpkg [[{"triplet":"x64-linux","host_triplet":"x64-linux","manifest":"vcpkg.json"}]] [[{"port":"fmt","features":["extra"]}]])
+# Plugins release separately from the schema, so it must accept fields it does not know.
+check_backend_hints(TRUE conan [[{"future":1}]] [[{"future":1}]])
+check_backend_hints(TRUE vcpkg [[{"future":1}]] [[{"future":1}]])
+check_backend_hints(TRUE custom [[{"triplet":1,"conanfile":1}]] [[{"port":1,"reference":1}]])
+foreach(request IN ITEMS [[{"reference":1}]] [[{"package":1}]])
+  check_backend_hints(FALSE conan "{}" "${request}")
+endforeach()
+foreach(request IN ITEMS [[{"port":1}]] [[{"features":"extra"}]] [[{"features":[1]}]])
+  check_backend_hints(FALSE vcpkg "{}" "${request}")
+endforeach()
+foreach(
+  setting
+  IN
+  ITEMS conan.host_profile conan.build_profile conan.conanfile vcpkg.triplet vcpkg.host_triplet vcpkg.manifest
+)
+  string(REPLACE "." ";" setting "${setting}")
+  list(POP_FRONT setting backend)
+  file(WRITE "${root}/backend-setting.json" "{\"schema_version\":2,\"backends\":{\"${backend}\":{\"${setting}\":1}}}")
+  validate_document(workspace-v2 "${root}/backend-setting.json" FALSE)
+endforeach()
 set(fallback_options "${root}/fallback-options.json")
 file(
   WRITE "${fallback_options}"

@@ -16,6 +16,10 @@
     "backends": {
       "type": "object",
       "propertyNames": {"$ref": "#/$defs/pluginName"},
+      "properties": {
+        "conan": {"$ref": "#/$defs/conanSettings"},
+        "vcpkg": {"$ref": "#/$defs/vcpkgSettings"}
+      },
       "additionalProperties": {"type": "object"},
       "description": "Settings keyed by registered backend name."
     },
@@ -41,6 +45,51 @@
     "compatibility": {"$ref": "workspace-v1.schema.json#/$defs/compatibility"},
     "requires": {"$ref": "workspace-v1.schema.json#/$defs/requires"},
     "pluginName": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"},
+    "conanSettings": {
+      "$comment": "Plugins release separately and validate their own fields. Keep unknown fields valid.",
+      "type": "object",
+      "description": "Settings for the shuttle-conan plugin.",
+      "properties": {
+        "host_profile": {"type": "string", "description": "Conan profile name for the packages your build uses."},
+        "build_profile": {"type": "string", "description": "Conan profile name for tools that run during the build."},
+        "conanfile": {
+          "type": "string",
+          "description": "A conanfile.txt or conanfile.py that selects packages, versions and options, relative to this document. Needs shuttle-conan v0.2.0."
+        }
+      }
+    },
+    "conanRequest": {
+      "type": "object",
+      "description": "Name a package if the backend settings have a conanfile. Otherwise give a reference.",
+      "properties": {
+        "reference": {"type": "string", "description": "Exact Conan reference, such as fmt/11.2.0."},
+        "package": {"type": "string", "description": "Name of a package in the conanfile's dependency graph, such as fmt."}
+      }
+    },
+    "vcpkgSettings": {
+      "$comment": "Plugins release separately and validate their own fields. Keep unknown fields valid.",
+      "type": "object",
+      "description": "Settings for the shuttle-vcpkg plugin.",
+      "properties": {
+        "triplet": {"type": "string", "description": "Target triplet, such as x64-linux. The plugin requires it."},
+        "host_triplet": {"type": "string", "description": "Triplet for tools that run during the build. Defaults to vcpkg's host triplet."},
+        "manifest": {
+          "type": "string",
+          "description": "A vcpkg.json that selects ports, features and versions, relative to this document. Needs shuttle-vcpkg v0.2.0."
+        }
+      }
+    },
+    "vcpkgRequest": {
+      "type": "object",
+      "properties": {
+        "port": {"type": "string", "description": "vcpkg port name, such as nlohmann-json."},
+        "features": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "Port features to install. Declare them in vcpkg.json instead if the backend settings have a manifest."
+        }
+      }
+    },
     "registries": {
       "type": "object",
       "propertyNames": {"$ref": "#/$defs/text"},
@@ -122,6 +171,16 @@
           },
           "required": ["kind", "backend", "request"],
           "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {"properties": {"backend": {"const": "conan"}}, "required": ["backend"]},
+              "then": {"properties": {"request": {"$ref": "#/$defs/conanRequest"}}}
+            },
+            {
+              "if": {"properties": {"backend": {"const": "vcpkg"}}, "required": ["backend"]},
+              "then": {"properties": {"request": {"$ref": "#/$defs/vcpkgRequest"}}}
+            }
+          ],
           "title": "Delegate to a registered backend"
         },
         {

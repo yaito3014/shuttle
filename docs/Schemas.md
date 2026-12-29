@@ -26,6 +26,10 @@ configure file associations in your editor so updates retain completion.
 Use the provider and schemas from the same revision. The v0.1.0 release
 predates v2 and support for editor hints.
 
+The v2 workspace and registry schemas describe the known settings and
+requests of the Conan and vcpkg plugins. Plugins have their own releases, so
+the schemas accept unknown fields and each plugin validates its own input.
+
 ## JSON with comments
 
 Name the root file `workspace.jsonc` to use line and block comments.
