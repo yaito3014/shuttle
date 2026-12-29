@@ -35,6 +35,29 @@ function(run_plugin_cli expected_error)
 endfunction()
 
 run_plugin_fixture_git("${root}/workspace" init -q)
+set(ENV{SHUTTLE_PLUGIN_DIR} "unused-relative-path")
+run_plugin_cli("" plugin --help)
+foreach(
+  usage
+  IN
+  ITEMS
+    "shuttle plugin install NAME@vMAJOR.MINOR.PATCH"
+    "shuttle plugin list\n"
+    "shuttle plugin list --available"
+    "shuttle plugin use NAME@vMAJOR.MINOR.PATCH"
+    "shuttle plugin use NAME@latest"
+)
+  string(FIND "${cli_output}" "${usage}" found)
+  if(found LESS 0)
+    message(FATAL_ERROR "Plugin help is missing '${usage}': ${cli_output}")
+  endif()
+endforeach()
+run_plugin_cli("" plugin list --available)
+string(STRIP "${cli_output}" available)
+if(NOT available STREQUAL "conan https://github.com/yaito3014/shuttle-conan.git\nvcpkg https://github.com/yaito3014/shuttle-vcpkg.git")
+  message(FATAL_ERROR "Unexpected available plugins: ${cli_output}")
+endif()
+set(ENV{SHUTTLE_PLUGIN_DIR} "${store}")
 run_plugin_cli("" plugin list)
 if(EXISTS "$ENV{SHUTTLE_PLUGIN_DIR}")
   message(FATAL_ERROR "Listing created the plugin store")

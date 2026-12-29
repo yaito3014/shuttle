@@ -13,6 +13,10 @@ The checkout includes offline test doubles under `test/plugins`.
 
 ## Installing and selecting a backend with the CLI
 
+Run `shuttle plugin list --available` to see the built-in shortcuts and
+their repositories. The catalog is bundled with Shuttle and works offline.
+Run `shuttle plugin list` to see the releases installed on this machine.
+
 Use `plugin install` to download an exact release of a built-in shortcut
 ahead of time. Git must be on PATH for downloads.
 

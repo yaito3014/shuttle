@@ -1,6 +1,18 @@
 include_guard(GLOBAL)
 include("${CMAKE_CURRENT_LIST_DIR}/shuttle/GitRefs.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/shuttle/Json.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/shuttle/Workspace.cmake")
+
+function(_shuttle_cli_plugin_catalog out)
+  set(
+    ${out}
+    [[{
+      "conan": {"repository": "https://github.com/yaito3014/shuttle-conan.git", "entry": "ShuttleConan.cmake"},
+      "vcpkg": {"repository": "https://github.com/yaito3014/shuttle-vcpkg.git", "entry": "ShuttleVcpkg.cmake"}
+    }]]
+    PARENT_SCOPE
+  )
+endfunction()
 
 function(_shuttle_cli_plugin_root out)
   if(NOT "$ENV{SHUTTLE_PLUGIN_DIR}" STREQUAL "")
@@ -25,15 +37,13 @@ function(_shuttle_cli_plugin_root out)
   set(${out} "${root}" PARENT_SCOPE)
 endfunction()
 
-function(_shuttle_cli_plugin_entry out name)
-  if(name STREQUAL "conan")
-    set(entry ShuttleConan.cmake)
-  elseif(name STREQUAL "vcpkg")
-    set(entry ShuttleVcpkg.cmake)
-  else()
-    message(FATAL_ERROR "Shuttle: unknown built-in plugin '${name}'. Available plugins are conan and vcpkg.")
+function(_shuttle_cli_plugin_definition out name)
+  _shuttle_cli_plugin_catalog(catalog)
+  string(JSON definition ERROR_VARIABLE missing GET "${catalog}" "${name}")
+  if(missing)
+    message(FATAL_ERROR "Shuttle: unknown built-in plugin '${name}'. Run shuttle plugin list --available.")
   endif()
-  set(${out} "${entry}" PARENT_SCOPE)
+  set(${out} "${definition}" PARENT_SCOPE)
 endfunction()
 
 function(_shuttle_cli_plugin_ref out_name out_tag reference)
@@ -64,7 +74,8 @@ function(_shuttle_cli_plugin_read_pin out install entry reference)
 endfunction()
 
 function(_shuttle_cli_plugin_lookup out_path out_pin name tag)
-  _shuttle_cli_plugin_entry(entry "${name}")
+  _shuttle_cli_plugin_definition(definition "${name}")
+  string(JSON entry GET "${definition}" entry)
   _shuttle_cli_plugin_root(root)
   set(install "${root}/${name}/${tag}")
   _shuttle_cli_plugin_read_pin(pin "${install}" "${entry}" "${name}@${tag}")
@@ -125,7 +136,9 @@ function(_shuttle_cli_workspace_plugins out)
     return()
   endif()
   set(paths)
-  foreach(name IN ITEMS conan vcpkg)
+  _shuttle_cli_plugin_catalog(catalog)
+  _shuttle_manifest_keys(names "${catalog}")
+  foreach(name IN LISTS names)
     set(record "${prefix}.${name}")
     if(name IN_LIST _SHUTTLE_CLI_PLUGIN_NAMES OR NOT EXISTS "${record}")
       continue()
@@ -201,8 +214,9 @@ function(
   tag
   root
 )
-  _shuttle_cli_plugin_entry(entry "${name}")
-  set(repository "https://github.com/yaito3014/shuttle-${name}.git")
+  _shuttle_cli_plugin_definition(definition "${name}")
+  string(JSON entry GET "${definition}" entry)
+  string(JSON repository GET "${definition}" repository)
   set(object "")
   if(tag STREQUAL "latest")
     find_package(Git REQUIRED QUIET)
@@ -283,37 +297,62 @@ function(_shuttle_cli_plugin_use reference)
   message("Shuttle: using ${name}@${tag} at ${pin} in ${workspace}")
 endfunction()
 
-function(_shuttle_cli_plugin_list)
-  _shuttle_cli_plugin_root(root)
-  set(installed "")
-  foreach(name IN ITEMS conan vcpkg)
-    _shuttle_cli_plugin_entry(entry "${name}")
+function(_shuttle_cli_plugin_list available)
+  _shuttle_cli_plugin_catalog(catalog)
+  _shuttle_manifest_keys(names "${catalog}")
+  if(NOT available)
+    _shuttle_cli_plugin_root(root)
+  endif()
+  set(output "")
+  foreach(name IN LISTS names)
+    if(available)
+      string(JSON repository GET "${catalog}" "${name}" repository)
+      string(APPEND output "${name} ${repository}\n")
+      continue()
+    endif()
+    string(JSON entry GET "${catalog}" "${name}" entry)
     file(GLOB tags LIST_DIRECTORIES TRUE RELATIVE "${root}/${name}" "${root}/${name}/v*")
     foreach(tag IN LISTS tags)
       if(tag MATCHES "^v[0-9]+[.][0-9]+[.][0-9]+$")
         _shuttle_cli_plugin_read_pin(pin "${root}/${name}/${tag}" "${entry}" "${name}@${tag}")
-        string(APPEND installed "${name}@${tag} ${pin}\n")
+        string(APPEND output "${name}@${tag} ${pin}\n")
       endif()
     endforeach()
   endforeach()
-  if(installed STREQUAL "")
-    set(installed "No installed Shuttle plugins.")
+  if(output STREQUAL "")
+    set(output "No installed Shuttle plugins.")
   else()
-    string(STRIP "${installed}" installed)
+    string(STRIP "${output}" output)
   endif()
-  execute_process(COMMAND "${CMAKE_COMMAND}" -E echo "${installed}" COMMAND_ERROR_IS_FATAL ANY)
+  execute_process(COMMAND "${CMAKE_COMMAND}" -E echo "${output}" COMMAND_ERROR_IS_FATAL ANY)
 endfunction()
 
 function(_shuttle_cli_plugin_command)
-  if(CMAKE_ARGV5 STREQUAL "install" AND CMAKE_ARGC EQUAL 7)
+  if(CMAKE_ARGV5 STREQUAL "--help" AND CMAKE_ARGC EQUAL 6)
+    message(
+      [=[Usage:
+  shuttle plugin install NAME@vMAJOR.MINOR.PATCH
+      Download an exact release and pin its Git commit.
+  shuttle plugin list
+      List installed releases and their pinned commits.
+  shuttle plugin list --available
+      List built-in plugin shortcuts and their repositories.
+  shuttle plugin use NAME@vMAJOR.MINOR.PATCH
+  shuttle plugin use NAME@latest
+      Install an exact release or the highest stable release if needed,
+      then activate its pinned commit for the current workspace.]=]
+    )
+  elseif(CMAKE_ARGV5 STREQUAL "install" AND CMAKE_ARGC EQUAL 7)
     _shuttle_cli_plugin_ref(name tag "${CMAKE_ARGV6}")
     _shuttle_cli_plugin_root(root)
     _shuttle_cli_plugin_install(tag pin "${name}" "${tag}" "${root}")
   elseif(CMAKE_ARGV5 STREQUAL "use" AND CMAKE_ARGC EQUAL 7)
     _shuttle_cli_plugin_use("${CMAKE_ARGV6}")
   elseif(CMAKE_ARGV5 STREQUAL "list" AND CMAKE_ARGC EQUAL 6)
-    _shuttle_cli_plugin_list()
+    _shuttle_cli_plugin_list(FALSE)
+  elseif(CMAKE_ARGV5 STREQUAL "list" AND CMAKE_ARGC EQUAL 7 AND CMAKE_ARGV6 STREQUAL "--available")
+    _shuttle_cli_plugin_list(TRUE)
   else()
-    message(FATAL_ERROR "Shuttle: expected plugin install NAME@TAG, plugin use NAME@TAG (or NAME@latest), or plugin list")
+    message(FATAL_ERROR "Shuttle: expected plugin install NAME@TAG, plugin use NAME@TAG (or NAME@latest), or plugin list [--available]")
   endif()
 endfunction()
