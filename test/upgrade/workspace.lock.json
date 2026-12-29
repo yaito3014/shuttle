@@ -1,14 +1,26 @@
 {
-  "schema": 1,
-  "sources": {
-    "codec": {
-      "digest": "",
-      "header": "",
-      "kind": "workspace",
-      "location": "",
-      "patches": [],
-      "pin": "",
-      "subdir": ""
+  "schema" : 1,
+  "sources" : 
+  {
+    "codec" : 
+    {
+      "digest" : "",
+      "header" : "",
+      "kind" : "workspace",
+      "location" : "",
+      "patches" : [],
+      "pin" : "",
+      "subdir" : ""
+    },
+    "viewer" : 
+    {
+      "digest" : "",
+      "header" : "",
+      "kind" : "workspace",
+      "location" : "",
+      "patches" : [],
+      "pin" : "",
+      "subdir" : ""
     }
   }
 }
