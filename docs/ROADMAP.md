@@ -20,7 +20,7 @@ Milestone completion does not require a release or tag.
 | M9 | Cache workers, patch drift, mirror and corruption checks, bundle import with no original sources |
 | M10 | Plan validation, strict and dynamic edges, reversed traversal, installed prefix and input drift |
 | M11 | Host generator, AArch64 object check, context replay and mixed discovery order |
-| M12 | Offline upstream inputs, upgrade from the baseline commit, benchmark and distribution rehearsal |
+| M12 | Offline upstream inputs, upgrade from v0.1.0, benchmark and distribution rehearsal |
 
 See the [adoption guide](Adoption.md) for the verified Linux matrix and the
 platform jobs that still need native runner results. See the

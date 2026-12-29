@@ -110,7 +110,7 @@ endforeach()
 shuttle_script(upstream)
 
 shuttle_script(upgrade)
-set_tests_properties(shuttle.upgrade PROPERTIES SKIP_REGULAR_EXPRESSION "Baseline commit unavailable")
+set_tests_properties(shuttle.upgrade PROPERTIES SKIP_REGULAR_EXPRESSION "Upgrade test skipped outside a Git checkout")
 
 foreach(mode IN ITEMS Scoped Late Locked)
   set(expect "")

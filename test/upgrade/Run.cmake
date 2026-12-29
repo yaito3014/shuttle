@@ -2,16 +2,21 @@ cmake_minimum_required(VERSION 3.24)
 include("${CMAKE_CURRENT_LIST_DIR}/../common/ValidateDocument.cmake")
 validate_document(lock-v1 "${CMAKE_CURRENT_LIST_DIR}/workspace.lock.json" TRUE)
 
+if(NOT EXISTS "${repo}/.git")
+  message("Upgrade test skipped outside a Git checkout")
+  return()
+endif()
+
 find_package(Git REQUIRED)
-set(baseline 1258d341af7702de07c948e409d4c01b8b31b416)
+# v0.1.0, which also generated workspace.lock.json.
+set(baseline d957ce1fd79f15b283339b1ed974580e75875c6b)
 execute_process(
   COMMAND "${GIT_EXECUTABLE}" -C "${repo}" cat-file -e "${baseline}^{commit}"
   ERROR_QUIET
   RESULT_VARIABLE missing
 )
 if(missing)
-  message("Baseline commit unavailable in this distribution")
-  return()
+  message(FATAL_ERROR "Missing baseline commit ${baseline}. Fetch the full history with git fetch --unshallow.")
 endif()
 string(RANDOM nonce)
 set(work "${CMAKE_CURRENT_BINARY_DIR}/upgrade-${nonce}")
