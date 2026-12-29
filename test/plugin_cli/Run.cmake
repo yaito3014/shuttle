@@ -52,6 +52,7 @@ foreach(
     message(FATAL_ERROR "Plugin help is missing '${usage}': ${cli_output}")
   endif()
 endforeach()
+run_plugin_cli("Run shuttle plugin --help" plugin list --available --extra)
 run_plugin_cli("" plugin list --available)
 string(STRIP "${cli_output}" available)
 if(NOT available STREQUAL "conan https://github.com/yaito3014/shuttle-conan.git\nvcpkg https://github.com/yaito3014/shuttle-vcpkg.git")

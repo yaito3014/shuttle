@@ -297,10 +297,13 @@ function(_shuttle_cli_plugin_use reference)
   message("Shuttle: using ${name}@${tag} at ${pin} in ${workspace}")
 endfunction()
 
-function(_shuttle_cli_plugin_list available)
+function(_shuttle_cli_plugin_list)
   _shuttle_cli_plugin_catalog(catalog)
   _shuttle_manifest_keys(names "${catalog}")
-  if(NOT available)
+  set(available FALSE)
+  if(ARGC EQUAL 1 AND ARGV0 STREQUAL "--available")
+    set(available TRUE)
+  else()
     _shuttle_cli_plugin_root(root)
   endif()
   set(output "")
@@ -327,32 +330,31 @@ function(_shuttle_cli_plugin_list available)
   execute_process(COMMAND "${CMAKE_COMMAND}" -E echo "${output}" COMMAND_ERROR_IS_FATAL ANY)
 endfunction()
 
+function(_shuttle_cli_plugin_install_exact reference)
+  _shuttle_cli_plugin_ref(name tag "${reference}")
+  _shuttle_cli_plugin_root(root)
+  _shuttle_cli_plugin_install(tag pin "${name}" "${tag}" "${root}")
+endfunction()
+
 function(_shuttle_cli_plugin_command)
-  if(CMAKE_ARGV5 STREQUAL "--help" AND CMAKE_ARGC EQUAL 6)
-    message(
-      [=[Usage:
-  shuttle plugin install NAME@vMAJOR.MINOR.PATCH
-      Download an exact release and pin its Git commit.
-  shuttle plugin list
-      List installed releases and their pinned commits.
-  shuttle plugin list --available
-      List built-in plugin shortcuts and their repositories.
-  shuttle plugin use NAME@vMAJOR.MINOR.PATCH
-  shuttle plugin use NAME@latest
-      Install an exact release or the highest stable release if needed,
-      then activate its pinned commit for the current workspace.]=]
-    )
-  elseif(CMAKE_ARGV5 STREQUAL "install" AND CMAKE_ARGC EQUAL 7)
-    _shuttle_cli_plugin_ref(name tag "${CMAKE_ARGV6}")
-    _shuttle_cli_plugin_root(root)
-    _shuttle_cli_plugin_install(tag pin "${name}" "${tag}" "${root}")
-  elseif(CMAKE_ARGV5 STREQUAL "use" AND CMAKE_ARGC EQUAL 7)
-    _shuttle_cli_plugin_use("${CMAKE_ARGV6}")
-  elseif(CMAKE_ARGV5 STREQUAL "list" AND CMAKE_ARGC EQUAL 6)
-    _shuttle_cli_plugin_list(FALSE)
-  elseif(CMAKE_ARGV5 STREQUAL "list" AND CMAKE_ARGC EQUAL 7 AND CMAKE_ARGV6 STREQUAL "--available")
-    _shuttle_cli_plugin_list(TRUE)
-  else()
-    message(FATAL_ERROR "Shuttle: expected plugin install NAME@TAG, plugin use NAME@TAG (or NAME@latest), or plugin list [--available]")
-  endif()
+  include("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/cli/Command.cmake")
+  set(
+    forms
+    "install <NAME@vMAJOR.MINOR.PATCH>"
+    _shuttle_cli_plugin_install_exact
+    "Download an exact release and pin its Git commit."
+    "list"
+    _shuttle_cli_plugin_list
+    "List installed releases and their pinned commits."
+    "list --available"
+    _shuttle_cli_plugin_list
+    "List built-in plugin shortcuts and their repositories."
+    "use <NAME@vMAJOR.MINOR.PATCH>"
+    _shuttle_cli_plugin_use
+    "Install and activate an exact release for the current workspace."
+    "use <NAME@latest>"
+    _shuttle_cli_plugin_use
+    "Install and activate the highest stable release for the current workspace."
+  )
+  _cmake_cli_dispatch("shuttle plugin" 5 "${forms}")
 endfunction()
