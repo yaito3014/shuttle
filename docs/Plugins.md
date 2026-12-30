@@ -15,7 +15,8 @@ The checkout includes offline test doubles under `test/plugins`.
 
 Run `shuttle plugin list --available` to see the built-in shortcuts and
 their repositories. The catalog is bundled with Shuttle and works offline.
-Run `shuttle plugin list` to see the releases installed on this machine.
+Run `shuttle plugin list` to see the releases installed on this machine. In a
+workspace, `(used)` marks the releases selected with `plugin use`.
 
 Use `plugin install` to download an exact release of a built-in shortcut
 ahead of time. Git must be on PATH for downloads.
@@ -49,6 +50,10 @@ from its subdirectories. Shuttle records the approved commit in local
 state keyed to the workspace's resolved path. A checkout at a different path
 needs its own activation. Configure and workspace commands reuse the saved
 commit until you run `plugin use` again.
+
+Run `shuttle plugin unuse conan` to clear the selection for the current
+workspace. The release stays installed for other workspaces. Explicit
+`--plugin` and `SHUTTLE_PLUGINS` settings still apply.
 
 Use `--plugin NAME@TAG` on a configure or workspace command to try an
 installed release for that invocation. It takes precedence over the saved
