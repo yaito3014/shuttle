@@ -7,6 +7,7 @@ if(NOT CMAKE_ARGV3 STREQUAL "--" OR CMAKE_ARGC LESS 5 OR command MATCHES "^(-h|-
   shuttle init
   shuttle plugin install NAME@vMAJOR.MINOR.PATCH
   shuttle plugin use NAME@vMAJOR.MINOR.PATCH | NAME@latest
+  shuttle plugin unuse NAME
   shuttle plugin list [--available]
   shuttle configure [--plugin NAME@TAG] [CMake configure arguments]
   shuttle plan | lock | update | verify | prefetch | bundle [--plugin NAME@TAG] [-DNAME=value ...]
