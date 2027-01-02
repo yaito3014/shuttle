@@ -1,5 +1,9 @@
 include_guard(GLOBAL)
 
+function(_shuttle_no_cmakelists out name)
+  set(${out} "${name} has no CMakeLists.txt. Define its targets in an adapter, or set source_subdir if the file is in a subdirectory." PARENT_SCOPE)
+endfunction()
+
 function(_shuttle_record name status reason)
   _shuttle_event("${name}" "${status}" "${reason}")
   set_property(GLOBAL PROPERTY "_SHUTTLE_RESULT_${name}" "${status}")

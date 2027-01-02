@@ -228,7 +228,7 @@ patch paths are relative to the manifest. Other fields are optional.
 | `compatibility` | CMake version policy, defaults to `AnyNewerVersion` |
 | `components` | Array of `component=target` mappings, default lookup uses `target::component` |
 | `options` | Array of exact `NAME=value` source requirements |
-| `adapter` | Name of a trusted CMake materialization function |
+| `adapter` | Name of a trusted CMake [materialization function](docs/Adapters.md), also for sources without a `CMakeLists.txt` |
 | `prefer_installed` | Boolean enabling a native package probe |
 | `source_subdir` | Relative source directory for non-header packages |
 | `patches` | Ordered array of patch paths for acquired sources |
