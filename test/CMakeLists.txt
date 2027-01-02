@@ -142,6 +142,15 @@ foreach(mode IN ITEMS Subdir Options Entry)
   shuttle_add_configure_test(materialize_${mode} materialize "${shuttle_provider}" "-Dfixture_case=${mode}")
 endforeach()
 
+foreach(mode IN ITEMS Local Pinned)
+  shuttle_add_configure_test(no_cmakelists_${mode} no_cmakelists "${shuttle_provider}" "-Dfixture_case=${mode}" "-Dexpected_error=tiny has no CMakeLists.txt")
+endforeach()
+# CMake wraps this longer message, so match a single word.
+shuttle_add_configure_test(no_cmakelists_Candidate no_cmakelists "${shuttle_provider}" -Dfixture_case=Candidate "-Dexpected_error=adapter")
+foreach(mode IN ITEMS LocalAdapter PinnedAdapter)
+  shuttle_add_configure_test(no_cmakelists_${mode} no_cmakelists "${shuttle_provider}" "-Dfixture_case=${mode}")
+endforeach()
+
 shuttle_script(candidates)
 shuttle_add_configure_test(candidate_range candidate_range "${shuttle_provider}")
 shuttle_add_configure_test(candidate_range_locked candidate_range "${shuttle_provider}" -Dfixture_case=Locked)
